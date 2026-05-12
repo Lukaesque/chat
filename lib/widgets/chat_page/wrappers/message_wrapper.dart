@@ -1,5 +1,4 @@
 import "package:flutter/material.dart";
-import "package:flutter_chat_core/flutter_chat_core.dart";
 import "package:nexus/widgets/chat_page/lazy_loading/message_avatar.dart";
 import "package:nexus/widgets/chat_page/lazy_loading/message_displayname.dart";
 import "package:nexus/widgets/chat_page/wrappers/reaction_row.dart";

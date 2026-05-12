@@ -1,5 +1,4 @@
 import "package:flutter/material.dart";
-import "package:flutter_chat_core/flutter_chat_core.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:nexus/models/relation_type.dart";
 import "package:nexus/widgets/chat_page/lazy_loading/message_avatar.dart";

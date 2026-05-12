@@ -1,6 +1,5 @@
 import "package:cross_cache/cross_cache.dart";
 import "package:flutter/material.dart";
-import "package:flutter_chat_core/flutter_chat_core.dart";
 import "package:flutter_link_previewer/flutter_link_previewer.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
