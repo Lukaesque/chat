@@ -136,7 +136,7 @@ class TextMessageWrapper extends ConsumerWidget {
                               onLinkPreviewDataFetched: (_) => null,
                             ),
                     ),
-              if (extra != null) extra!,
+              ?extra,
             ],
           ),
         ),

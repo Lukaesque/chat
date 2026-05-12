@@ -75,15 +75,14 @@ class RoomChatController extends AsyncNotifier<InMemoryChatController> {
         ),
       ).future,
     );
+
+    // While there are under 20 messages, try up to load more messages until there's no more or we have 20 messages.
     final controller = InMemoryChatController(messages: messages.toList());
-
-    ref.onDispose(controller.dispose);
-
-    // While there are under 20 messages, try up to load more messages until theres no more or we have 20 messages.
     for (var more = true; more == true && controller.messages.length < 20;) {
       more = await loadOlder(controller);
     }
 
+    ref.onDispose(controller.dispose);
     return controller;
   }
 

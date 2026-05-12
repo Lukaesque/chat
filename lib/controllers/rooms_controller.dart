@@ -2,7 +2,6 @@ import "package:collection/collection.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/client_state_controller.dart";
-import "package:nexus/controllers/room_chat_controller.dart";
 import "package:nexus/helpers/extensions/mxc_to_https.dart";
 import "package:nexus/models/read_receipt.dart";
 import "package:nexus/models/room.dart";
@@ -32,23 +31,6 @@ class RoomsController extends Notifier<IMap<String, Room>> {
         incoming.events,
         (item) => item.eventId,
       );
-
-      if (addToNewEvents) {
-        final provider = RoomChatController.provider(roomId);
-        if (ref.exists(provider)) {
-          for (final event
-              in incoming.timeline
-                  .map(
-                    (timelineTuple) => events?.firstWhereOrNull(
-                      (event) => timelineTuple.eventRowId == event.rowId,
-                    ),
-                  )
-                  .nonNulls
-                  .toIList()) {
-            ref.read(provider.notifier).addEvent(event);
-          }
-        }
-      }
 
       return acc.add(
         roomId,
