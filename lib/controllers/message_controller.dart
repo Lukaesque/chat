@@ -123,6 +123,7 @@ class MessageController extends AsyncNotifier<Message?> {
           text: "Unable to decrypt message.",
           metadata: {...metadata, "body": "Unable to decrypt message."},
         ),
+
         // "org.matrix.msc3381.poll.start" => Message.custom(
         //   metadata: {
         //     ...metadata,

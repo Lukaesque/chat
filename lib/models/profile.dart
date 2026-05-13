@@ -12,13 +12,14 @@ Object? readTimezone(Map<dynamic, dynamic> map, _) =>
 @freezed
 abstract class Profile with _$Profile {
   const factory Profile({
-    String? avatarUrl,
+    required String id,
+    Uri? avatarUrl,
     @JsonKey(name: "displayname") String? displayName,
 
-    @JsonKey(readValue: readTimezone) String? timezone,
+    @JsonKey(readValue: readTimezone, name: "m.tz") String? timezone,
 
     @Default(IList.empty())
-    @JsonKey(readValue: readPronouns)
+    @JsonKey(readValue: readPronouns, name: "io.fsky.nyx.pronouns")
     IList<Pronoun> pronouns,
   }) = _Profile;
 

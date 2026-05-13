@@ -1,8 +1,15 @@
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:freezed_annotation/freezed_annotation.dart";
+import "package:nexus/models/content/content.dart";
 import "package:nexus/models/epoch_date_time_converter.dart";
+import "package:nexus/models/profile.dart";
 part "event.freezed.dart";
 part "event.g.dart";
+
+Profile? pmpFromJson(Map<String, dynamic> json) {
+  final pmp = json["content"]?["com.beeper.per_message_profile"];
+  return pmp == null ? null : Profile.fromJson(pmp);
+}
 
 @freezed
 abstract class Event with _$Event {
@@ -15,7 +22,6 @@ abstract class Event with _$Event {
     required String type,
     String? stateKey,
     @EpochDateTimeConverter() required DateTime timestamp,
-    required IMap<String, dynamic> content,
     IMap<String, dynamic>? decrypted,
     String? decryptedType,
     @Default(IMap.empty()) IMap<String, dynamic> unsigned,
@@ -29,6 +35,8 @@ abstract class Event with _$Event {
     @Default(IMap.empty()) IMap<String, int> reactions,
     @JsonKey(name: "last_edit_rowid") int? lastEditRowId,
     @UnreadTypeConverter() UnreadType? unreadType,
+    @JsonKey(fromJson: pmpFromJson) Profile? pmp,
+    @JsonKey(fromJson: Content.fromJson) required Content content,
   }) = _Event;
 
   factory Event.fromJson(Map<String, Object?> json) => _$EventFromJson(json);
