@@ -1,6 +1,6 @@
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/client_controller.dart";
-import "package:nexus/models/event/event.dart";
+import "package:nexus/models/event.dart";
 import "package:nexus/models/requests/get_event_request.dart";
 
 class EventController extends AsyncNotifier<Event?> {

@@ -11,13 +11,6 @@ flutter:
 environment:
   sdk: "3.11.4"
 
-dependency_overrides:
-  json_annotation:
-    git:
-      url: https://github.com/helgoboss/json_serializable.dart
-      ref: feature/json-key-flatten-2
-      path: json_annotation
-
 dependencies:
   flutter:
     sdk: flutter
@@ -42,6 +35,7 @@ dependencies:
   color_hash: 1.0.1
   flutter_widget_from_html_core: 0.17.2
   flutter_svg: 2.3.0
+  json_annotation: 4.11.0
   shared_preferences: 2.5.5
   fluttertagger: 2.3.2
   dynamic_polls: 0.0.7
@@ -65,11 +59,7 @@ dev_dependencies:
   freezed: 3.2.5
   riverpod_lint: 3.1.3
   flutter_launcher_icons: 0.14.4
-  json_serializable:
-    git:
-      url: https://github.com/helgoboss/json_serializable.dart
-      ref: feature/json-key-flatten-2
-      path: json_serializable
+  json_serializable: 6.13.0
 
 flutter_launcher_icons:
   ios: true
