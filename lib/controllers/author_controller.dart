@@ -14,14 +14,14 @@ class AuthorController extends AsyncNotifier<Membership> {
   @override
   Future<Membership> build() async {
     final member = await ref.watch(
-      UserController.provider(message.authorId).future,
+      UserController.provider(message.sender).future,
     );
 
     final pmp = message.metadata?["pmp"] == null
         ? null
         : Membership.fromContent(
             IMap(message.metadata?["pmp"]),
-            message.authorId,
+            message.sender,
             ref.watch(
                   ClientStateController.provider.select(
                     (value) => value?.homeserverUrl,
@@ -34,8 +34,8 @@ class AuthorController extends AsyncNotifier<Membership> {
       status: member?.status ?? MembershipStatus.leave,
       avatarUrl: pmp?.avatarUrl ?? member?.avatarUrl,
       displayName:
-          pmp?.displayName ?? member?.displayName ?? message.authorId.localpart,
-      userId: message.authorId,
+          pmp?.displayName ?? member?.displayName ?? message.sender.localpart,
+      userId: message.sender,
     );
   }
 

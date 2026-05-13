@@ -11,7 +11,7 @@ abstract class Event with _$Event {
     @JsonKey(name: "timeline_rowid") required int timelineRowId,
     required String roomId,
     required String eventId,
-    @JsonKey(name: "sender") required String authorId,
+    required String sender,
     required String type,
     String? stateKey,
     @EpochDateTimeConverter() required DateTime timestamp,

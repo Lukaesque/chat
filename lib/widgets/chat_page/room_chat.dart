@@ -81,7 +81,7 @@ class RoomChat extends HookConsumerWidget {
     );
 
     List<PopupMenuEntry> getMessageOptions(Message message) {
-      final isSentByMe = message.authorId == userId;
+      final isSentByMe = message.sender == userId;
       return [
         if (ref.watch(
           PowerLevelController.provider(
@@ -405,10 +405,7 @@ class RoomChat extends HookConsumerWidget {
                                   onTapReply: notifier.scrollToMessage,
                                   updateMessage: controller.updateMessage,
                                   isSentByMe: isSentByMe,
-                                  extra: ExpandableImageMessage(
-                                    message,
-                                    index: index,
-                                  ),
+                                  extra: ExpandableImageMessage(message),
                                 ),
 
                             fileMessageBuilder:
@@ -462,7 +459,7 @@ class RoomChat extends HookConsumerWidget {
                                   required bool isSentByMe,
                                   MessageGroupStatus? groupStatus,
                                 }) => Text(
-                                  "${message.authorId} sent ${message.metadata?["eventType"]}",
+                                  "${message.sender} sent ${message.metadata?["eventType"]}",
                                   style: theme.textTheme.labelSmall?.copyWith(
                                     color: Colors.grey,
                                   ),

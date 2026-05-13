@@ -100,8 +100,8 @@ class RoomChatController extends AsyncNotifier<InMemoryChatController> {
           reactions: IMap(message.reactions)
               .update(
                 key,
-                (reactors) => [...reactors, event.authorId],
-                ifAbsent: () => [event.authorId],
+                (reactors) => [...reactors, event.sender],
+                ifAbsent: () => [event.sender],
               )
               .unlock,
         ),
@@ -139,7 +139,7 @@ class RoomChatController extends AsyncNotifier<InMemoryChatController> {
             reactions: IMap(message.reactions)
                 .update(
                   key,
-                  (reactors) => IList(reactors).remove(redacts.authorId).unlock,
+                  (reactors) => IList(reactors).remove(redacts.sender).unlock,
                 )
                 .where((_, value) => value.isNotEmpty)
                 .unlock,
@@ -291,7 +291,7 @@ class RoomChatController extends AsyncNotifier<InMemoryChatController> {
             if (shouldMention == true &&
                 relation != null &&
                 relationType == RelationType.reply)
-              relation.authorId,
+              relation.sender,
           ].toIList(),
           room: taggedMessage.contains("@room"),
         ),
@@ -347,7 +347,7 @@ class RoomChatController extends AsyncNotifier<InMemoryChatController> {
 
     final reactionEvent = reactionEvents?.firstWhereOrNull(
       (event) =>
-          event.authorId == userId &&
+          event.sender == userId &&
           event.content["m.relates_to"]?["key"] == reaction,
     );
 

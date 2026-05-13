@@ -89,8 +89,8 @@ class MessageController extends AsyncNotifier<Message?> {
 
             return acc.update(
               key,
-              (list) => list.add(event.authorId),
-              ifAbsent: () => IList([event.authorId]),
+              (list) => list.add(event.sender),
+              ifAbsent: () => IList([event.sender]),
             );
           })
           .map((key, value) => MapEntry(key, value.unlock))
@@ -101,7 +101,7 @@ class MessageController extends AsyncNotifier<Message?> {
                 metadata: metadata,
                 id: config.event.eventId,
                 reactions: reactions,
-                authorId: event.authorId,
+                sender: event.sender,
                 text: content["formatted_body"] ?? content["body"] ?? "",
                 replyToMessageId: replyId,
                 deliveredAt: config.event.timestamp,
@@ -113,7 +113,7 @@ class MessageController extends AsyncNotifier<Message?> {
         metadata: {...metadata, "body": content},
         id: config.event.eventId,
         reactions: reactions,
-        authorId: event.authorId,
+        sender: event.sender,
         deliveredAt: config.event.timestamp,
         text: content,
       );
@@ -131,12 +131,12 @@ class MessageController extends AsyncNotifier<Message?> {
         //   },
         //   id: eventId,
         //   deliveredAt: originServerTs,
-        //   authorId: senderId,
+        //   sender: senderId,
         // ),
         ("m.sticker" || "m.room.message") => switch (content["msgtype"]) {
           null || "m.image" => Message.image(
             id: config.event.eventId,
-            authorId: event.authorId,
+            sender: event.sender,
             reactions: reactions,
             source: source,
             replyToMessageId: replyId,
@@ -151,7 +151,7 @@ class MessageController extends AsyncNotifier<Message?> {
             metadata: metadata,
             id: config.event.eventId,
             reactions: reactions,
-            authorId: event.authorId,
+            sender: event.sender,
             source: source,
             replyToMessageId: replyId,
             deliveredAt: config.event.timestamp,
@@ -165,7 +165,7 @@ class MessageController extends AsyncNotifier<Message?> {
                   "${content["displayname"] ?? event.stateKey} ${switch (content["membership"]) {
                     "invite" => "was invited to",
                     "join" => "joined",
-                    "leave" => event.authorId == event.stateKey ? "left" : (event.unsigned["prev_content"]?["membership"] == "ban" ? "was unbanned from" : "was kicked from"),
+                    "leave" => event.sender == event.stateKey ? "left" : (event.unsigned["prev_content"]?["membership"] == "ban" ? "was unbanned from" : "was kicked from"),
                     "ban" => "was banned from",
                     "knock" => "asked to join",
                     _ => "did something relating to",
@@ -173,7 +173,7 @@ class MessageController extends AsyncNotifier<Message?> {
                 ),
 
         "m.room.server_acl" => toSystemMessage(
-          "${event.authorId} updated the server ban list.",
+          "${event.sender} updated the server ban list.",
         ),
 
         "m.room.redaction" =>
@@ -196,7 +196,7 @@ class MessageController extends AsyncNotifier<Message?> {
                         metadata: metadata,
                         reactions: reactions,
                         id: config.event.eventId,
-                        authorId: event.authorId,
+                        sender: event.sender,
                         replyToMessageId: replyId,
                       )
                     : null),

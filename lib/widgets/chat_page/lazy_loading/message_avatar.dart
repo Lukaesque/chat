@@ -26,6 +26,6 @@ class MessageAvatar extends ConsumerWidget {
           ),
         ),
         loading: () =>
-            AvatarOrHash(null, message.authorId.substring(1), height: height),
+            AvatarOrHash(null, message.sender.substring(1), height: height),
       );
 }

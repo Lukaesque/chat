@@ -27,7 +27,7 @@ class MessageDisplayname extends ConsumerWidget {
                 )
               : null,
           child: Text(
-            "${membership.displayName}${message.metadata?["pmp"] == null ? "" : " (via ${message.authorId})"}",
+            "${membership.displayName}${message.metadata?["pmp"] == null ? "" : " (via ${message.sender})"}",
             style: style,
             overflow: TextOverflow.ellipsis,
           ),
