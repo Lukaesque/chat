@@ -1,5 +1,5 @@
 import "package:freezed_annotation/freezed_annotation.dart";
-import "package:nexus/models/event.dart";
+import "package:nexus/models/event/event.dart";
 import "package:nexus/models/room.dart";
 part "message_config.freezed.dart";
 part "message_config.g.dart";

@@ -1,6 +1,6 @@
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:freezed_annotation/freezed_annotation.dart";
-import "package:nexus/models/event.dart";
+import "package:nexus/models/event/event.dart";
 import "package:nexus/models/room.dart";
 part "messages_config.freezed.dart";
 part "messages_config.g.dart";
