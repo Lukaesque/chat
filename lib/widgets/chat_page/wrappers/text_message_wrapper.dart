@@ -1,6 +1,5 @@
 import "package:cross_cache/cross_cache.dart";
 import "package:flutter/material.dart";
-import "package:flutter_link_previewer/flutter_link_previewer.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/cross_cache_controller.dart";
@@ -109,30 +108,49 @@ class TextMessageWrapper extends ConsumerWidget {
                       loading: SizedBox.shrink,
                       data: (preview) => preview == null
                           ? SizedBox.shrink()
-                          : LinkPreview(
-                              onTap: (url) => ref
+                          : InkWell(
+                              onTap: () => ref
                                   .watch(LaunchHelper.provider)
-                                  .launchUrl(Uri.parse(url)),
-                              imageBuilder: (url) => Image(
-                                image: CachedNetworkImage(
-                                  url,
-                                  ref.watch(CrossCacheController.provider),
-                                  headers: ref.headers,
+                                  .launchUrl(Uri.parse(link)),
+                              child: Card(
+                                child: Column(
+                                  children: [
+                                    if (preview.title != null)
+                                      Text(
+                                        preview.title!,
+                                        style: theme.textTheme.labelLarge,
+                                      ),
+                                    if (preview.description != null)
+                                      Text(preview.description!),
+                                    if (preview.imageUrl != null)
+                                      Image(
+                                        errorBuilder: (_, _, _) =>
+                                            SizedBox.shrink(),
+                                        width: preview.width,
+                                        height: preview.height,
+                                        image: CachedNetworkImage(
+                                          preview.imageUrl!,
+                                          ref.watch(
+                                            CrossCacheController.provider,
+                                          ),
+                                          headers: ref.headers,
+                                        ),
+                                        fit: BoxFit.cover,
+                                      ),
+                                  ],
                                 ),
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => SizedBox.shrink(),
+                                // text: link,
+                                // backgroundColor: isSentByMe
+                                //     ? colorScheme.inversePrimary
+                                //     : colorScheme.surfaceContainerLow,
+                                // outsidePadding: EdgeInsets.only(top: 4),
+                                // insidePadding: EdgeInsets.symmetric(
+                                //   vertical: 8,
+                                //   horizontal: 16,
+                                // ),
+                                // linkPreviewData: preview,
+                                // onLinkPreviewDataFetched: (_) => null,
                               ),
-                              text: link,
-                              backgroundColor: isSentByMe
-                                  ? colorScheme.inversePrimary
-                                  : colorScheme.surfaceContainerLow,
-                              outsidePadding: EdgeInsets.only(top: 4),
-                              insidePadding: EdgeInsets.symmetric(
-                                vertical: 8,
-                                horizontal: 16,
-                              ),
-                              linkPreviewData: preview,
-                              onLinkPreviewDataFetched: (_) => null,
                             ),
                     ),
               ?extra,
