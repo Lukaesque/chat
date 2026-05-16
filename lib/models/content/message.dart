@@ -8,8 +8,6 @@ part "message.g.dart";
 
 @Freezed(unionKey: "msgtype", fallbackUnion: "default")
 abstract class MessageContent extends Content with _$MessageContent {
-  static const type = "m.room.message";
-
   MessageContent._();
   const factory MessageContent({
     required String msgtype,
