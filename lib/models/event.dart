@@ -19,7 +19,7 @@ abstract class Event with _$Event {
     required String roomId,
     required String eventId,
     required String sender,
-    required String type,
+    required EventType type,
     String? stateKey,
     @EpochDateTimeConverter() required DateTime timestamp,
     IMap<String, dynamic>? decrypted,
