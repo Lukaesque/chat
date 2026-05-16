@@ -1,16 +1,18 @@
 import "package:collection/collection.dart";
 import "package:freezed_annotation/freezed_annotation.dart";
+import "package:nexus/models/content/create.dart";
 import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/content/message.dart";
 
 class Content {
   Content();
-  factory Content.fromJson(Map<String, dynamic> json) => Content();
 
+  factory Content.fromJson(Map<String, dynamic> json) => Content();
   Map<String, dynamic> toJson() => {};
+
   static Content fromEventJson(Map<String, dynamic> eventJson) =>
       (EventType.values
-          .firstWhereOrNull((eventType) => eventType == eventJson["type"])
+          .firstWhereOrNull((eventType) => eventType.type == eventJson["type"])
           ?.contentFromJson ??
       Content.fromJson)(eventJson);
 }
@@ -19,6 +21,7 @@ class Content {
 enum EventType {
   encrypted("m.room.encrypted", Content.fromJson),
   membership("m.room.member", MembershipContent.fromJson),
+  create("m.room.create", CreateContent.fromJson),
   message("m.room.message", MessageContent.fromJson);
 
   final String type;
