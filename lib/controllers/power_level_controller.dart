@@ -3,6 +3,8 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/client_state_controller.dart";
 import "package:nexus/controllers/selected_room_controller.dart";
 import "package:nexus/models/configs/power_level_config.dart";
+import "package:nexus/models/content/content.dart";
+import "package:nexus/models/content/power_levels.dart";
 import "package:nexus/models/requests/membership_action.dart";
 
 class PowerLevelController extends Notifier<bool> {
@@ -13,17 +15,15 @@ class PowerLevelController extends Notifier<bool> {
   bool build() {
     final room = ref.watch(SelectedRoomController.provider);
     final event = room?.events.firstWhereOrNull(
-      (event) => event.rowId == room.state["m.room.power_levels"]?[""],
+      (event) => event.rowId == room.state[EventType.powerLevels.type]?[""],
     );
     final user = ref.watch(ClientStateController.provider)?.userId;
-    if (event == null || user == null) return false;
+    if (user == null || event?.content is! PowerLevelsContent) return false;
 
-    final users = (event.content["users"] as Map<String, dynamic>? ?? {});
-    final events = (event.content["events"] as Map<String, dynamic>? ?? {});
+    final content = event?.content as PowerLevelsContent;
 
-    int powerLevelOf(String userId) => users.containsKey(userId)
-        ? (users[userId] as int)
-        : (event.content["users_default"] as int? ?? 0);
+    int powerLevelOf(String userId) =>
+        content.users[userId] ?? content.usersDefault;
 
     final userLevel = powerLevelOf(user);
     final targetLevel = config.targetUser != null
@@ -32,33 +32,29 @@ class PowerLevelController extends Notifier<bool> {
 
     if (config.action != null) {
       return switch (config.action!) {
-        MembershipAction.invite =>
-          userLevel >= (event.content["invite"] as int? ?? 0),
+        MembershipAction.invite => userLevel >= content.invite,
 
         MembershipAction.kick =>
           targetLevel != null &&
-              userLevel >= (event.content["kick"] as int? ?? 50) &&
+              userLevel >= content.kick &&
               userLevel > targetLevel,
 
         MembershipAction.ban =>
           targetLevel != null &&
-              userLevel >= (event.content["ban"] as int? ?? 50) &&
+              userLevel >= content.ban &&
               userLevel > targetLevel,
 
-        MembershipAction.unban =>
-          userLevel >= (event.content["ban"] as int? ?? 50),
+        MembershipAction.unban => userLevel >= content.ban,
       };
     }
 
     if (config.eventType == "m.room.redaction") {
-      return userLevel >= (event.content["redact"] as int? ?? 50);
+      return userLevel >= content.redact;
     }
 
-    final requiredLevel = events.containsKey(config.eventType)
-        ? (events[config.eventType] as int)
-        : (config.isStateEvent
-              ? (event.content["state_default"] as int? ?? 50)
-              : (event.content["events_default"] as int? ?? 0));
+    final requiredLevel =
+        content.events[config.eventType] ??
+        (config.isStateEvent ? content.stateDefault : content.eventsDefault);
 
     return userLevel >= requiredLevel;
   }

@@ -9,9 +9,9 @@ abstract class MembershipContent extends Content with _$MembershipContent {
   MembershipContent._();
   const factory MembershipContent({
     @JsonKey(name: "displayname") required String displayName,
-    required MembershipStatus membership,
-    required Uri? avatarUrl,
-    required String? reason,
+    @JsonKey(name: "membership") required MembershipStatus status,
+    Uri? avatarUrl,
+    String? reason,
   }) = _MembershipContent;
 
   factory MembershipContent.fromJson(Map<String, Object?> json) =>

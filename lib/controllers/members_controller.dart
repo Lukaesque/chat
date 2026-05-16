@@ -1,14 +1,14 @@
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/client_controller.dart";
-import "package:nexus/controllers/client_state_controller.dart";
 import "package:nexus/controllers/selected_room_controller.dart";
-import "package:nexus/models/membership.dart";
+import "package:nexus/models/content/content.dart";
+import "package:nexus/models/event.dart";
 import "package:nexus/models/requests/get_room_state_request.dart";
 
-class MembersController extends AsyncNotifier<IList<Membership>> {
+class MembersController extends AsyncNotifier<IList<Event>> {
   @override
-  Future<IList<Membership>> build() async {
+  Future<IList<Event>> build() async {
     final data = ref.watch(
       SelectedRoomController.provider.select(
         (value) => value?.metadata == null
@@ -28,25 +28,11 @@ class MembersController extends AsyncNotifier<IList<Membership>> {
           ),
         );
 
-    return state.nonNulls
-        .where((state) => state.type == "m.room.member")
-        .map(
-          (membership) => Membership.fromContent(
-            membership.content,
-            membership.stateKey!,
-            ref.watch(
-                  ClientStateController.provider.select(
-                    (value) => value?.homeserverUrl,
-                  ),
-                ) ??
-                "",
-          ),
-        )
-        .toIList();
+    return state.where((state) => state.type == EventType.membership).toIList();
   }
 
   static final provider =
-      AsyncNotifierProvider<MembersController, IList<Membership>>(
+      AsyncNotifierProvider<MembersController, IList<Event>>(
         MembersController.new,
       );
 }

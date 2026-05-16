@@ -4,37 +4,37 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/members_controller.dart";
 import "package:nexus/controllers/profile_controller.dart";
 import "package:nexus/helpers/extensions/get_localpart.dart";
-import "package:nexus/models/membership.dart";
+import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/membership_status.dart";
 
-class UserController extends AsyncNotifier<Membership?> {
+class UserController extends AsyncNotifier<MembershipContent> {
   final String userId;
   UserController(this.userId);
 
   @override
-  Future<Membership?> build() async {
+  Future<MembershipContent> build() async {
     final member = await ref.watch(
       MembersController.provider.selectAsync(
-        (value) =>
-            value.firstWhereOrNull((membership) => membership.userId == userId),
+        (value) => value.firstWhereOrNull(
+          (membership) => membership.stateKey == userId,
+        ),
       ),
     );
 
-    if (member != null) return member;
+    if (member is MembershipContent) {
+      return member!.content as MembershipContent;
+    }
 
     final profile = await ref.watch(ProfileController.provider(userId).future);
-    return Membership(
+    return MembershipContent(
       status: MembershipStatus.leave,
-      avatarUrl: profile.avatarUrl == null
-          ? null
-          : Uri.tryParse(profile.avatarUrl!),
+      avatarUrl: profile.avatarUrl,
       displayName: profile.displayName ?? userId.localpart,
-      userId: userId,
     );
   }
 
   static final provider =
-      AsyncNotifierProvider.family<UserController, Membership?, String>(
+      AsyncNotifierProvider.family<UserController, MembershipContent, String>(
         UserController.new,
       );
 }

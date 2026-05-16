@@ -386,7 +386,7 @@ class RoomChat extends HookConsumerWidget {
                                   message,
                                   content: message.text,
                                   groupStatus: groupStatus,
-                                  onTapReply: notifier.scrollToMessage,
+                                  onTapReply: notifier.scrollToEvent,
                                   updateMessage: controller.updateMessage,
                                   isSentByMe: isSentByMe,
                                 ),
@@ -402,7 +402,7 @@ class RoomChat extends HookConsumerWidget {
                                   message,
                                   content: message.text,
                                   groupStatus: groupStatus,
-                                  onTapReply: notifier.scrollToMessage,
+                                  onTapReply: notifier.scrollToEvent,
                                   updateMessage: controller.updateMessage,
                                   isSentByMe: isSentByMe,
                                   extra: ExpandableImageMessage(message),
@@ -429,7 +429,7 @@ class RoomChat extends HookConsumerWidget {
                                     child: FlyerChatFileMessage(
                                       topWidget: ReplyWidget(
                                         message,
-                                        onTapReply: notifier.scrollToMessage,
+                                        onTapReply: notifier.scrollToEvent,
                                         groupStatus: groupStatus,
                                       ),
                                       message: message,

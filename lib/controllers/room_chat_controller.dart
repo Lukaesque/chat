@@ -4,12 +4,8 @@ import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:fluttertagger/fluttertagger.dart";
 import "package:nexus/controllers/client_controller.dart";
-import "package:nexus/controllers/message_controller.dart";
-import "package:nexus/controllers/messages_controller.dart";
 import "package:nexus/controllers/rooms_controller.dart";
-import "package:nexus/controllers/selected_room_controller.dart";
-import "package:nexus/models/configs/messages_config.dart";
-import "package:nexus/models/configs/message_config.dart";
+import "package:nexus/models/content/reaction.dart";
 import "package:nexus/models/event.dart";
 import "package:nexus/models/requests/get_related_events_request.dart";
 import "package:nexus/models/requests/get_room_state_request.dart";
@@ -27,8 +23,9 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
   @override
   Future<IList<Event>> build() async {
     final client = ref.watch(ClientController.provider.notifier);
-    var room = ref.read(RoomsController.provider)[roomId];
-    if (room == null) return InMemoryChatController();
+    final room = ref.watch(RoomsController.provider)[roomId];
+    if (room == null) return const IList.empty();
+
     final state = await client.getRoomState(
       GetRoomStateRequest(roomId: roomId),
     );
@@ -42,13 +39,14 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
               state: state.fold(
                 const IMap.empty(),
                 (previousValue, stateEvent) => previousValue.add(
-                  stateEvent.type,
-                  (previousValue[stateEvent.type] ?? const IMap.empty()).addAll(
-                    IMap({
-                      if (stateEvent.stateKey != null)
-                        stateEvent.stateKey!: stateEvent.rowId,
-                    }),
-                  ),
+                  stateEvent.type.type,
+                  (previousValue[stateEvent.type.type] ?? const IMap.empty())
+                      .addAll(
+                        IMap({
+                          if (stateEvent.stateKey != null)
+                            stateEvent.stateKey!: stateEvent.rowId,
+                        }),
+                      ),
                 ),
               ),
             ),
@@ -56,152 +54,29 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
           const ISet.empty(),
         );
 
-    room = ref.read(RoomsController.provider)[roomId];
-    if (room == null) return InMemoryChatController();
-
-    final messages = await ref.watch(
-      MessagesController.provider(
-        MessagesConfig(
-          room: room,
-          events: room.timeline
-              .map(
-                (timelineRowTuple) => room!.events.firstWhereOrNull(
-                  (event) => event.rowId == timelineRowTuple.eventRowId,
-                ),
-              )
-              .nonNulls
-              .toIList(),
-        ),
-      ).future,
-    );
-
     // While there are under 20 messages, try up to load more messages until there's no more or we have 20 messages.
-    final controller = InMemoryChatController(messages: messages.toList());
-    for (var more = true; more == true && controller.messages.length < 20;) {
-      more = await loadOlder(controller);
+    if (room.hasMore && room.events.length < 20) {
+      loadOlder();
     }
 
-    ref.onDispose(controller.dispose);
-    return controller;
+    return room.timeline
+        .map(
+          (timeline) => room.events.firstWhereOrNull(
+            (event) => event.rowId == timeline.eventRowId,
+          ),
+        )
+        .nonNulls
+        .toIList();
   }
 
-  Future<void> addEvent(Event event) async {
-    final controller = await future;
-    if (event.type == "m.reaction") {
-      final message = controller.messages.firstWhereOrNull(
-        (message) => message.id == event.content["m.relates_to"]?["event_id"],
-      );
-      final key = event.content["m.relates_to"]?["key"];
-      if (message == null || key == null || !ref.mounted) return;
-
-      return await controller.updateMessage(
-        message,
-        message.copyWith(
-          reactions: IMap(message.reactions)
-              .update(
-                key,
-                (reactors) => [...reactors, event.sender],
-                ifAbsent: () => [event.sender],
-              )
-              .unlock,
-        ),
-      );
-    }
-
-    if (event.type == "m.room.redaction") {
-      final controller = await future;
-      final redactsId = event.content["redacts"];
-      final originalMessage = controller.messages.firstWhereOrNull(
-        (message) => message.id == redactsId,
-      );
-      if (!ref.mounted) return;
-
-      if (originalMessage != null) {
-        return await controller.removeMessage(originalMessage);
-      }
-
-      final redacts = ref
-          .read(SelectedRoomController.provider)
-          ?.events
-          .firstWhere((event) => event.eventId == redactsId);
-
-      if (redacts?.type == "m.reaction") {
-        final message = controller.messages.firstWhereOrNull(
-          (message) =>
-              message.id == redacts!.content["m.relates_to"]?["event_id"],
-        );
-        final key = redacts!.content["m.relates_to"]?["key"];
-        if (message == null || key == null || !ref.mounted) return;
-
-        return await controller.updateMessage(
-          message,
-          message.copyWith(
-            reactions: IMap(message.reactions)
-                .update(
-                  key,
-                  (reactors) => IList(reactors).remove(redacts.sender).unlock,
-                )
-                .where((_, value) => value.isNotEmpty)
-                .unlock,
-          ),
-        );
-      }
-    } else {
-      final message = await ref.watch(
-        MessageController.provider(
-          MessageConfig(
-            event: event,
-            room: ref.read(RoomsController.provider)[roomId]!,
-            includeEdits: true,
-          ),
-        ).future,
-      );
-      if (event.relationType == "m.replace") {
-        final controller = await future;
-        final oldMessage = controller.messages.firstWhereOrNull(
-          (element) => element.id == event.relatesTo,
-        );
-        if (oldMessage == null || message == null || !ref.mounted) return;
-
-        return await controller.updateMessage(
-          oldMessage,
-          message.copyWith(
-            id: oldMessage.id,
-            replyToMessageId: oldMessage.replyToMessageId,
-            metadata: {
-              ...(oldMessage.metadata ?? {}),
-              ...(message.metadata ?? {})
-                  .toIMap()
-                  .where((key, value) => value != null)
-                  .unlock,
-            },
-          ),
-        );
-      }
-      if (message != null && ref.mounted) {
-        await insertMessage(message);
-      }
-    }
-  }
-
-  Future<void> insertMessage(Message message) async {
-    final controller = await future;
-    final oldMessage = message.metadata?["txnId"] == null
-        ? null
-        : controller.messages.firstWhereOrNull(
-            (element) =>
-                element.metadata?["txnId"] == message.metadata?["txnId"],
-          );
-
-    return oldMessage == null
-        ? controller.insertMessage(message)
-        : controller.updateMessage(oldMessage, message);
-  }
-
-  Future<void> deleteMessage(Message message, {String? reason}) => ref
+  Future<void> deleteMessage(Event event, {String? reason}) => ref
       .watch(ClientController.provider.notifier)
       .redactEvent(
-        RedactEventRequest(eventId: message.id, roomId: roomId, reason: reason),
+        RedactEventRequest(
+          eventId: event.eventId,
+          roomId: roomId,
+          reason: reason,
+        ),
       );
 
   Future<bool> loadOlder() async {
@@ -247,7 +122,7 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
     bool shouldMention = true,
     required IList<Tag> tags,
     required RelationType relationType,
-    Message? relation,
+    Event? relation,
   }) async {
     var taggedMessage = text;
 
@@ -262,7 +137,6 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
     }
 
     final client = ref.watch(ClientController.provider.notifier);
-    final room = ref.read(RoomsController.provider)[roomId];
     final event = await client.sendMessage(
       SendMessageRequest(
         roomId: roomId,
@@ -278,45 +152,39 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
         text: taggedMessage,
         relation: relation == null
             ? null
-            : Relation(eventId: relation.id, relationType: relationType),
+            : Relation(eventId: relation.eventId, relationType: relationType),
       ),
     );
-    final message = room == null
-        ? null
-        : await ref.watch(
-            MessageController.provider(
-              MessageConfig(room: room, event: event),
-            ).future,
-          );
 
-    if (message != null) insertMessage(message);
+    // state  = state TODO
   }
 
-  Future<void> scrollToMessage(Message message) async {
-    final controller = await future;
-    Future<void> setFlashing(bool flashing) => controller.updateMessage(
-      message,
-      message.copyWith(
-        metadata: {...(message.metadata ?? {}), "flashing": flashing},
-      ),
-    );
+  Future<void> scrollToEvent(Event event) async {
+    // TODO: Impl
+    // final controller = await future;
+    // Future<void> setFlashing(bool flashing) => controller.updateMessage(
+    //   message,
+    //   message.copyWith(
+    //     metadata: {...(message.metadata ?? {}), "flashing": flashing},
+    //   ),
+    // );
 
-    await setFlashing(true);
-    Timer(Duration(seconds: 1), () => setFlashing(false));
+    // await setFlashing(true);
+    // Timer(Duration(seconds: 1), () => setFlashing(false));
 
-    return await controller.scrollToMessage(message.id);
+    // return await controller.scrollToMessage(message.id);
   }
 
   Future<void> removeReaction(
     String reaction,
-    Message message,
+    Event event,
     String userId,
   ) async {
     final client = ref.watch(ClientController.provider.notifier);
     final allReactionEvents = await client.getRelatedEvents(
       GetRelatedEventsRequest(
         roomId: roomId,
-        eventId: message.id,
+        eventId: event.eventId,
         relationType: "m.annotation",
       ),
     );
@@ -326,9 +194,11 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
         .toIList();
 
     final reactionEvent = reactionEvents?.firstWhereOrNull(
-      (event) =>
-          event.sender == userId &&
-          event.content["m.relates_to"]?["key"] == reaction,
+      (event) => switch (event.content) {
+        ReactionContent(:final key) =>
+          key == reaction && event.sender == userId,
+        _ => false,
+      },
     );
 
     if (reactionEvent != null) {
@@ -340,7 +210,7 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
     }
   }
 
-  Future<void> sendReaction(String reaction, Message message) async {
+  Future<void> sendReaction(String reaction, Event event) async {
     final client = ref.watch(ClientController.provider.notifier);
 
     await client.sendEvent(
@@ -349,7 +219,7 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
         type: "m.reaction",
         content: {
           "m.relates_to": {
-            "event_id": message.id,
+            "event_id": event.eventId,
             "rel_type": "m.annotation",
             "key": reaction,
           },
