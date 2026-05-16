@@ -1,6 +1,8 @@
 import "package:collection/collection.dart";
 import "package:freezed_annotation/freezed_annotation.dart";
+import "package:nexus/models/content/canonical_alias.dart";
 import "package:nexus/models/content/create.dart";
+import "package:nexus/models/content/join_rules.dart";
 import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/content/message.dart";
 
@@ -22,6 +24,8 @@ enum EventType {
   encrypted("m.room.encrypted", Content.fromJson),
   membership("m.room.member", MembershipContent.fromJson),
   create("m.room.create", CreateContent.fromJson),
+  canonicalAlias("m.room.canonical_alias", CanonicalAliasContent.fromJson),
+  joinRules("m.room.join_rules", JoinRulesContent.fromJson),
   message("m.room.message", MessageContent.fromJson);
 
   final String type;
