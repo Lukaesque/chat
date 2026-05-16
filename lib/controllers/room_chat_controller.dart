@@ -20,12 +20,12 @@ import "package:nexus/models/requests/send_event_request.dart";
 import "package:nexus/models/requests/send_message_request.dart";
 import "package:nexus/models/room.dart";
 
-class RoomChatController extends AsyncNotifier<InMemoryChatController> {
+class RoomChatController extends AsyncNotifier<IList<Event>> {
   final String roomId;
   RoomChatController(this.roomId);
 
   @override
-  Future<InMemoryChatController> build() async {
+  Future<IList<Event>> build() async {
     final client = ref.watch(ClientController.provider.notifier);
     var room = ref.read(RoomsController.provider)[roomId];
     if (room == null) return InMemoryChatController();
@@ -204,7 +204,7 @@ class RoomChatController extends AsyncNotifier<InMemoryChatController> {
         RedactEventRequest(eventId: message.id, roomId: roomId, reason: reason),
       );
 
-  Future<bool> loadOlder([InMemoryChatController? chatController]) async {
+  Future<bool> loadOlder() async {
     final response = await ref
         .watch(ClientController.provider.notifier)
         .paginate(
@@ -239,26 +239,6 @@ class RoomChatController extends AsyncNotifier<InMemoryChatController> {
           addToNewEvents: false,
         );
 
-    final room = ref.read(RoomsController.provider)[roomId];
-    if (room != null) {
-      final messages = await ref.watch(
-        MessagesController.provider(
-          MessagesConfig(room: room, events: response.events.reversed),
-        ).future,
-      );
-
-      final controller = chatController ?? await future;
-      await controller.insertAllMessages(
-        messages
-            .where(
-              (newMessage) => !controller.messages.any(
-                (message) => message.id == newMessage.id,
-              ),
-            )
-            .toList(),
-        index: 0,
-      );
-    }
     return response.hasMore;
   }
 
@@ -381,7 +361,7 @@ class RoomChatController extends AsyncNotifier<InMemoryChatController> {
   }
 
   static final provider = AsyncNotifierProvider.family
-      .autoDispose<RoomChatController, InMemoryChatController, String>(
+      .autoDispose<RoomChatController, IList<Event>, String>(
         RoomChatController.new,
       );
 }
