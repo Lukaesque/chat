@@ -18,7 +18,6 @@ abstract class MessageContent extends Content with _$MessageContent {
 
   @FreezedUnionValue("m.image")
   const factory MessageContent.image({
-    required String msgtype,
     required String body,
     String? format,
     String? formattedBody,
@@ -30,7 +29,6 @@ abstract class MessageContent extends Content with _$MessageContent {
 
   @FreezedUnionValue("m.file")
   const factory MessageContent.file({
-    required String msgtype,
     required String body,
     String? format,
     String? formattedBody,
@@ -42,7 +40,6 @@ abstract class MessageContent extends Content with _$MessageContent {
 
   @FreezedUnionValue("m.audio")
   const factory MessageContent.audio({
-    required String msgtype,
     required String body,
     String? format,
     String? formattedBody,
@@ -54,7 +51,6 @@ abstract class MessageContent extends Content with _$MessageContent {
 
   @FreezedUnionValue("m.video")
   const factory MessageContent.video({
-    required String msgtype,
     required String body,
     String? format,
     String? formattedBody,
@@ -66,7 +62,6 @@ abstract class MessageContent extends Content with _$MessageContent {
 
   @FreezedUnionValue("m.location")
   const factory MessageContent.location({
-    required String msgtype,
     required String body,
     required Uri geoUri,
   }) = _LocationMessageContent;

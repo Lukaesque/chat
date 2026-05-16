@@ -8,6 +8,7 @@ import "package:nexus/models/content/join_rules.dart";
 import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/content/message.dart";
 import "package:nexus/models/content/name.dart";
+import "package:nexus/models/content/pinned_events.dart";
 import "package:nexus/models/content/power_levels.dart";
 import "package:nexus/models/content/server_acl.dart";
 import "package:nexus/models/content/topic.dart";
@@ -38,6 +39,7 @@ enum EventType {
   avatar("m.room.avatar", AvatarContent.fromJson),
   topic("m.room.topic", TopicContent.fromJson),
   name("m.room.name", NameContent.fromJson),
+  pinnedEvents("m.room.pinned_events", PinnedEventsContent.fromJson),
   message("m.room.message", MessageContent.fromJson);
 
   final String type;
