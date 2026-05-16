@@ -3,13 +3,14 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/author_controller.dart";
 import "package:nexus/helpers/extensions/better_when.dart";
 import "package:nexus/helpers/extensions/show_user_popover.dart";
+import "package:nexus/models/event.dart";
 
 class MessageDisplayname extends ConsumerWidget {
-  final Message message;
+  final Event event;
   final TextStyle? style;
   final bool clickable;
   const MessageDisplayname(
-    this.message, {
+    this.event, {
     this.clickable = true,
     this.style,
     super.key,
@@ -17,17 +18,18 @@ class MessageDisplayname extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ref
-      .watch(AuthorController.provider(message))
+      .watch(AuthorController.provider(event))
       .betterWhen(
         data: (membership) => InkWell(
           onTapUp: clickable
               ? (details) => context.showUserPopover(
                   membership,
+                  event.stateKey!,
                   globalPosition: details.globalPosition,
                 )
               : null,
           child: Text(
-            "${membership.displayName}${message.metadata?["pmp"] == null ? "" : " (via ${message.sender})"}",
+            "${membership.displayName}${event.pmp == null ? "" : " (via ${event.stateKey})"}",
             style: style,
             overflow: TextOverflow.ellipsis,
           ),

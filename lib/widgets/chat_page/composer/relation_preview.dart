@@ -1,18 +1,19 @@
 import "package:flutter/material.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
+import "package:nexus/models/event.dart";
 import "package:nexus/models/relation_type.dart";
 import "package:nexus/widgets/chat_page/lazy_loading/message_avatar.dart";
 import "package:nexus/widgets/chat_page/lazy_loading/message_displayname.dart";
 
 class RelationPreview extends ConsumerWidget {
-  final Message? relatedMessage;
+  final Event? relatedEvent;
   final RelationType relationType;
   final VoidCallback onDismiss;
   final bool shouldMention;
   final VoidCallback toggleShouldMention;
 
   const RelationPreview(
-    this.relatedMessage, {
+    this.relatedEvent, {
     required this.relationType,
     required this.onDismiss,
     required this.shouldMention,
@@ -22,7 +23,7 @@ class RelationPreview extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (relatedMessage == null) return SizedBox.shrink();
+    if (relatedEvent == null) return SizedBox.shrink();
     final theme = Theme.of(context);
 
     return Container(
@@ -37,7 +38,7 @@ class RelationPreview extends ConsumerWidget {
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
 
-          MessageAvatar(relatedMessage!),
+          MessageAvatar(relatedEvent!),
 
           Expanded(
             child: Row(
@@ -45,16 +46,20 @@ class RelationPreview extends ConsumerWidget {
               children: [
                 Flexible(
                   child: MessageDisplayname(
-                    relatedMessage!,
+                    relatedEvent!,
                     style: theme.textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
                 Expanded(
-                  child: Text(
-                    relatedMessage?.metadata?["body"] ??
-                        relatedMessage?.metadata?["eventType"] ??
+                  child: Text(switch (relatedEvent?.content) {
+                    
+                    _ => ""
+                  }
+                    
+                    relatedEvent?.metadata?["body"] ??
+                        relatedEvent?.metadata?["eventType"] ??
                         "",
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

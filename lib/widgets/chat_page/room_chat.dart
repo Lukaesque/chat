@@ -371,7 +371,7 @@ class RoomChat extends HookConsumerWidget {
                                       )
                                       .onError(showError),
                               relationType: relationType.value,
-                              relatedMessage: relatedMessage.value,
+                              relatedEvent: relatedMessage.value,
                               onDismiss: () => relatedMessage.value = null,
                             ),
 

@@ -10,35 +10,38 @@ class MentionChip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final membership = content.mention!.startsWith("@") == true
+    final mention = content.mention;
+    final membership = mention?.startsWith("@") == true
         ? ref
-              .watch(UserController.provider(content.mention!))
+              .watch(UserController.provider(mention!))
               .whenOrNull(data: (data) => data)
         : null;
 
-    return InkWell(
-      onTapUp: (details) {
-        content.mention;
-        if (membership != null) {
-          context.showUserPopover(
-            membership,
-            globalPosition: details.globalPosition,
-          );
-        }
-      },
-      child: IgnorePointer(
-        child: Chip(
-          label: Text(
-            (membership == null ? null : "@${membership.displayName}") ??
-                content.mention!,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.onPrimary,
+    return mention == null
+        ? SizedBox.shrink()
+        : InkWell(
+            onTapUp: (details) {
+              if (membership != null) {
+                context.showUserPopover(
+                  membership,
+                  mention,
+                  globalPosition: details.globalPosition,
+                );
+              }
+            },
+            child: IgnorePointer(
+              child: Chip(
+                label: Text(
+                  (membership == null ? null : "@${membership.displayName}") ??
+                      mention,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onPrimary,
+                  ),
+                ),
+                backgroundColor: Theme.of(context).colorScheme.primary,
+              ),
             ),
-          ),
-          backgroundColor: Theme.of(context).colorScheme.primary,
-        ),
-      ),
-    );
+          );
   }
 }

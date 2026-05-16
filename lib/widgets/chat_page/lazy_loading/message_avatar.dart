@@ -3,22 +3,29 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/author_controller.dart";
 import "package:nexus/helpers/extensions/better_when.dart";
 import "package:nexus/helpers/extensions/show_user_popover.dart";
+import "package:nexus/models/content/membership.dart";
+import "package:nexus/models/event.dart";
 import "package:nexus/widgets/avatar_or_hash.dart";
 
 class MessageAvatar extends ConsumerWidget {
-  final Message message;
+  final Event event;
   final double height;
-  const MessageAvatar(this.message, {this.height = 16, super.key});
+  const MessageAvatar(this.event, {this.height = 16, super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ref
-      .watch(AuthorController.provider(message))
+      .watch(AuthorController.provider(event))
       .betterWhen(
         data: (membership) => InkWell(
-          onTapUp: (details) => context.showUserPopover(
-            membership,
-            globalPosition: details.globalPosition,
-          ),
+          onTapUp: (details) {
+            if (event.content is MembershipContent) {
+              context.showUserPopover(
+                event.content as MembershipContent,
+                event.stateKey!,
+                globalPosition: details.globalPosition,
+              );
+            }
+          },
           child: AvatarOrHash(
             membership.avatarUrl,
             membership.displayName,
@@ -26,6 +33,6 @@ class MessageAvatar extends ConsumerWidget {
           ),
         ),
         loading: () =>
-            AvatarOrHash(null, message.sender.substring(1), height: height),
+            AvatarOrHash(null, event.stateKey!.substring(1), height: height),
       );
 }

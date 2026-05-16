@@ -5,13 +5,14 @@ import "package:fluttertagger/fluttertagger.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:nexus/controllers/power_level_controller.dart";
 import "package:nexus/models/configs/power_level_config.dart";
+import "package:nexus/models/event.dart";
 import "package:nexus/models/relation_type.dart";
 import "package:nexus/widgets/chat_page/composer/mention_overlay.dart";
 import "package:nexus/widgets/chat_page/composer/relation_preview.dart";
 import "package:nexus/widgets/chat_page/emoji_picker_button.dart";
 
 class ChatBox extends HookConsumerWidget {
-  final Message? relatedMessage;
+  final Event? relatedEvent;
   final RelationType relationType;
   final VoidCallback onDismiss;
   final FocusNode? node;
@@ -22,7 +23,7 @@ class ChatBox extends HookConsumerWidget {
   })
   onSend;
   const ChatBox({
-    required this.relatedMessage,
+    required this.relatedEvent,
     required this.relationType,
     required this.onDismiss,
     required this.onSend,
@@ -38,10 +39,8 @@ class ChatBox extends HookConsumerWidget {
     final shouldMention = useState(true);
     final query = useState("");
 
-    if (relationType == RelationType.edit &&
-        relatedMessage is TextMessage &&
-        controller.value.text.isEmpty) {
-      controller.value.text = relatedMessage?.metadata?["editSource"] ?? "";
+    if (relationType == RelationType.edit && controller.value.text.isEmpty) {
+      controller.value.text = relatedEvent?.localContent?.editSource ?? "";
     }
 
     void send() {
@@ -72,7 +71,7 @@ class ChatBox extends HookConsumerWidget {
           child: Column(
             children: [
               RelationPreview(
-                relatedMessage,
+                relatedEvent,
                 shouldMention: shouldMention.value,
                 toggleShouldMention: () =>
                     shouldMention.value = !shouldMention.value,

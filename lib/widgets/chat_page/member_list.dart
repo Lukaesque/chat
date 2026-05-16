@@ -4,6 +4,7 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:nexus/controllers/members_by_type_controller.dart";
 import "package:nexus/helpers/extensions/better_when.dart";
 import "package:nexus/helpers/extensions/show_user_popover.dart";
+import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/membership_status.dart";
 import "package:nexus/widgets/avatar_or_hash.dart";
 
@@ -62,26 +63,31 @@ class MemberList extends HookConsumerWidget {
               child: ListView(
                 children: members
                     .map(
-                      (member) => InkWell(
-                        onTapUp: (details) => context.showUserPopover(
-                          member,
-                          globalPosition: details.globalPosition,
-                        ),
-                        child: ListTile(
-                          leading: AvatarOrHash(
-                            member.avatarUrl,
-                            member.displayName,
+                      (member) => switch (member.content) {
+                        MembershipContent(
+                          :final avatarUrl,
+                          :final displayName,
+                        ) =>
+                          InkWell(
+                            onTapUp: (details) => context.showUserPopover(
+                              member.content as MembershipContent,
+                              member.stateKey!,
+                              globalPosition: details.globalPosition,
+                            ),
+                            child: ListTile(
+                              leading: AvatarOrHash(avatarUrl, displayName),
+                              title: Text(
+                                displayName,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              subtitle: Text(
+                                member.stateKey!,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
                           ),
-                          title: Text(
-                            member.displayName,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Text(
-                            member.userId,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ),
+                        _ => SizedBox.shrink(),
+                      },
                     )
                     .toList(),
               ),

@@ -4,6 +4,7 @@ import "package:nexus/controllers/members_by_type_controller.dart";
 import "package:nexus/controllers/rooms_controller.dart";
 import "package:nexus/controllers/via_controller.dart";
 import "package:nexus/helpers/extensions/better_when.dart";
+import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/membership_status.dart";
 import "package:nexus/widgets/avatar_or_hash.dart";
 import "package:nexus/widgets/loading.dart";
@@ -43,33 +44,48 @@ class MentionOverlay extends ConsumerWidget {
                                   ? members
                                   : members.where(
                                       (member) =>
-                                          member.userId.toLowerCase().contains(
-                                                query.toLowerCase(),
-                                              ) ==
-                                              true ||
-                                          member.displayName
-                                                  .toLowerCase()
+                                          member.stateKey
+                                                  ?.toLowerCase()
                                                   .contains(
                                                     query.toLowerCase(),
                                                   ) ==
-                                              true,
+                                              true ||
+                                          switch (member.content) {
+                                            MembershipContent(
+                                              :final displayName,
+                                            ) =>
+                                              displayName
+                                                      .toLowerCase()
+                                                      .contains(
+                                                        query.toLowerCase(),
+                                                      ) ==
+                                                  true,
+                                            _ => false,
+                                          },
                                     ))
                               .map(
-                                (member) => ListTile(
-                                  leading: AvatarOrHash(
-                                    member.avatarUrl,
-                                    member.displayName,
-                                  ),
-                                  title: Text(member.displayName),
-                                  subtitle: Text(member.userId),
-                                  onTap: () => addTag(
-                                    id: "[@${member.displayName}](matrix:u/${member.userId.substring(1)})",
-                                    name: member.userId
-                                        .substring(1)
-                                        .split(":")
-                                        .first,
-                                  ),
-                                ),
+                                (member) => switch (member.content) {
+                                  MembershipContent(
+                                    :final displayName,
+                                    :final avatarUrl,
+                                  ) =>
+                                    ListTile(
+                                      leading: AvatarOrHash(
+                                        avatarUrl,
+                                        displayName,
+                                      ),
+                                      title: Text(displayName),
+                                      subtitle: Text(member.stateKey!),
+                                      onTap: () => addTag(
+                                        id: "[@$displayName](matrix:u/${member.stateKey!.substring(1)})",
+                                        name: member.stateKey!
+                                            .substring(1)
+                                            .split(":")
+                                            .first,
+                                      ),
+                                    ),
+                                  _ => SizedBox.shrink(),
+                                },
                               )
                               .toList(),
                     ),
