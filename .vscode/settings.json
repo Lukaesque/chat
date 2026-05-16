@@ -6,6 +6,7 @@
         "Gomuks",
         "Homeserver",
         "localpart",
+        "msgtype",
         "muks",
         "prefs"
     ]
