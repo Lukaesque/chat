@@ -14,7 +14,7 @@ abstract class MessageContent extends Content with _$MessageContent {
     required String body,
     String? format,
     String? formattedBody,
-  }) = _TextMessageContent;
+  }) = TextMessageContent;
 
   @FreezedUnionValue("m.image")
   const factory MessageContent.image({
@@ -25,7 +25,7 @@ abstract class MessageContent extends Content with _$MessageContent {
     String? filename,
     ImageInfo? info,
     String? url,
-  }) = _ImageMessageContent;
+  }) = ImageMessageContent;
 
   @FreezedUnionValue("m.file")
   const factory MessageContent.file({
@@ -36,7 +36,7 @@ abstract class MessageContent extends Content with _$MessageContent {
     String? filename,
     FileInfo? info,
     String? url,
-  }) = _FileMessageContent;
+  }) = FileMessageContent;
 
   @FreezedUnionValue("m.audio")
   const factory MessageContent.audio({
@@ -47,7 +47,7 @@ abstract class MessageContent extends Content with _$MessageContent {
     String? filename,
     AudioInfo? info,
     String? url,
-  }) = _AudioMessageContent;
+  }) = AudioMessageContent;
 
   @FreezedUnionValue("m.video")
   const factory MessageContent.video({
@@ -58,13 +58,13 @@ abstract class MessageContent extends Content with _$MessageContent {
     String? filename,
     AudioInfo? info,
     String? url,
-  }) = _AudioMessageContent;
+  }) = AudioMessageContent;
 
   @FreezedUnionValue("m.location")
   const factory MessageContent.location({
     required String body,
     required Uri geoUri,
-  }) = _LocationMessageContent;
+  }) = LocationMessageContent;
 
   factory MessageContent.fromJson(Map<String, Object?> json) =>
       _$MessageContentFromJson(json);

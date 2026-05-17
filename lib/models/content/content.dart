@@ -11,6 +11,7 @@ import "package:nexus/models/content/name.dart";
 import "package:nexus/models/content/pinned_events.dart";
 import "package:nexus/models/content/power_levels.dart";
 import "package:nexus/models/content/reaction.dart";
+import "package:nexus/models/content/redaction.dart";
 import "package:nexus/models/content/server_acl.dart";
 import "package:nexus/models/content/topic.dart";
 
@@ -30,6 +31,7 @@ class Content {
 @JsonEnum(valueField: "type")
 enum EventType {
   encrypted("m.room.encrypted", Content.fromJson),
+  redaction("m.room.redaction", RedactionContent.fromJson),
   encryption("m.room.encryption", EncryptionContent.fromJson),
   membership("m.room.member", MembershipContent.fromJson),
   create("m.room.create", CreateContent.fromJson),

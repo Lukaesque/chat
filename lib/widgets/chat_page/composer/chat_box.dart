@@ -5,6 +5,7 @@ import "package:fluttertagger/fluttertagger.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:nexus/controllers/power_level_controller.dart";
 import "package:nexus/models/configs/power_level_config.dart";
+import "package:nexus/models/content/content.dart";
 import "package:nexus/models/event.dart";
 import "package:nexus/models/relation_type.dart";
 import "package:nexus/widgets/chat_page/composer/mention_overlay.dart";
@@ -87,7 +88,7 @@ class ChatBox extends HookConsumerWidget {
                   children:
                       ref.watch(
                         PowerLevelController.provider(
-                          PowerLevelConfig(eventType: "m.room.message"),
+                          PowerLevelConfig(eventType: EventType.message),
                         ),
                       )
                       ? [

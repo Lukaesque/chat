@@ -152,10 +152,8 @@ class UserPopover extends ConsumerWidget {
 
               if (ref.watch(
                         PowerLevelController.provider(
-                          PowerLevelConfig(
-                            eventType: "m.room.member",
+                          PowerLevelConfig.membershipAction(
                             action: MembershipAction.kick,
-                            isStateEvent: true,
                             targetUser: userId,
                           ),
                         ),
@@ -176,10 +174,8 @@ class UserPopover extends ConsumerWidget {
                 ),
               if (ref.watch(
                 PowerLevelController.provider(
-                  PowerLevelConfig(
-                    eventType: "m.room.member",
+                  PowerLevelConfig.membershipAction(
                     action: MembershipAction.ban,
-                    isStateEvent: true,
                     targetUser: userId,
                   ),
                 ),

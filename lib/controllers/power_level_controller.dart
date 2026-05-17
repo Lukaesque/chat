@@ -26,37 +26,32 @@ class PowerLevelController extends Notifier<bool> {
         content.users[userId] ?? content.usersDefault;
 
     final userLevel = powerLevelOf(user);
-    final targetLevel = config.targetUser != null
-        ? powerLevelOf(config.targetUser!)
-        : null;
 
-    if (config.action != null) {
-      return switch (config.action!) {
-        MembershipAction.invite => userLevel >= content.invite,
+    return switch (config) {
+      EventPowerLevelConfig(:final eventType) =>
+        userLevel > (content.events[eventType.type] ?? content.eventsDefault),
+      MembershipActionPowerLevelConfig(:final action, :final targetUser) =>
+        switch (action) {
+          MembershipAction.invite => userLevel >= content.invite,
 
-        MembershipAction.kick =>
-          targetLevel != null &&
-              userLevel >= content.kick &&
-              userLevel > targetLevel,
+          MembershipAction.kick =>
+            userLevel >= content.kick && userLevel > powerLevelOf(targetUser),
 
-        MembershipAction.ban =>
-          targetLevel != null &&
-              userLevel >= content.ban &&
-              userLevel > targetLevel,
+          MembershipAction.ban =>
+            userLevel >= content.ban && userLevel > powerLevelOf(targetUser),
 
-        MembershipAction.unban => userLevel >= content.ban,
-      };
-    }
+          MembershipAction.unban => userLevel >= content.ban,
+        },
 
-    if (config.eventType == "m.room.redaction") {
-      return userLevel >= content.redact;
-    }
-
-    final requiredLevel =
-        content.events[config.eventType] ??
-        (config.isStateEvent ? content.stateDefault : content.eventsDefault);
-
-    return userLevel >= requiredLevel;
+      StatePowerLevelConfig(:final eventType) =>
+        userLevel > (content.events[eventType.type] ?? content.stateDefault),
+      RedactPowerLevelConfig(:final targetUser) =>
+        userLevel >=
+            (targetUser == user
+                ? (content.events[EventType.redaction.type] ??
+                      content.eventsDefault)
+                : content.redact),
+    };
   }
 
   static final provider = NotifierProvider.autoDispose

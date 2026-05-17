@@ -13,6 +13,7 @@ import "package:nexus/controllers/via_controller.dart";
 import "package:nexus/helpers/extensions/better_when.dart";
 import "package:nexus/helpers/extensions/show_context_menu.dart";
 import "package:nexus/models/configs/power_level_config.dart";
+import "package:nexus/models/content/content.dart";
 import "package:nexus/models/relation_type.dart";
 import "package:nexus/models/requests/report_request.dart";
 import "package:nexus/widgets/chat_page/composer/chat_box.dart";
@@ -85,7 +86,7 @@ class RoomChat extends HookConsumerWidget {
       return [
         if (ref.watch(
           PowerLevelController.provider(
-            PowerLevelConfig(eventType: "m.reaction"),
+            PowerLevelConfig(eventType: EventType.reaction),
           ),
         ))
           PopupMenuItem(
@@ -129,7 +130,7 @@ class RoomChat extends HookConsumerWidget {
           ),
         if (ref.watch(
           PowerLevelController.provider(
-            PowerLevelConfig(eventType: "m.room.message"),
+            PowerLevelConfig(eventType: EventType.message),
           ),
         ))
           PopupMenuItem(
@@ -167,7 +168,7 @@ class RoomChat extends HookConsumerWidget {
         ),
         if (ref.watch(
           PowerLevelController.provider(
-            PowerLevelConfig(eventType: "m.room.redaction"),
+            PowerLevelConfig.redact(targetUser: message.authorId),
           ),
         ))
           PopupMenuItem(
