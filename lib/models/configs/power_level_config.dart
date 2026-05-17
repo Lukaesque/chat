@@ -16,6 +16,6 @@ sealed class PowerLevelConfig with _$PowerLevelConfig {
   const factory PowerLevelConfig.state({required EventType eventType}) =
       StatePowerLevelConfig;
 
-  const factory PowerLevelConfig.redact({required String targetUser}) =
-      RedactPowerLevelConfig;
+  const factory PowerLevelConfig.redaction({required String targetUser}) =
+      RedactionPowerLevelConfig;
 }

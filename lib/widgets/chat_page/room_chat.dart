@@ -168,7 +168,7 @@ class RoomChat extends HookConsumerWidget {
         ),
         if (ref.watch(
           PowerLevelController.provider(
-            PowerLevelConfig.redact(targetUser: message.authorId),
+            PowerLevelConfig.redaction(targetUser: message.authorId),
           ),
         ))
           PopupMenuItem(

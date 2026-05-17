@@ -13,6 +13,13 @@ class PowerLevelController extends Notifier<bool> {
 
   @override
   bool build() {
+    if (config case EventPowerLevelConfig(:final eventType)) {
+      assert(
+        eventType != EventType.redaction,
+        "Checking power level for a redaction should use [PowerLevelConfig.redaction].",
+      );
+    }
+
     final room = ref.watch(SelectedRoomController.provider);
     final event = room?.events.firstWhereOrNull(
       (event) => event.rowId == room.state[EventType.powerLevels.type]?[""],
@@ -45,7 +52,7 @@ class PowerLevelController extends Notifier<bool> {
 
       StatePowerLevelConfig(:final eventType) =>
         userLevel > (content.events[eventType.type] ?? content.stateDefault),
-      RedactPowerLevelConfig(:final targetUser) =>
+      RedactionPowerLevelConfig(:final targetUser) =>
         userLevel >=
             (targetUser == user
                 ? (content.events[EventType.redaction.type] ??

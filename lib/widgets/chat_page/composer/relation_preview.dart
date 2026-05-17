@@ -53,14 +53,8 @@ class RelationPreview extends ConsumerWidget {
                   ),
                 ),
                 Expanded(
-                  child: Text(switch (relatedEvent?.content) {
-                    
-                    _ => ""
-                  }
-                    
-                    relatedEvent?.metadata?["body"] ??
-                        relatedEvent?.metadata?["eventType"] ??
-                        "",
+                  child: Text(
+                    switch (relatedEvent?.content) {},
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     softWrap: false,
