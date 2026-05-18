@@ -230,7 +230,7 @@ class ClientController extends AsyncNotifier<int> {
   Future<Paginate> paginate(PaginateRequest request) async =>
       Paginate.fromJson(await _sendCommand("paginate", request.toJson()));
 
-  Future<Profile> getProfile(String userId) async => Profile.fromJson({
+  Future<Profile> getProfile(String userId) async => Profile.fromJsonWithCatch({
     ...(await _sendCommand("get_profile", {"user_id": userId})),
     "id": userId,
   });

@@ -8,7 +8,7 @@ part "event.g.dart";
 
 Profile? pmpFromJson(Map<String, dynamic>? json) {
   final pmp = json?["content"]?["com.beeper.per_message_profile"];
-  return pmp == null ? null : Profile.fromJson(pmp);
+  return pmp == null ? null : Profile.fromJsonWithCatch(pmp);
 }
 
 @freezed

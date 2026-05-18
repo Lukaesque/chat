@@ -13,6 +13,7 @@ Object? readTimezone(Map<dynamic, dynamic> map, _) =>
 abstract class Profile with _$Profile {
   const factory Profile({
     required String id,
+    String? parseError,
     Uri? avatarUrl,
     @JsonKey(name: "displayname") String? displayName,
 
@@ -23,8 +24,16 @@ abstract class Profile with _$Profile {
     IList<Pronoun> pronouns,
   }) = _Profile;
 
-  factory Profile.fromJson(Map<String, Object?> json) =>
+  factory Profile.fromJson(Map<String, dynamic> json) =>
       _$ProfileFromJson(json);
+
+  factory Profile.fromJsonWithCatch(Map<String, dynamic> json) {
+    try {
+      return Profile.fromJson(json);
+    } catch (error) {
+      return Profile(id: json["id"], parseError: error.toString());
+    }
+  }
 }
 
 @freezed

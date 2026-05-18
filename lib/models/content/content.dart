@@ -1,4 +1,3 @@
-import "package:collection/collection.dart";
 import "package:nexus/models/content/avatar.dart";
 import "package:nexus/models/content/canonical_alias.dart";
 import "package:nexus/models/content/create.dart";
@@ -15,16 +14,21 @@ import "package:nexus/models/content/server_acl.dart";
 import "package:nexus/models/content/topic.dart";
 
 class Content {
-  Content();
+  final String? parseError;
+  Content({this.parseError});
 
   factory Content.fromJson(Map<String, dynamic> json) => Content();
   Map<String, dynamic> toJson() => {};
 
-  static Content fromEventJson(Map<String, dynamic> eventJson, String type) =>
-      (EventType.values
-          .firstWhereOrNull((eventType) => eventType.type == type)
-          ?.contentFromJson ??
-      Content.fromJson)(eventJson);
+  static Content fromEventJson(Map<String, dynamic> eventJson, String type) {
+    try {
+      return EventType.values
+          .firstWhere((eventType) => eventType.type == type)
+          .contentFromJson(eventJson);
+    } catch (error) {
+      return Content(parseError: error.toString());
+    }
+  }
 }
 
 enum EventType {
