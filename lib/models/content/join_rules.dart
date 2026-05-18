@@ -8,7 +8,7 @@ part "join_rules.g.dart";
 @freezed
 abstract class JoinRulesContent extends Content with _$JoinRulesContent {
   JoinRulesContent._();
-  const factory JoinRulesContent({
+  factory JoinRulesContent({
     required JoinRule joinRule,
     @Default(IList.empty()) IList<AllowCondition> allow,
   }) = _JoinRulesContent;

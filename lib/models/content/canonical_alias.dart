@@ -7,10 +7,8 @@ part "canonical_alias.g.dart";
 abstract class CanonicalAliasContent extends Content
     with _$CanonicalAliasContent {
   CanonicalAliasContent._();
-  const factory CanonicalAliasContent({
-    String? alias,
-    @Default([]) altAliases,
-  }) = _CanonicalAliasContent;
+  factory CanonicalAliasContent({String? alias, @Default([]) altAliases}) =
+      _CanonicalAliasContent;
 
   factory CanonicalAliasContent.fromJson(Map<String, Object?> json) =>
       _$CanonicalAliasContentFromJson(json);

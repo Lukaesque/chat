@@ -6,7 +6,7 @@ part "redaction.g.dart";
 @freezed
 abstract class RedactionContent extends Content with _$RedactionContent {
   RedactionContent._();
-  const factory RedactionContent({String? reason, String? redacts}) =
+  factory RedactionContent({String? reason, String? redacts}) =
       _RedactionContent;
 
   factory RedactionContent.fromJson(Map<String, Object?> json) =>

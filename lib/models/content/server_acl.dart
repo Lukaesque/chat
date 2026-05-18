@@ -7,7 +7,7 @@ part "server_acl.g.dart";
 @freezed
 abstract class ServerACLContent extends Content with _$ServerACLContent {
   ServerACLContent._();
-  const factory ServerACLContent({
+  factory ServerACLContent({
     @Default(IList.empty()) IList<String> allow,
     @Default(IList.empty()) IList<String> deny,
     @Default(true) allowIpLiterals,

@@ -6,8 +6,8 @@ import "package:nexus/models/profile.dart";
 part "event.freezed.dart";
 part "event.g.dart";
 
-Profile? pmpFromJson(Map<String, dynamic> json) {
-  final pmp = json["content"]?["com.beeper.per_message_profile"];
+Profile? pmpFromJson(Map<String, dynamic>? json) {
+  final pmp = json?["content"]?["com.beeper.per_message_profile"];
   return pmp == null ? null : Profile.fromJson(pmp);
 }
 
@@ -19,7 +19,7 @@ abstract class Event with _$Event {
     required String roomId,
     required String eventId,
     required String sender,
-    required EventType type,
+    required String type,
     String? stateKey,
     @EpochDateTimeConverter() required DateTime timestamp,
     IMap<String, dynamic>? decrypted,
@@ -36,7 +36,7 @@ abstract class Event with _$Event {
     @JsonKey(name: "last_edit_rowid") int? lastEditRowId,
     @UnreadTypeConverter() UnreadType? unreadType,
     @JsonKey(fromJson: pmpFromJson) Profile? pmp,
-    @JsonKey(fromJson: Content.fromJson) required Content content,
+    @JsonKey(fromJson: Content.fromEventJson) required Content content,
   }) = _Event;
 
   factory Event.fromJson(Map<String, Object?> json) => _$EventFromJson(json);

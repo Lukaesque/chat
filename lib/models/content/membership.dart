@@ -7,7 +7,7 @@ part "membership.g.dart";
 @freezed
 abstract class MembershipContent extends Content with _$MembershipContent {
   MembershipContent._();
-  const factory MembershipContent({
+  factory MembershipContent({
     @JsonKey(name: "displayname") required String displayName,
     @JsonKey(name: "membership") required MembershipStatus status,
     Uri? avatarUrl,

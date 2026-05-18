@@ -6,7 +6,7 @@ part "encryption.g.dart";
 @freezed
 abstract class EncryptionContent extends Content with _$EncryptionContent {
   EncryptionContent._();
-  const factory EncryptionContent({
+  factory EncryptionContent({
     required String algorithm,
 
     @JsonKey(name: "rotation_period_ms")

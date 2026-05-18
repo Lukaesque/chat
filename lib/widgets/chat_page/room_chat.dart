@@ -11,21 +11,21 @@ import "package:nexus/controllers/selected_room_controller.dart";
 import "package:nexus/controllers/room_chat_controller.dart";
 import "package:nexus/controllers/via_controller.dart";
 import "package:nexus/helpers/extensions/better_when.dart";
-import "package:nexus/helpers/extensions/show_context_menu.dart";
 import "package:nexus/models/configs/power_level_config.dart";
 import "package:nexus/models/content/content.dart";
+import "package:nexus/models/content/message.dart";
+import "package:nexus/models/event.dart";
 import "package:nexus/models/relation_type.dart";
 import "package:nexus/models/requests/report_request.dart";
 import "package:nexus/widgets/chat_page/composer/chat_box.dart";
 import "package:nexus/widgets/chat_page/emoji_picker_button.dart";
-import "package:nexus/widgets/chat_page/expandable_image_message.dart";
+import "package:nexus/widgets/chat_page/event_text.dart";
 import "package:nexus/widgets/chat_page/member_list.dart";
-import "package:nexus/widgets/chat_page/wrappers/message_wrapper.dart";
 import "package:nexus/widgets/chat_page/room_appbar.dart";
-import "package:nexus/widgets/chat_page/wrappers/text_message_wrapper.dart";
-import "package:nexus/widgets/chat_page/reply_widget.dart";
+import "package:nexus/widgets/chat_page/wrappers/message_wrapper.dart";
 import "package:nexus/widgets/form_text_input.dart";
 import "package:nexus/main.dart";
+import "package:super_sliver_list/super_sliver_list.dart";
 
 class RoomChat extends HookConsumerWidget {
   final bool isDesktop;
@@ -38,17 +38,21 @@ class RoomChat extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final client = ref.watch(ClientController.provider.notifier);
-    final relatedMessage = useState<Message?>(null);
-    final memberListOpened = useState<bool>(showMembersByDefault);
+    final relatedEvent = useState<Event?>(null);
     final relationType = useState(RelationType.reply);
+
+    final memberListOpened = useState<bool>(showMembersByDefault);
+
+    final listController = useRef(ListController());
+    final scrollController = useScrollController();
+    // TODO: Do things on scroll to top or bottom
+
     final userId = ref.watch(ClientStateController.provider)?.userId;
     final roomId = ref.watch(
       SelectedRoomController.provider.select((value) => value?.metadata?.id),
     );
 
     final theme = Theme.of(context);
-    final danger = theme.colorScheme.error;
 
     if (roomId == null || userId == null) {
       return Scaffold(
@@ -73,7 +77,7 @@ class RoomChat extends HookConsumerWidget {
       onKeyEvent: (_, event) {
         if (event is KeyDownEvent &&
             event.logicalKey == LogicalKeyboardKey.escape) {
-          relatedMessage.value = null;
+          relatedEvent.value = null;
           return KeyEventResult.handled;
         }
 
@@ -81,8 +85,9 @@ class RoomChat extends HookConsumerWidget {
       },
     );
 
-    List<PopupMenuEntry> getMessageOptions(Message message) {
-      final isSentByMe = message.sender == userId;
+    IList<PopupMenuEntry> getEventOptions(Event event) {
+      final danger = theme.colorScheme.error;
+      final isSentByMe = event.sender == userId;
       return [
         if (ref.watch(
           PowerLevelController.provider(
@@ -113,7 +118,7 @@ class RoomChat extends HookConsumerWidget {
                         onPressed: () async {
                           Navigator.of(context).pop();
                           await notifier
-                              .sendReaction(emoji, message)
+                              .sendReaction(emoji, event)
                               .onError(showError);
                         },
                         icon: Text(emoji),
@@ -123,7 +128,7 @@ class RoomChat extends HookConsumerWidget {
                   context: context,
                   onPressed: Navigator.of(context).pop,
                   onSelection: (emoji) =>
-                      notifier.sendReaction(emoji, message).onError(showError),
+                      notifier.sendReaction(emoji, event).onError(showError),
                 ),
               ],
             ),
@@ -135,16 +140,16 @@ class RoomChat extends HookConsumerWidget {
         ))
           PopupMenuItem(
             onTap: () {
-              relatedMessage.value = message;
+              relatedEvent.value = event;
               relationType.value = RelationType.reply;
               composerNode.requestFocus();
             },
             child: ListTile(leading: Icon(Icons.reply), title: Text("Reply")),
           ),
-        if (message is TextMessage && isSentByMe)
+        if (event.content is MessageContent && isSentByMe)
           PopupMenuItem(
             onTap: () {
-              relatedMessage.value = message;
+              relatedEvent.value = event;
               relationType.value = RelationType.edit;
               composerNode.requestFocus();
             },
@@ -160,7 +165,7 @@ class RoomChat extends HookConsumerWidget {
             await Clipboard.setData(
               ClipboardData(
                 text:
-                    "matrix:roomid/${room.metadata?.id.substring(1)}/e/${message.id}$vias)",
+                    "matrix:roomid/${room.metadata?.id.substring(1)}/e/${event.eventId}$vias)",
               ),
             );
           },
@@ -168,7 +173,7 @@ class RoomChat extends HookConsumerWidget {
         ),
         if (ref.watch(
           PowerLevelController.provider(
-            PowerLevelConfig.redaction(targetUser: message.authorId),
+            PowerLevelConfig.redaction(targetUser: event.sender),
           ),
         ))
           PopupMenuItem(
@@ -205,7 +210,7 @@ class RoomChat extends HookConsumerWidget {
                           Navigator.of(context).pop();
                           await notifier
                               .deleteMessage(
-                                message,
+                                event,
                                 reason: deleteReasonController.text,
                               )
                               .onError(showError);
@@ -254,15 +259,17 @@ class RoomChat extends HookConsumerWidget {
                     ),
                     TextButton(
                       onPressed: () {
-                        client.reportEvent(
-                          ReportRequest(
-                            roomId: roomId,
-                            eventId: message.id,
-                            reason: reasonController.text.isEmpty
-                                ? null
-                                : reasonController.text,
-                          ),
-                        );
+                        ref
+                            .watch(ClientController.provider.notifier)
+                            .reportEvent(
+                              ReportRequest(
+                                roomId: roomId,
+                                eventId: event.eventId,
+                                reason: reasonController.text.isEmpty
+                                    ? null
+                                    : reasonController.text,
+                              ),
+                            );
                         Navigator.of(context).pop();
                       },
                       child: Text("Report"),
@@ -277,15 +284,8 @@ class RoomChat extends HookConsumerWidget {
             title: Text("Report", style: TextStyle(color: danger)),
           ),
         ),
-      ];
+      ].toIList();
     }
-
-    final chatTheme = ChatTheme.fromThemeData(theme).copyWith(
-      colors: ChatColors.fromThemeData(theme).copyWith(
-        primary: theme.colorScheme.primaryContainer,
-        onPrimary: theme.colorScheme.onPrimaryContainer,
-      ),
-    );
 
     return Scaffold(
       appBar: RoomAppbar(
@@ -299,177 +299,54 @@ class RoomChat extends HookConsumerWidget {
       body: Row(
         children: [
           Expanded(
-            child: Column(
+            child: Stack(
               children: [
-                Expanded(
+                Positioned.fill(
                   child: ref
                       .watch(controllerProvider)
                       .betterWhen(
-                        data: (controller) => Chat(
-                          currentUserId: userId,
-                          theme: chatTheme,
-                          onMessageSecondaryTap:
-                              (
-                                context,
-                                message, {
-                                required index,
-                                TapUpDetails? details,
-                              }) => details?.globalPosition == null
-                              ? null
-                              : context.showContextMenu(
-                                  globalPosition: details!.globalPosition,
-                                  children: getMessageOptions(message),
-                                ),
-                          onMessageLongPress:
-                              (
-                                context,
-                                message, {
-                                required details,
-                                required index,
-                              }) => context.showContextMenu(
-                                globalPosition: details.globalPosition,
-                                children: getMessageOptions(message),
-                              ),
-                          builders: Builders(
-                            loadMoreBuilder: (_) => SizedBox.shrink(),
-
-                            chatAnimatedListBuilder: (_, itemBuilder) =>
-                                ChatAnimatedList(
-                                  itemBuilder: itemBuilder,
-                                  onEndReached:
-                                      ref.watch(
-                                        SelectedRoomController.provider.select(
-                                          (room) => room?.hasMore == true,
-                                        ),
-                                      )
-                                      ? notifier.loadOlder
-                                      : null,
-                                  onStartReached: () async {
-                                    final room = ref.watch(
-                                      SelectedRoomController.provider,
-                                    );
-                                    return room == null
-                                        ? null
-                                        : await client.markRead(room);
-                                  },
-                                  bottomPadding: 72,
-                                ),
-
-                            composerBuilder: (_) => ChatBox(
-                              node: composerNode,
-                              onSend:
-                                  (
-                                    text, {
-                                    required shouldMention,
-                                    required tags,
-                                  }) => notifier
-                                      .send(
-                                        text,
-                                        tags: tags,
-                                        relationType: relationType.value,
-                                        shouldMention: shouldMention,
-                                        relation: relatedMessage.value,
-                                      )
-                                      .onError(showError),
-                              relationType: relationType.value,
-                              relatedEvent: relatedMessage.value,
-                              onDismiss: () => relatedMessage.value = null,
+                        data: (events) => SuperListView.builder(
+                          controller: scrollController,
+                          listController: listController.value,
+                          itemCount: events.length,
+                          itemBuilder: (_, index) => MessageWrapper(
+                            events[index],
+                            EventText(
+                              events[index],
+                              onTapReply: () =>
+                                  listController.value.animateToItem(
+                                    index: index,
+                                    scrollController: scrollController,
+                                    alignment: 0.5,
+                                    duration: (_) =>
+                                        Duration(milliseconds: 250),
+                                    curve: (_) => Curves.easeInOut,
+                                  ),
+                              getEventOptions: getEventOptions,
                             ),
-
-                            textMessageBuilder:
-                                (
-                                  context,
-                                  message,
-                                  index, {
-                                  required bool isSentByMe,
-                                  MessageGroupStatus? groupStatus,
-                                }) => TextMessageWrapper(
-                                  message,
-                                  content: message.text,
-                                  groupStatus: groupStatus,
-                                  onTapReply: notifier.scrollToEvent,
-                                  updateMessage: controller.updateMessage,
-                                  isSentByMe: isSentByMe,
-                                ),
-
-                            imageMessageBuilder:
-                                (
-                                  context,
-                                  message,
-                                  index, {
-                                  required bool isSentByMe,
-                                  MessageGroupStatus? groupStatus,
-                                }) => TextMessageWrapper(
-                                  message,
-                                  content: message.text,
-                                  groupStatus: groupStatus,
-                                  onTapReply: notifier.scrollToEvent,
-                                  updateMessage: controller.updateMessage,
-                                  isSentByMe: isSentByMe,
-                                  extra: ExpandableImageMessage(message),
-                                ),
-
-                            fileMessageBuilder:
-                                (
-                                  _,
-                                  message,
-                                  index, {
-                                  required bool isSentByMe,
-                                  MessageGroupStatus? groupStatus,
-                                }) => MessageWrapper(
-                                  message,
-                                  InkWell(
-                                    onTap: () => showDialog(
-                                      context: context,
-                                      builder: (_) => Dialog(
-                                        child: Text(
-                                          "TODO: Download Attachments",
-                                        ),
-                                      ),
-                                    ),
-                                    child: FlyerChatFileMessage(
-                                      topWidget: ReplyWidget(
-                                        message,
-                                        onTapReply: notifier.scrollToEvent,
-                                        groupStatus: groupStatus,
-                                      ),
-                                      message: message,
-                                      index: index,
-                                    ),
-                                  ),
-                                  groupStatus,
-                                ),
-
-                            systemMessageBuilder:
-                                (
-                                  _,
-                                  message,
-                                  index, {
-                                  required bool isSentByMe,
-                                  MessageGroupStatus? groupStatus,
-                                }) => FlyerChatSystemMessage(
-                                  message: message,
-                                  index: index,
-                                ),
-
-                            unsupportedMessageBuilder:
-                                (
-                                  _,
-                                  message,
-                                  index, {
-                                  required bool isSentByMe,
-                                  MessageGroupStatus? groupStatus,
-                                }) => Text(
-                                  "${message.sender} sent ${message.metadata?["eventType"]}",
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: Colors.grey,
-                                  ),
-                                ),
+                            // TODO: Reimplement grouping
+                            isGrouped: false,
+                            // TODO: Reimplement flashing
+                            isFlashing: false,
                           ),
-                          resolveUser: (_) async => null,
-                          chatController: controller,
                         ),
                       ),
+                ),
+                ChatBox(
+                  node: composerNode,
+                  onSend: (text, {required shouldMention, required tags}) =>
+                      notifier
+                          .send(
+                            text,
+                            tags: tags,
+                            relationType: relationType.value,
+                            shouldMention: shouldMention,
+                            relation: relatedEvent.value,
+                          )
+                          .onError(showError),
+                  relationType: relationType.value,
+                  relatedEvent: relatedEvent.value,
+                  onDismiss: () => relatedEvent.value = null,
                 ),
               ],
             ),

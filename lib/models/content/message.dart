@@ -9,7 +9,7 @@ part "message.g.dart";
 @Freezed(unionKey: "msgtype", fallbackUnion: "default")
 abstract class MessageContent extends Content with _$MessageContent {
   MessageContent._();
-  const factory MessageContent({
+  factory MessageContent({
     required String msgtype,
     required String body,
     String? format,
@@ -17,7 +17,7 @@ abstract class MessageContent extends Content with _$MessageContent {
   }) = TextMessageContent;
 
   @FreezedUnionValue("m.image")
-  const factory MessageContent.image({
+  factory MessageContent.image({
     required String body,
     String? format,
     String? formattedBody,
@@ -28,7 +28,7 @@ abstract class MessageContent extends Content with _$MessageContent {
   }) = ImageMessageContent;
 
   @FreezedUnionValue("m.file")
-  const factory MessageContent.file({
+  factory MessageContent.file({
     required String body,
     String? format,
     String? formattedBody,
@@ -39,7 +39,7 @@ abstract class MessageContent extends Content with _$MessageContent {
   }) = FileMessageContent;
 
   @FreezedUnionValue("m.audio")
-  const factory MessageContent.audio({
+  factory MessageContent.audio({
     required String body,
     String? format,
     String? formattedBody,
@@ -50,7 +50,7 @@ abstract class MessageContent extends Content with _$MessageContent {
   }) = AudioMessageContent;
 
   @FreezedUnionValue("m.video")
-  const factory MessageContent.video({
+  factory MessageContent.video({
     required String body,
     String? format,
     String? formattedBody,
@@ -58,13 +58,11 @@ abstract class MessageContent extends Content with _$MessageContent {
     String? filename,
     AudioInfo? info,
     String? url,
-  }) = AudioMessageContent;
+  }) = VideoMessageContent;
 
   @FreezedUnionValue("m.location")
-  const factory MessageContent.location({
-    required String body,
-    required Uri geoUri,
-  }) = LocationMessageContent;
+  factory MessageContent.location({required String body, required Uri geoUri}) =
+      LocationMessageContent;
 
   factory MessageContent.fromJson(Map<String, Object?> json) =>
       _$MessageContentFromJson(json);

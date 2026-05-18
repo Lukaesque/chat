@@ -7,9 +7,8 @@ part "pinned_events.g.dart";
 @freezed
 abstract class PinnedEventsContent extends Content with _$PinnedEventsContent {
   PinnedEventsContent._();
-  const factory PinnedEventsContent({
-    @Default(IList.empty()) IList<String> pinned,
-  }) = _PinnedEventsContent;
+  factory PinnedEventsContent({@Default(IList.empty()) IList<String> pinned}) =
+      _PinnedEventsContent;
 
   factory PinnedEventsContent.fromJson(Map<String, Object?> json) =>
       _$PinnedEventsContentFromJson(json);

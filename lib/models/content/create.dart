@@ -7,7 +7,7 @@ part "create.g.dart";
 @freezed
 abstract class CreateContent extends Content with _$CreateContent {
   CreateContent._();
-  const factory CreateContent({
+  factory CreateContent({
     @JsonKey(name: "creator") String? creatorId,
 
     @JsonKey(name: "additional_creators")

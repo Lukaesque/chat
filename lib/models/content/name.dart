@@ -6,7 +6,7 @@ part "name.g.dart";
 @freezed
 abstract class NameContent extends Content with _$NameContent {
   NameContent._();
-  const factory NameContent({required String name}) = _NameContent;
+  factory NameContent({required String name}) = _NameContent;
 
   factory NameContent.fromJson(Map<String, Object?> json) =>
       _$NameContentFromJson(json);

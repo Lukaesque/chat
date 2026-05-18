@@ -1,5 +1,4 @@
 import "package:collection/collection.dart";
-import "package:freezed_annotation/freezed_annotation.dart";
 import "package:nexus/models/content/avatar.dart";
 import "package:nexus/models/content/canonical_alias.dart";
 import "package:nexus/models/content/create.dart";
@@ -28,7 +27,6 @@ class Content {
       Content.fromJson)(eventJson);
 }
 
-@JsonEnum(valueField: "type")
 enum EventType {
   encrypted("m.room.encrypted", Content.fromJson),
   redaction("m.room.redaction", RedactionContent.fromJson),

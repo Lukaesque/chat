@@ -7,7 +7,7 @@ part "topic.g.dart";
 @freezed
 abstract class TopicContent extends Content with _$TopicContent {
   TopicContent._();
-  const factory TopicContent({
+  factory TopicContent({
     required String topic,
     @JsonKey(name: "m.topic") TopicContentBlock? content,
   }) = _TopicContent;
@@ -18,7 +18,7 @@ abstract class TopicContent extends Content with _$TopicContent {
 
 @freezed
 abstract class TopicContentBlock with _$TopicContentBlock {
-  const factory TopicContentBlock({
+  factory TopicContentBlock({
     @Default(IList.empty())
     @JsonKey(name: "m.text")
     IList<TextualRepresentation> representations,
@@ -30,7 +30,7 @@ abstract class TopicContentBlock with _$TopicContentBlock {
 
 @freezed
 abstract class TextualRepresentation with _$TextualRepresentation {
-  const factory TextualRepresentation({
+  factory TextualRepresentation({
     required String body,
     @Default("text/plain") String mimetype,
   }) = _TextualRepresentation;

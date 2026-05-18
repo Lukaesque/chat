@@ -7,7 +7,7 @@ part "avatar.g.dart";
 @freezed
 abstract class AvatarContent extends Content with _$AvatarContent {
   AvatarContent._();
-  const factory AvatarContent({ImageInfo? info, Uri? url}) = _AvatarContent;
+  factory AvatarContent({ImageInfo? info, Uri? url}) = _AvatarContent;
 
   factory AvatarContent.fromJson(Map<String, Object?> json) =>
       _$AvatarContentFromJson(json);

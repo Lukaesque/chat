@@ -39,14 +39,13 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
               state: state.fold(
                 const IMap.empty(),
                 (previousValue, stateEvent) => previousValue.add(
-                  stateEvent.type.type,
-                  (previousValue[stateEvent.type.type] ?? const IMap.empty())
-                      .addAll(
-                        IMap({
-                          if (stateEvent.stateKey != null)
-                            stateEvent.stateKey!: stateEvent.rowId,
-                        }),
-                      ),
+                  stateEvent.type,
+                  (previousValue[stateEvent.type] ?? const IMap.empty()).addAll(
+                    IMap({
+                      if (stateEvent.stateKey != null)
+                        stateEvent.stateKey!: stateEvent.rowId,
+                    }),
+                  ),
                 ),
               ),
             ),

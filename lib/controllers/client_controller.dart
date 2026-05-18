@@ -1,4 +1,3 @@
-import "dart:developer";
 import "dart:ffi";
 import "dart:io";
 import "dart:isolate";
@@ -123,9 +122,12 @@ class ClientController extends AsyncNotifier<int> {
             }
             debugPrint("Finished handling $muksEventType...");
           } catch (error, stackTrace) {
-            debugPrintStack(stackTrace: stackTrace, label: error.toString());
-            debugger();
-            showError(error, stackTrace);
+            if (kDebugMode) {
+              debugPrintStack(stackTrace: stackTrace, label: error.toString());
+              rethrow;
+            } else {
+              showError(error, stackTrace);
+            }
           }
         });
 

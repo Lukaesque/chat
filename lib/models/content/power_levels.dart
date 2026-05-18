@@ -9,7 +9,7 @@ part "power_levels.g.dart";
 abstract class PowerLevelsContent extends Content with _$PowerLevelsContent {
   PowerLevelsContent._();
 
-  const factory PowerLevelsContent({
+  factory PowerLevelsContent({
     @Default(IMap.empty()) IMap<String, int> events,
     @Default(IMap.empty()) IMap<String, int> users,
     Notifications? notifications,
