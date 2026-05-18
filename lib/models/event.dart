@@ -36,10 +36,13 @@ abstract class Event with _$Event {
     @JsonKey(name: "last_edit_rowid") int? lastEditRowId,
     @UnreadTypeConverter() UnreadType? unreadType,
     @JsonKey(fromJson: pmpFromJson) Profile? pmp,
-    @JsonKey(fromJson: Content.fromEventJson) required Content content,
+    @JsonKey(fromJson: Content.fromJson) required Content content,
   }) = _Event;
 
-  factory Event.fromJson(Map<String, Object?> json) => _$EventFromJson(json);
+  factory Event.fromJson(Map<String, dynamic> json) =>
+      _$EventFromJson(json).copyWith(
+        content: Content.fromEventJson(json["content"], json["type"] as String),
+      );
 }
 
 @freezed

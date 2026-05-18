@@ -9,12 +9,21 @@ part "message.g.dart";
 @Freezed(unionKey: "msgtype", fallbackUnion: "default")
 abstract class MessageContent extends Content with _$MessageContent {
   MessageContent._();
-  factory MessageContent({
-    required String msgtype,
+  factory MessageContent({required String body}) = UnknownMessageContent;
+
+  @FreezedUnionValue("m.text")
+  factory MessageContent.text({
     required String body,
     String? format,
     String? formattedBody,
   }) = TextMessageContent;
+
+  @FreezedUnionValue("m.notice")
+  factory MessageContent.notice({
+    required String body,
+    String? format,
+    String? formattedBody,
+  }) = NoticeMessageContent;
 
   @FreezedUnionValue("m.image")
   factory MessageContent.image({

@@ -20,9 +20,9 @@ class Content {
   factory Content.fromJson(Map<String, dynamic> json) => Content();
   Map<String, dynamic> toJson() => {};
 
-  static Content fromEventJson(Map<String, dynamic> eventJson) =>
+  static Content fromEventJson(Map<String, dynamic> eventJson, String type) =>
       (EventType.values
-          .firstWhereOrNull((eventType) => eventType.type == eventJson["type"])
+          .firstWhereOrNull((eventType) => eventType.type == type)
           ?.contentFromJson ??
       Content.fromJson)(eventJson);
 }

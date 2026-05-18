@@ -2,8 +2,8 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/author_controller.dart";
 import "package:nexus/helpers/extensions/better_when.dart";
+import "package:nexus/helpers/extensions/get_localpart.dart";
 import "package:nexus/helpers/extensions/show_user_popover.dart";
-import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/event.dart";
 import "package:nexus/widgets/avatar_or_hash.dart";
 
@@ -26,11 +26,11 @@ class MessageAvatar extends ConsumerWidget {
           },
           child: AvatarOrHash(
             membership.avatarUrl,
-            membership.displayName,
+            membership.displayName ?? event.sender.localpart,
             height: height,
           ),
         ),
         loading: () =>
-            AvatarOrHash(null, event.sender.substring(1), height: height),
+            AvatarOrHash(null, event.sender.localpart, height: height),
       );
 }

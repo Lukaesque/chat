@@ -8,6 +8,7 @@ import "package:nexus/controllers/power_level_controller.dart";
 import "package:nexus/controllers/profile_controller.dart";
 import "package:nexus/controllers/selected_room_controller.dart";
 import "package:nexus/helpers/extensions/better_when.dart";
+import "package:nexus/helpers/extensions/get_localpart.dart";
 import "package:nexus/models/configs/power_level_config.dart";
 import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/membership_status.dart";
@@ -93,7 +94,7 @@ class UserPopover extends ConsumerWidget {
               member.avatarUrl?.toString(),
               child: AvatarOrHash(
                 member.avatarUrl,
-                member.displayName,
+                member.displayName ?? userId.localpart,
                 height: 80,
               ),
             ),
@@ -101,7 +102,7 @@ class UserPopover extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SelectableText(
-                  member.displayName,
+                  member.displayName ?? userId.localpart,
                   style: textTheme.headlineSmall,
                 ),
                 SelectableText(userId, style: textTheme.titleSmall),

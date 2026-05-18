@@ -57,7 +57,7 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
     if (room == null) return const IList.empty();
 
     // While there are under 30 messages, try up to load more messages until there's no more or we have 20 messages.
-    if (room.hasMore && room.events.length < 30) {
+    if (room.hasMore && room.timeline.length < 30) {
       loadOlder();
     }
 

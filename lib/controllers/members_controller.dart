@@ -28,7 +28,9 @@ class MembersController extends AsyncNotifier<IList<Event>> {
           ),
         );
 
-    return state.where((state) => state.type == EventType.membership).toIList();
+    return state
+        .where((state) => state.type == EventType.membership.type)
+        .toIList();
   }
 
   static final provider =

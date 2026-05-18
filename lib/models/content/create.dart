@@ -19,7 +19,7 @@ abstract class CreateContent extends Content with _$CreateContent {
     @JsonKey(name: "m.federate") @Default(true) bool federated,
 
     @Default("1") String roomVersion,
-    required String type,
+    String? type,
   }) = _CreateContent;
 
   factory CreateContent.fromJson(Map<String, Object?> json) =>
@@ -28,7 +28,7 @@ abstract class CreateContent extends Content with _$CreateContent {
 
 @freezed
 abstract class PreviousRoom with _$PreviousRoom {
-  const factory PreviousRoom({required int roomId}) = _PreviousRoom;
+  const factory PreviousRoom({required String roomId}) = _PreviousRoom;
 
   factory PreviousRoom.fromJson(Map<String, Object?> json) =>
       _$PreviousRoomFromJson(json);

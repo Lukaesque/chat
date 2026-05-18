@@ -3,6 +3,7 @@ import "package:flutter_hooks/flutter_hooks.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:nexus/controllers/members_by_type_controller.dart";
 import "package:nexus/helpers/extensions/better_when.dart";
+import "package:nexus/helpers/extensions/get_localpart.dart";
 import "package:nexus/helpers/extensions/show_user_popover.dart";
 import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/membership_status.dart";
@@ -75,9 +76,12 @@ class MemberList extends HookConsumerWidget {
                               globalPosition: details.globalPosition,
                             ),
                             child: ListTile(
-                              leading: AvatarOrHash(avatarUrl, displayName),
+                              leading: AvatarOrHash(
+                                avatarUrl,
+                                displayName ?? member.sender.localpart,
+                              ),
                               title: Text(
-                                displayName,
+                                displayName ?? member.stateKey!.localpart,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               subtitle: Text(

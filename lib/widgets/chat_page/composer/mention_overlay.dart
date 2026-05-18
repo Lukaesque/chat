@@ -4,6 +4,7 @@ import "package:nexus/controllers/members_by_type_controller.dart";
 import "package:nexus/controllers/rooms_controller.dart";
 import "package:nexus/controllers/via_controller.dart";
 import "package:nexus/helpers/extensions/better_when.dart";
+import "package:nexus/helpers/extensions/get_localpart.dart";
 import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/membership_status.dart";
 import "package:nexus/widgets/avatar_or_hash.dart";
@@ -55,7 +56,7 @@ class MentionOverlay extends ConsumerWidget {
                                               :final displayName,
                                             ) =>
                                               displayName
-                                                      .toLowerCase()
+                                                      ?.toLowerCase()
                                                       .contains(
                                                         query.toLowerCase(),
                                                       ) ==
@@ -72,16 +73,17 @@ class MentionOverlay extends ConsumerWidget {
                                     ListTile(
                                       leading: AvatarOrHash(
                                         avatarUrl,
-                                        displayName,
+                                        displayName ??
+                                            member.stateKey!.localpart,
                                       ),
-                                      title: Text(displayName),
+                                      title: Text(
+                                        displayName ??
+                                            member.stateKey!.localpart,
+                                      ),
                                       subtitle: Text(member.stateKey!),
                                       onTap: () => addTag(
                                         id: "[@$displayName](matrix:u/${member.stateKey!.substring(1)})",
-                                        name: member.stateKey!
-                                            .substring(1)
-                                            .split(":")
-                                            .first,
+                                        name: member.stateKey!.localpart,
                                       ),
                                     ),
                                   _ => SizedBox.shrink(),

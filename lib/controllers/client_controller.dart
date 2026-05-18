@@ -80,7 +80,7 @@ class ClientController extends AsyncNotifier<int> {
               case "send_complete":
                 final event = Event.fromJson(decodedMuksEvent["event"]);
 
-                if (event.type == EventType.message) {
+                if (event.type == EventType.message.type) {
                   // ref.watch(provider.notifier).addEvent(event); TODO
                 }
                 break;

@@ -8,7 +8,7 @@ part "membership.g.dart";
 abstract class MembershipContent extends Content with _$MembershipContent {
   MembershipContent._();
   factory MembershipContent({
-    @JsonKey(name: "displayname") required String displayName,
+    @JsonKey(name: "displayname") required String? displayName,
     @JsonKey(name: "membership") required MembershipStatus status,
     Uri? avatarUrl,
     String? reason,
