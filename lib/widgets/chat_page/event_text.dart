@@ -19,6 +19,6 @@ class EventText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    throw UnimplementedError(); // NEXT TODO
+    return Text(event.eventId); // NEXT TODO
   }
 }

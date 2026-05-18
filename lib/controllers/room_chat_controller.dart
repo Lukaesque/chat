@@ -23,8 +23,6 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
   @override
   Future<IList<Event>> build() async {
     final client = ref.watch(ClientController.provider.notifier);
-    final room = ref.watch(RoomsController.provider)[roomId];
-    if (room == null) return const IList.empty();
 
     final state = await client.getRoomState(
       GetRoomStateRequest(roomId: roomId),
@@ -52,6 +50,9 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
           }.toIMap(),
           const ISet.empty(),
         );
+
+    final room = ref.watch(RoomsController.provider)[roomId];
+    if (room == null) return const IList.empty();
 
     // While there are under 20 messages, try up to load more messages until there's no more or we have 20 messages.
     if (room.hasMore && room.events.length < 20) {

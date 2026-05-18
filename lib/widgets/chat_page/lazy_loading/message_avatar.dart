@@ -18,13 +18,11 @@ class MessageAvatar extends ConsumerWidget {
       .betterWhen(
         data: (membership) => InkWell(
           onTapUp: (details) {
-            if (event.content is MembershipContent) {
-              context.showUserPopover(
-                event.content as MembershipContent,
-                event.stateKey!,
-                globalPosition: details.globalPosition,
-              );
-            }
+            context.showUserPopover(
+              membership,
+              event.sender,
+              globalPosition: details.globalPosition,
+            );
           },
           child: AvatarOrHash(
             membership.avatarUrl,
@@ -33,6 +31,6 @@ class MessageAvatar extends ConsumerWidget {
           ),
         ),
         loading: () =>
-            AvatarOrHash(null, event.stateKey!.substring(1), height: height),
+            AvatarOrHash(null, event.sender.substring(1), height: height),
       );
 }
