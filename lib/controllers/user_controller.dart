@@ -21,8 +21,8 @@ class UserController extends AsyncNotifier<MembershipContent> {
       ),
     );
 
-    if (member?.content is MembershipContent) {
-      return member!.content as MembershipContent;
+    if (member?.content case final MembershipContent content) {
+      return content;
     }
 
     final profile = await ref.watch(ProfileController.provider(userId).future);

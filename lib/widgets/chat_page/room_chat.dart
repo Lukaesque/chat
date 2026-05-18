@@ -99,42 +99,47 @@ class RoomChat extends HookConsumerWidget {
           ),
         ))
           PopupMenuItem(
-            child: Row(
-              children: [
-                ...{
-                      ...ref.watch(
-                        AccountDataController.provider.select(
-                          (value) => IList(
-                            value["m.recent_emoji"]?.content["recent_emoji"] ??
-                                [],
-                          ).map((entry) => entry["emoji"]),
+            enabled: false,
+            child: IconTheme(
+              data: theme.iconTheme,
+              child: Row(
+                children: [
+                  ...{
+                        ...ref.watch(
+                          AccountDataController.provider.select(
+                            (value) => IList(
+                              value["m.recent_emoji"]
+                                      ?.content["recent_emoji"] ??
+                                  [],
+                            ).map((entry) => entry["emoji"]),
+                          ),
+                        ),
+                        "👍",
+                        "🤣",
+                        "😭",
+                        "🤔",
+                      }
+                      .toIList()
+                      .sublist(0, 4)
+                      .map(
+                        (emoji) => IconButton(
+                          onPressed: () async {
+                            Navigator.of(context).pop();
+                            await notifier
+                                .sendReaction(emoji, event)
+                                .onError(showError);
+                          },
+                          icon: Text(emoji),
                         ),
                       ),
-                      "👍",
-                      "🤣",
-                      "😭",
-                      "🤔",
-                    }
-                    .toIList()
-                    .sublist(0, 4)
-                    .map(
-                      (emoji) => IconButton(
-                        onPressed: () async {
-                          Navigator.of(context).pop();
-                          await notifier
-                              .sendReaction(emoji, event)
-                              .onError(showError);
-                        },
-                        icon: Text(emoji),
-                      ),
-                    ),
-                EmojiPickerButton(
-                  context: context,
-                  onPressed: Navigator.of(context).pop,
-                  onSelection: (emoji) =>
-                      notifier.sendReaction(emoji, event).onError(showError),
-                ),
-              ],
+                  EmojiPickerButton(
+                    context: context,
+                    onPressed: Navigator.of(context).pop,
+                    onSelection: (emoji) =>
+                        notifier.sendReaction(emoji, event).onError(showError),
+                  ),
+                ],
+              ),
             ),
           ),
         if (ref.watch(
