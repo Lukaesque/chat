@@ -24,10 +24,9 @@ class PowerLevelController extends Notifier<bool> {
     final event = room?.events.firstWhereOrNull(
       (event) => event.rowId == room.state[EventType.powerLevels.type]?[""],
     );
+    final content = event?.content ?? PowerLevelsContent();
     final user = ref.watch(ClientStateController.provider)?.userId;
-    if (user == null || event?.content is! PowerLevelsContent) return false;
-
-    final content = event?.content as PowerLevelsContent;
+    if (user == null || content is! PowerLevelsContent) return false;
 
     int powerLevelOf(String userId) =>
         content.users[userId] ?? content.usersDefault;
@@ -36,7 +35,8 @@ class PowerLevelController extends Notifier<bool> {
 
     return switch (config) {
       EventPowerLevelConfig(:final eventType) =>
-        userLevel > (content.events[eventType.type] ?? content.eventsDefault),
+        userLevel >= (content.events[eventType.type] ?? content.eventsDefault),
+
       MembershipActionPowerLevelConfig(:final action, :final targetUser) =>
         switch (action) {
           MembershipAction.invite => userLevel >= content.invite,
@@ -51,7 +51,8 @@ class PowerLevelController extends Notifier<bool> {
         },
 
       StatePowerLevelConfig(:final eventType) =>
-        userLevel > (content.events[eventType.type] ?? content.stateDefault),
+        userLevel >= (content.events[eventType.type] ?? content.stateDefault),
+
       RedactionPowerLevelConfig(:final targetUser) =>
         userLevel >=
             (targetUser == user

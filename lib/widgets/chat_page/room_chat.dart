@@ -21,7 +21,7 @@ import "package:nexus/widgets/chat_page/emoji_picker_button.dart";
 import "package:nexus/widgets/chat_page/event_text.dart";
 import "package:nexus/widgets/chat_page/member_list.dart";
 import "package:nexus/widgets/chat_page/room_appbar.dart";
-import "package:nexus/widgets/chat_page/wrappers/message_wrapper.dart";
+import "package:nexus/widgets/chat_page/wrappers/event_wrapper.dart";
 import "package:nexus/widgets/error_dialog.dart";
 import "package:nexus/widgets/form_text_input.dart";
 import "package:nexus/main.dart";
@@ -320,25 +320,28 @@ class RoomChat extends HookConsumerWidget {
                           SuperSliverList.builder(
                             listController: listController.value,
                             itemCount: value.length,
-                            itemBuilder: (_, index) => MessageWrapper(
-                              value[index],
-                              EventText(
+                            itemBuilder: (_, index) => Padding(
+                              padding: EdgeInsets.symmetric(vertical: 8),
+                              child: EventWrapper(
                                 value[index],
-                                onTapReply: () =>
-                                    listController.value.animateToItem(
-                                      index: index,
-                                      scrollController: scrollController,
-                                      alignment: 0.5,
-                                      duration: (_) =>
-                                          Duration(milliseconds: 250),
-                                      curve: (_) => Curves.easeInOut,
-                                    ),
-                                getEventOptions: getEventOptions,
+                                EventText(
+                                  value[index],
+                                  onTapReply: () =>
+                                      listController.value.animateToItem(
+                                        index: index,
+                                        scrollController: scrollController,
+                                        alignment: 0.5,
+                                        duration: (_) =>
+                                            Duration(milliseconds: 250),
+                                        curve: (_) => Curves.easeInOut,
+                                      ),
+                                  getEventOptions: getEventOptions,
+                                  // TODO: Reimplement grouping
+                                  isGrouped: false,
+                                ),
+                                // TODO: Reimplement flashing
+                                isFlashing: false,
                               ),
-                              // TODO: Reimplement grouping
-                              isGrouped: false,
-                              // TODO: Reimplement flashing
-                              isFlashing: false,
                             ),
                           ),
                         ],

@@ -54,7 +54,13 @@ class RelationPreview extends ConsumerWidget {
                   ),
                 ),
                 Expanded(
-                  child: EventText(relatedEvent!, textOnly: true, maxLines: 1),
+                  child: IgnorePointer(
+                    child: EventText(
+                      relatedEvent!,
+                      textOnly: true,
+                      maxLines: 1,
+                    ),
+                  ),
                 ),
               ],
             ),
