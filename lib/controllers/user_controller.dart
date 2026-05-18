@@ -21,7 +21,7 @@ class UserController extends AsyncNotifier<MembershipContent> {
       ),
     );
 
-    if (member is MembershipContent) {
+    if (member?.content is MembershipContent) {
       return member!.content as MembershipContent;
     }
 
