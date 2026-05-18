@@ -2,6 +2,7 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/author_controller.dart";
 import "package:nexus/helpers/extensions/better_when.dart";
+import "package:nexus/helpers/extensions/get_localpart.dart";
 import "package:nexus/helpers/extensions/show_user_popover.dart";
 import "package:nexus/models/event.dart";
 
@@ -29,7 +30,7 @@ class MessageDisplayname extends ConsumerWidget {
                 )
               : null,
           child: Text(
-            "${membership.displayName}${event.pmp == null ? "" : " (via ${event.sender})"}",
+            "${membership.displayName ?? event.sender.localpart}${event.pmp == null ? "" : " (via ${event.sender})"}",
             style: style,
             overflow: TextOverflow.ellipsis,
           ),

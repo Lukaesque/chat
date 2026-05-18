@@ -61,7 +61,7 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
       loadOlder();
     }
 
-    return room.timeline
+    return room.timeline.reversed
         .map(
           (timeline) => room.events.firstWhereOrNull(
             (event) => event.rowId == timeline.eventRowId,

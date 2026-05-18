@@ -45,8 +45,11 @@ class RoomChat extends HookConsumerWidget {
     final memberListOpened = useState<bool>(showMembersByDefault);
 
     final listController = useRef(ListController());
-    final scrollController = useScrollController();
-    // TODO: Do things on scroll to top or bottom
+    final scrollController = useScrollController(
+      onAttach: (position) => position.addListener(() {
+        // TODO: Do things on scroll to top or bottom
+      }),
+    );
 
     final userId = ref.watch(ClientStateController.provider)?.userId;
     final roomId = ref.watch(
@@ -308,8 +311,12 @@ class RoomChat extends HookConsumerWidget {
                     child: switch (ref.watch(controllerProvider)) {
                       AsyncData(:final value) ||
                       AsyncLoading(:final value?) => CustomScrollView(
+                        reverse: true,
                         controller: scrollController,
                         slivers: [
+                          SliverPadding(
+                            padding: EdgeInsetsGeometry.only(bottom: 64),
+                          ),
                           SuperSliverList.builder(
                             listController: listController.value,
                             itemCount: value.length,
@@ -333,9 +340,6 @@ class RoomChat extends HookConsumerWidget {
                               // TODO: Reimplement flashing
                               isFlashing: false,
                             ),
-                          ),
-                          SliverPadding(
-                            padding: EdgeInsetsGeometry.only(bottom: 64),
                           ),
                         ],
                       ),

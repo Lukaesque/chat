@@ -1,3 +1,4 @@
+import "dart:convert";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/material.dart";
 import "package:nexus/models/event.dart";
@@ -19,6 +20,6 @@ class EventText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(event.eventId); // NEXT TODO
+    return Text(json.encode(event.toJson())); // NEXT TODO
   }
 }
