@@ -33,7 +33,7 @@ abstract class MessageContent extends Content with _$MessageContent {
     // EncryptedFile? file
     String? filename,
     ImageInfo? info,
-    String? url,
+    Uri? url,
   }) = ImageMessageContent;
 
   @FreezedUnionValue("m.file")
@@ -44,7 +44,7 @@ abstract class MessageContent extends Content with _$MessageContent {
     // EncryptedFile? file
     String? filename,
     FileInfo? info,
-    String? url,
+    Uri? url,
   }) = FileMessageContent;
 
   @FreezedUnionValue("m.audio")
@@ -55,7 +55,7 @@ abstract class MessageContent extends Content with _$MessageContent {
     // EncryptedFile? file
     String? filename,
     AudioInfo? info,
-    String? url,
+    Uri? url,
   }) = AudioMessageContent;
 
   @FreezedUnionValue("m.video")
@@ -66,7 +66,7 @@ abstract class MessageContent extends Content with _$MessageContent {
     // EncryptedFile? file
     String? filename,
     AudioInfo? info,
-    String? url,
+    Uri? url,
   }) = VideoMessageContent;
 
   @FreezedUnionValue("m.location")

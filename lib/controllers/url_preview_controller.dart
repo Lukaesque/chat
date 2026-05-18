@@ -12,7 +12,9 @@ class UrlPreviewController extends AsyncNotifier<OpenGraphData?> {
 
   @override
   Future<OpenGraphData?> build() async {
-    final homeserver = ref.watch(ClientStateController.provider)?.homeserverUrl;
+    final homeserver = ref.watch(
+      ClientStateController.provider.select((value) => value?.homeserverUrl),
+    );
 
     if (homeserver != null && !link.contains("matrix.to")) {
       {

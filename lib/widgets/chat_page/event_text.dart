@@ -1,17 +1,24 @@
+import "package:cross_cache/cross_cache.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/material.dart";
+import "package:flutter_blurhash/flutter_blurhash.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/client_state_controller.dart";
+import "package:nexus/controllers/cross_cache_controller.dart";
+import "package:nexus/helpers/extensions/get_headers.dart";
+import "package:nexus/helpers/extensions/mxc_to_https.dart";
 import "package:nexus/helpers/extensions/show_context_menu.dart";
 import "package:nexus/helpers/launch_helper.dart";
 import "package:nexus/models/content/avatar.dart";
 import "package:nexus/models/content/content.dart";
 import "package:nexus/models/content/message.dart";
 import "package:nexus/models/event.dart";
+import "package:nexus/widgets/chat_page/expandable_image.dart";
 import "package:nexus/widgets/chat_page/html/html.dart";
 import "package:nexus/widgets/chat_page/lazy_loading/message_avatar.dart";
 import "package:nexus/widgets/chat_page/lazy_loading/message_displayname.dart";
 import "package:nexus/widgets/link_preview.dart";
+import "package:nexus/widgets/loading.dart";
 import "package:timeago/timeago.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 
@@ -110,62 +117,122 @@ class EventText extends ConsumerWidget {
                               :final body,
                               :final formattedBody,
                               :final format,
-                            ) =>
-                              Column(
-                                children: [
-                                  format == "org.matrix.custom.html" &&
-                                          !textOnly
-                                      ? Html(
-                                          textStyle:
-                                              event.localContent?.bigEmoji ==
-                                                  true
-                                              ? TextStyle(fontSize: 32)
-                                              : null,
-                                          formattedBody!.replaceAllMapped(
-                                            RegExp(
-                                              "(<a\\b[^>]*>.*?<\\/a>)|(\\bhttps?:\\/\\/[^\\s<]+)",
-                                              caseSensitive: false,
-                                              dotAll: true,
-                                            ),
-                                            (m) {
-                                              // If it's already an <a> tag, leave it unchanged
-                                              if (m.group(1) != null) {
-                                                return m.group(1)!;
-                                              }
+                            ) ||
+                            ImageMessageContent(
+                              :final body,
+                              :final formattedBody,
+                              :final format,
+                            ) => Column(
+                              children: [
+                                format == "org.matrix.custom.html" && !textOnly
+                                    ? Html(
+                                        textStyle:
+                                            event.localContent?.bigEmoji == true
+                                            ? TextStyle(fontSize: 32)
+                                            : null,
+                                        formattedBody!.replaceAllMapped(
+                                          RegExp(
+                                            "(<a\\b[^>]*>.*?<\\/a>)|(\\bhttps?:\\/\\/[^\\s<]+)",
+                                            caseSensitive: false,
+                                            dotAll: true,
+                                          ),
+                                          (m) {
+                                            // If it's already an <a> tag, leave it unchanged
+                                            if (m.group(1) != null) {
+                                              return m.group(1)!;
+                                            }
 
-                                              // Otherwise, wrap the bare URL
-                                              final url = m.group(2)!;
-                                              return "<a href=\"$url\">$url</a>";
-                                            },
-                                          ),
-                                        )
-                                      : Linkify(
-                                          text: body,
-                                          maxLines: maxLines,
-                                          options: LinkifyOptions(
-                                            humanize: false,
-                                          ),
-                                          onOpen: (link) => ref
-                                              .watch(LaunchHelper.provider)
-                                              .launchUrl(Uri.parse(link.url)),
-                                          linkStyle: TextStyle(
-                                            color: Theme.of(
-                                              context,
-                                            ).colorScheme.primary,
-                                          ),
+                                            // Otherwise, wrap the bare URL
+                                            final url = m.group(2)!;
+                                            return "<a href=\"$url\">$url</a>";
+                                          },
                                         ),
-                                  if (event.lastEditRowId != null)
-                                    Text(
-                                      "(edited)",
-                                      style: theme.textTheme.labelSmall,
+                                      )
+                                    : Linkify(
+                                        text: body,
+                                        maxLines: maxLines,
+                                        options: LinkifyOptions(
+                                          humanize: false,
+                                        ),
+                                        onOpen: (link) => ref
+                                            .watch(LaunchHelper.provider)
+                                            .launchUrl(Uri.parse(link.url)),
+                                        linkStyle: TextStyle(
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.primary,
+                                        ),
+                                      ),
+                                if (event.content case ImageMessageContent(
+                                  :final url,
+                                  :final info,
+                                ))
+                                  switch (url?.mxcToHttps(
+                                    ref.watch(
+                                      ClientStateController.provider.select(
+                                        (value) => value!.homeserverUrl!,
+                                      ),
                                     ),
-                                  if (RegExp(
-                                        r'''https?://[^\s"'<>]+''',
-                                      ).allMatches(body).firstOrNull?.group(0)
-                                      case final link?)
-                                    LinkPreview(link),
-                                ],
-                              ),
+                                  )) {
+                                    final url? => ExpandableImage(
+                                      url.toString(),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.all(
+                                          Radius.circular(8),
+                                        ),
+                                        child: Image(
+                                          image: CachedNetworkImage(
+                                            url.toString(),
+                                            ref.watch(
+                                              CrossCacheController.provider,
+                                            ),
+                                            headers: ref.headers,
+                                          ),
+                                          width: info?.width,
+                                          height: info?.height,
+                                          loadingBuilder:
+                                              (
+                                                context,
+                                                child,
+                                                loadingProgress,
+                                              ) => switch (info?.blurHash) {
+                                                final blurHash? => BlurHash(
+                                                  hash: blurHash,
+                                                ),
+                                                _ => Loading(),
+                                              },
+                                          errorBuilder:
+                                              (context, error, stackTrace) =>
+                                                  Center(
+                                                    child: Text(
+                                                      "Image Failed to Load",
+                                                      style: TextStyle(
+                                                        color: Theme.of(
+                                                          context,
+                                                        ).colorScheme.error,
+                                                      ),
+                                                    ),
+                                                  ),
+                                        ),
+                                      ),
+                                    ),
+                                    _ => Text(
+                                      "Nexus currently cannot handle encrypted media",
+                                      style: errorStyle,
+                                    ),
+                                  },
+                                if (event.lastEditRowId != null)
+                                  Text(
+                                    "(edited)",
+                                    style: theme.textTheme.labelSmall,
+                                  ),
+                                if (RegExp(
+                                      r'''https?://[^\s"'<>]+''',
+                                    ).allMatches(body).firstOrNull?.group(0)
+                                    case final link?)
+                                  LinkPreview(link),
+                              ],
+                            ),
                             _ =>
                               textOnly
                                   ? Text(
@@ -206,27 +273,3 @@ class EventText extends ConsumerWidget {
     );
   }
 }
-
-// ExpandableImage(
-//     url,
-//     child: ClipRRect(
-//       borderRadius: BorderRadius.all(Radius.circular(8)),
-//       child: Image(
-//         image: CachedNetworkImage(
-//           url,
-//           ref.watch(CrossCacheController.provider),
-//           headers: ref.headers,
-//         ),
-//         width: width,
-//         height: height,
-//         loadingBuilder: (context, child, loadingProgress) =>
-//             blurHash == null ? Loading() : BlurHash(hash: blurHash!),
-//         errorBuilder: (context, error, stackTrace) => Center(
-//           child: Text(
-//             "Image Failed to Load",
-//             style: TextStyle(color: Theme.of(context).colorScheme.error),
-//           ),
-//         ),
-//       ),
-//     ),
-//   )
