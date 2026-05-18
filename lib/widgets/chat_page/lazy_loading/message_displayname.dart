@@ -24,12 +24,12 @@ class MessageDisplayname extends ConsumerWidget {
           onTapUp: clickable
               ? (details) => context.showUserPopover(
                   membership,
-                  event.stateKey!,
+                  event.sender,
                   globalPosition: details.globalPosition,
                 )
               : null,
           child: Text(
-            "${membership.displayName}${event.pmp == null ? "" : " (via ${event.stateKey})"}",
+            "${membership.displayName}${event.pmp == null ? "" : " (via ${event.sender})"}",
             style: style,
             overflow: TextOverflow.ellipsis,
           ),
