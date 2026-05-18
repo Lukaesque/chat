@@ -27,7 +27,9 @@ class PowerLevelController extends Notifier<bool> {
     final content = event?.content is PowerLevelsContent
         ? event!.content
         : PowerLevelsContent();
-    final user = ref.watch(ClientStateController.provider)?.userId;
+    final user = ref.watch(
+      ClientStateController.provider.select((value) => value?.userId),
+    );
     if (user == null || content is! PowerLevelsContent) return false;
 
     int powerLevelOf(String userId) =>

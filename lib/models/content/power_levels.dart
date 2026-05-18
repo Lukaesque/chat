@@ -7,7 +7,6 @@ part "power_levels.g.dart";
 @freezed
 abstract class PowerLevelsContent extends Content with _$PowerLevelsContent {
   PowerLevelsContent._();
-
   factory PowerLevelsContent({
     @Default(IMap.empty()) IMap<String, int> events,
     @Default(IMap.empty()) IMap<String, int> users,
