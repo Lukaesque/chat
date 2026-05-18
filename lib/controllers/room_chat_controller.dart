@@ -161,22 +161,6 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
     // state  = state TODO
   }
 
-  Future<void> scrollToEvent(Event event) async {
-    // TODO: Impl
-    // final controller = await future;
-    // Future<void> setFlashing(bool flashing) => controller.updateMessage(
-    //   message,
-    //   message.copyWith(
-    //     metadata: {...(message.metadata ?? {}), "flashing": flashing},
-    //   ),
-    // );
-
-    // await setFlashing(true);
-    // Timer(Duration(seconds: 1), () => setFlashing(false));
-
-    // return await controller.scrollToMessage(message.id);
-  }
-
   Future<void> removeReaction(
     String reaction,
     Event event,
