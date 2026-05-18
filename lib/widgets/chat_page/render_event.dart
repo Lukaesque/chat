@@ -22,14 +22,14 @@ import "package:nexus/widgets/loading.dart";
 import "package:timeago/timeago.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 
-class EventText extends ConsumerWidget {
+class RenderEvent extends ConsumerWidget {
   final Event event;
   final bool textOnly;
   final bool isGrouped;
   final int? maxLines;
   final VoidCallback? onTapReply;
   final IList<PopupMenuEntry> Function(Event event)? getEventOptions;
-  const EventText(
+  const RenderEvent(
     this.event, {
     this.onTapReply,
     this.textOnly = false,
@@ -64,14 +64,18 @@ class EventText extends ConsumerWidget {
       onLongPressStart: contextMenuCallback,
       child: switch (event.content) {
         MessageContent() => Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
           children: [
-            isGrouped ? SizedBox(width: 40) : MessageAvatar(event, height: 40),
+            isGrouped || textOnly
+                ? SizedBox(width: 40)
+                : MessageAvatar(event, height: 40),
             Expanded(
               child: Column(
+                spacing: 4,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (!isGrouped)
+                  if (!isGrouped && !textOnly)
                     Row(
                       spacing: 4,
                       children: [
@@ -123,6 +127,7 @@ class EventText extends ConsumerWidget {
                               :final formattedBody,
                               :final format,
                             ) => Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 format == "org.matrix.custom.html" && !textOnly
                                     ? Html(
@@ -191,16 +196,26 @@ class EventText extends ConsumerWidget {
                                           width: info?.width,
                                           height: info?.height,
                                           loadingBuilder:
-                                              (
-                                                context,
-                                                child,
-                                                loadingProgress,
-                                              ) => switch (info?.blurHash) {
-                                                final blurHash? => BlurHash(
-                                                  hash: blurHash,
-                                                ),
-                                                _ => Loading(),
-                                              },
+                                              (_, child, loadingProgress) =>
+                                                  loadingProgress == null
+                                                  ? child
+                                                  : switch (info?.blurHash) {
+                                                      final blurHash? =>
+                                                        SizedBox(
+                                                          width:
+                                                              info?.width ??
+                                                              info?.height ??
+                                                              200,
+                                                          height:
+                                                              info?.height ??
+                                                              info?.width ??
+                                                              200,
+                                                          child: BlurHash(
+                                                            hash: blurHash,
+                                                          ),
+                                                        ),
+                                                      _ => Loading(),
+                                                    },
                                           errorBuilder:
                                               (context, error, stackTrace) =>
                                                   Center(

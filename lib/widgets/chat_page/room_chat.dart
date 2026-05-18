@@ -18,7 +18,7 @@ import "package:nexus/models/relation_type.dart";
 import "package:nexus/models/requests/report_request.dart";
 import "package:nexus/widgets/chat_page/composer/chat_box.dart";
 import "package:nexus/widgets/chat_page/emoji_picker_button.dart";
-import "package:nexus/widgets/chat_page/event_text.dart";
+import "package:nexus/widgets/chat_page/render_event.dart";
 import "package:nexus/widgets/chat_page/member_list.dart";
 import "package:nexus/widgets/chat_page/room_appbar.dart";
 import "package:nexus/widgets/chat_page/wrappers/event_wrapper.dart";
@@ -329,7 +329,7 @@ class RoomChat extends HookConsumerWidget {
                               padding: EdgeInsets.symmetric(vertical: 8),
                               child: EventWrapper(
                                 value[index],
-                                EventText(
+                                RenderEvent(
                                   value[index],
                                   onTapReply: () =>
                                       listController.value.animateToItem(
