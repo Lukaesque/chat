@@ -26,6 +26,7 @@ import "package:nexus/widgets/loading.dart";
 import "package:nexus/widgets/players/video.dart";
 import "package:nexus/widgets/players/audio.dart";
 import "package:nexus/widgets/renderers/membership.dart";
+import "package:nexus/widgets/file_card.dart";
 import "package:timeago/timeago.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 
@@ -238,8 +239,15 @@ class EventRenderer extends ConsumerWidget {
                                                 :final info,
                                               ) =>
                                                 AudioPlayer(url, info),
-                                              // FileMessageContent(:final info) =>
-                                              //   FileRenderer(url, info),
+                                              FileMessageContent(
+                                                :final info,
+                                                :final filename,
+                                              ) =>
+                                                FileCard(
+                                                  url,
+                                                  info,
+                                                  filename: filename,
+                                                ),
                                               ImageMessageContent(:final info) => ExpandableImage(
                                                 url.toString(),
                                                 child: ClipRRect(
