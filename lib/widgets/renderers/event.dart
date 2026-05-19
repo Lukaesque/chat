@@ -177,7 +177,7 @@ class EventRenderer extends ConsumerWidget {
                                             textStyle: textStyle,
                                             formattedBody!.replaceAllMapped(
                                               RegExp(
-                                                "(<a\\b[^>]*>.*?<\\/a>)|(\\bhttps?:\\/\\/[^\\s<]+)",
+                                                r"(<a\b[^>]*>.*?<\/a>)|(\\bhttps?:\/\/[^\s<]+)",
                                                 caseSensitive: false,
                                                 dotAll: true,
                                               ),
