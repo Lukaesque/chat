@@ -13,10 +13,12 @@ class VideoPlayer extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    late final player = useMemoized(Player.new);
-    late final controller = useMemoized(() => VideoController(player), [
-      player,
-    ]);
+    late final player = useMemoized(
+      () => Player(
+        configuration: PlayerConfiguration(bufferSize: 128 * 1024 * 1024),
+      ),
+    );
+    late final controller = useMemoized(() => VideoController(player));
 
     useEffect(() {
       player.open(Media(url.toString(), httpHeaders: ref.headers), play: false);
