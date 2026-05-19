@@ -720,12 +720,13 @@ packages:
     source: hosted
     version: "3.0.2"
   linkify:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: linkify
-      sha256: "4139ea77f4651ab9c315b577da2dd108d9aa0bd84b5d03d33323f1970c645832"
-      url: "https://pub.dev"
-    source: hosted
+      path: "."
+      ref: "fix/consecutive-periods-loose-url"
+      resolved-ref: e990021f30b8535b462d41a39f37019045ae55f4
+      url: "https://github.com/appelladev/linkify"
+    source: git
     version: "5.0.0"
   lints:
     dependency: transitive

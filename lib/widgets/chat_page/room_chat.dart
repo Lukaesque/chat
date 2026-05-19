@@ -325,28 +325,25 @@ class RoomChat extends HookConsumerWidget {
                           SuperSliverList.builder(
                             listController: listController.value,
                             itemCount: value.length,
-                            itemBuilder: (_, index) => Padding(
-                              padding: EdgeInsets.symmetric(vertical: 8),
-                              child: EventWrapper(
+                            itemBuilder: (_, index) => EventWrapper(
+                              value[index],
+                              RenderEvent(
                                 value[index],
-                                RenderEvent(
-                                  value[index],
-                                  onTapReply: () =>
-                                      listController.value.animateToItem(
-                                        index: index,
-                                        scrollController: scrollController,
-                                        alignment: 0.5,
-                                        duration: (_) =>
-                                            Duration(milliseconds: 250),
-                                        curve: (_) => Curves.easeInOut,
-                                      ),
-                                  getEventOptions: getEventOptions,
-                                  // TODO: Reimplement grouping
-                                  isGrouped: false,
-                                ),
-                                // TODO: Reimplement flashing
-                                isFlashing: false,
+                                onTapReply: () =>
+                                    listController.value.animateToItem(
+                                      index: index,
+                                      scrollController: scrollController,
+                                      alignment: 0.5,
+                                      duration: (_) =>
+                                          Duration(milliseconds: 250),
+                                      curve: (_) => Curves.easeInOut,
+                                    ),
+                                getEventOptions: getEventOptions,
+                                // TODO: Reimplement grouping
+                                isGrouped: false,
                               ),
+                              // TODO: Reimplement flashing
+                              isFlashing: false,
                             ),
                           ),
                         ],

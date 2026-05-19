@@ -17,44 +17,48 @@ class LinkPreview extends ConsumerWidget {
       .betterWhen(
         data: (preview) => preview == null
             ? SizedBox.shrink()
-            : InkWell(
-                onTap: () =>
-                    ref.watch(LaunchHelper.provider).launchUrl(Uri.parse(link)),
-                child: Card(
-                  child: Column(
-                    children: [
-                      if (preview.title != null)
-                        Text(
-                          preview.title!,
-                          style: Theme.of(context).textTheme.labelLarge,
-                        ),
-                      if (preview.description != null)
-                        Text(preview.description!),
-                      if (preview.imageUrl != null)
-                        Image(
-                          errorBuilder: (_, _, _) => SizedBox.shrink(),
-                          width: preview.width,
-                          height: preview.height,
-                          image: CachedNetworkImage(
-                            preview.imageUrl!,
-                            ref.watch(CrossCacheController.provider),
-                            headers: ref.headers,
-                          ),
-                          fit: BoxFit.cover,
-                        ),
-                    ],
+            : ConstrainedBox(
+                constraints: BoxConstraints.loose(Size.fromWidth(400)),
+                child: InkWell(
+                  onTap: () => ref
+                      .watch(LaunchHelper.provider)
+                      .launchUrl(Uri.parse(link)),
+                  child: Card(
+                    child: Padding(
+                      padding: EdgeInsetsGeometry.all(8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 4,
+                        children: [
+                          if (preview.title != null)
+                            Text(
+                              preview.title!,
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                          if (preview.description != null) ...[
+                            Text(preview.description!),
+                            SizedBox(height: 4),
+                          ],
+                          if (preview.imageUrl != null)
+                            ClipRRect(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(8),
+                              ),
+                              child: Image(
+                                errorBuilder: (_, _, _) => SizedBox.shrink(),
+                                width: preview.width,
+                                image: CachedNetworkImage(
+                                  preview.imageUrl.toString(),
+                                  ref.watch(CrossCacheController.provider),
+                                  headers: ref.headers,
+                                ),
+                                fit: BoxFit.fitWidth,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
-                  // text: link,
-                  // backgroundColor: isSentByMe
-                  //     ? colorScheme.inversePrimary
-                  //     : colorScheme.surfaceContainerLow,
-                  // outsidePadding: EdgeInsets.only(top: 4),
-                  // insidePadding: EdgeInsets.symmetric(
-                  //   vertical: 8,
-                  //   horizontal: 16,
-                  // ),
-                  // linkPreviewData: preview,
-                  // onLinkPreviewDataFetched: (_) => null,
                 ),
               ),
       );

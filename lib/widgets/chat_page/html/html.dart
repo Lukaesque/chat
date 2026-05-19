@@ -23,6 +23,7 @@ class Html extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => HtmlWidget(
     html,
+    buildAsync: false,
     textStyle: textStyle,
     customWidgetBuilder: (element) {
       if (element.attributes.keys.contains("data-mx-profile-fallback")) {

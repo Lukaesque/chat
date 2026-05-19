@@ -11,6 +11,12 @@ flutter:
 environment:
   sdk: "3.11.4"
 
+dependency_overrides:
+  linkify:
+    git:
+      url: https://github.com/appelladev/linkify
+      ref: fix/consecutive-periods-loose-url
+
 dependencies:
   flutter:
     sdk: flutter

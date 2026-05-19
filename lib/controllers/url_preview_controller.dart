@@ -26,15 +26,15 @@ class UrlPreviewController extends AsyncNotifier<OpenGraphData?> {
         );
 
         if (response.statusCode == 200) {
-          final decodedValue = json.decode(response.body) as Map?;
-          if (decodedValue?.isNotEmpty == true) return null;
+          final decodedValue = json.decode(response.body);
+          if (decodedValue is! Map<String, dynamic>) return null;
 
-          final mxc = decodedValue!["og:image"];
+          final mxc = decodedValue["og:image"];
           final image = mxc == null
               ? null
               : Uri.tryParse(mxc)?.mxcToHttps(homeserver);
 
-          return OpenGraphData.fromJson({...decodedValue, "og:image": image});
+          return OpenGraphData.fromJson(decodedValue).copyWith(imageUrl: image);
         }
       }
     }
