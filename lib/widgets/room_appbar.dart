@@ -4,8 +4,8 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:nexus/controllers/selected_room_controller.dart";
 import "package:nexus/widgets/appbar.dart";
 import "package:nexus/widgets/avatar_or_hash.dart";
-import "package:nexus/widgets/chat_page/expandable_image.dart";
-import "package:nexus/widgets/chat_page/room_menu.dart";
+import "package:nexus/widgets/expandable_image.dart";
+import "package:nexus/widgets/room_menu.dart";
 
 class RoomAppbar extends ConsumerWidget implements PreferredSizeWidget {
   final bool isDesktop;

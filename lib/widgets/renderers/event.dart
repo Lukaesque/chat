@@ -17,10 +17,10 @@ import "package:nexus/models/content/encrypted.dart";
 import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/content/message.dart";
 import "package:nexus/models/event.dart";
-import "package:nexus/widgets/chat_page/expandable_image.dart";
-import "package:nexus/widgets/chat_page/html/html.dart";
-import "package:nexus/widgets/chat_page/lazy_loading/message_avatar.dart";
-import "package:nexus/widgets/chat_page/lazy_loading/message_displayname.dart";
+import "package:nexus/widgets/expandable_image.dart";
+import "package:nexus/widgets/html/html.dart";
+import "package:nexus/widgets/lazy_loading/message_avatar.dart";
+import "package:nexus/widgets/lazy_loading/message_displayname.dart";
 import "package:nexus/widgets/link_preview.dart";
 import "package:nexus/widgets/loading.dart";
 import "package:nexus/widgets/players/video.dart";
@@ -239,7 +239,7 @@ class EventRenderer extends ConsumerWidget {
                                               ) =>
                                                 AudioPlayer(url, info),
                                               // FileMessageContent(:final info) =>
-                                              //   FileCard(url, info),
+                                              //   FileRenderer(url, info),
                                               ImageMessageContent(:final info) => ExpandableImage(
                                                 url.toString(),
                                                 child: ClipRRect(

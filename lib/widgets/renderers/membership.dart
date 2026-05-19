@@ -4,7 +4,7 @@ import "package:nexus/helpers/extensions/show_user_popover.dart";
 import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/event.dart";
 import "package:nexus/models/membership_status.dart";
-import "package:nexus/widgets/chat_page/lazy_loading/message_displayname.dart";
+import "package:nexus/widgets/lazy_loading/message_displayname.dart";
 
 class MembershipRenderer extends StatelessWidget {
   final Event event;

@@ -2,8 +2,8 @@ import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/init_complete_controller.dart";
 import "package:nexus/widgets/appbar.dart";
-import "package:nexus/widgets/chat_page/sidebar.dart";
-import "package:nexus/widgets/chat_page/room_chat.dart";
+import "package:nexus/widgets/sidebar.dart";
+import "package:nexus/widgets/room_chat.dart";
 import "package:nexus/widgets/loading.dart";
 
 class ChatPage extends ConsumerWidget {

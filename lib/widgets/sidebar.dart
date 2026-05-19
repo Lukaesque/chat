@@ -4,8 +4,8 @@ import "package:nexus/controllers/key_controller.dart";
 import "package:nexus/controllers/selected_space_controller.dart";
 import "package:nexus/controllers/spaces_controller.dart";
 import "package:nexus/widgets/avatar_or_hash.dart";
-import "package:nexus/widgets/chat_page/join_dialog.dart";
-import "package:nexus/widgets/chat_page/room_menu.dart";
+import "package:nexus/widgets/join_dialog.dart";
+import "package:nexus/widgets/room_menu.dart";
 
 class Sidebar extends HookConsumerWidget {
   final bool isDesktop;

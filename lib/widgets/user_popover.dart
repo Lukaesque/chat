@@ -16,7 +16,7 @@ import "package:nexus/models/requests/membership_action.dart";
 import "package:nexus/models/requests/set_membership_request.dart";
 import "package:nexus/widgets/avatar_or_hash.dart";
 import "package:nexus/main.dart";
-import "package:nexus/widgets/chat_page/expandable_image.dart";
+import "package:nexus/widgets/expandable_image.dart";
 import "package:nexus/widgets/form_text_input.dart";
 
 class UserPopover extends ConsumerWidget {

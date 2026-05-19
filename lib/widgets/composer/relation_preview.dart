@@ -3,8 +3,8 @@ import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:nexus/models/event.dart";
 import "package:nexus/models/relation_type.dart";
 import "package:nexus/widgets/renderers/event.dart";
-import "package:nexus/widgets/chat_page/lazy_loading/message_avatar.dart";
-import "package:nexus/widgets/chat_page/lazy_loading/message_displayname.dart";
+import "package:nexus/widgets/lazy_loading/message_avatar.dart";
+import "package:nexus/widgets/lazy_loading/message_displayname.dart";
 
 class RelationPreview extends ConsumerWidget {
   final Event? relatedEvent;
