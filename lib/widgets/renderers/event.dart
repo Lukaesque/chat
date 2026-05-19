@@ -132,6 +132,8 @@ class EventRenderer extends ConsumerWidget {
                                   "Unable to decrypt event",
                                   style: errorStyle,
                                 ),
+                                // TODO: Handle locations
+                                // LocationMessageContent(:final body , :final geoUri) =>
                                 TextMessageContent(
                                   :final body,
                                   :final formattedBody,
