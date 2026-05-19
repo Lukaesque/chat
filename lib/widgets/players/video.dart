@@ -1,10 +1,10 @@
 import "package:flutter/material.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:nexus/models/info/video.dart";
-// import "package:flutter_hooks/flutter_hooks.dart";
-// import "package:media_kit/media_kit.dart";
-// import "package:media_kit_video/media_kit_video.dart";
-// import "package:nexus/helpers/extensions/get_headers.dart";
+import "package:flutter_hooks/flutter_hooks.dart";
+import "package:media_kit/media_kit.dart";
+import "package:media_kit_video/media_kit_video.dart";
+import "package:nexus/helpers/extensions/get_headers.dart";
 
 class VideoPlayer extends HookConsumerWidget {
   final VideoInfo? info;
@@ -13,15 +13,17 @@ class VideoPlayer extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // final player = useMemoized(Player.new);
-    // final controller = useMemoized(() => VideoController(player), [player]);
+    late final player = useMemoized(Player.new);
+    late final controller = useMemoized(() => VideoController(player), [
+      player,
+    ]);
 
-    // useEffect(() {
-    //   player.open(Media(url.toString(), httpHeaders: ref.headers), play: false);
+    useEffect(() {
+      player.open(Media(url.toString(), httpHeaders: ref.headers), play: false);
 
-    //   return player.dispose;
-    // }, []);
+      return player.dispose;
+    }, []);
 
-    return Placeholder();
+    return SizedBox(height: 300, child: Video(controller: controller));
   }
 }

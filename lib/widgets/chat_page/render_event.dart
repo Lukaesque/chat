@@ -238,6 +238,11 @@ class RenderEvent extends ConsumerWidget {
                                                 :final info,
                                               ) =>
                                                 VideoPlayer(url, info),
+                                              // TODO: Support audio
+                                              // FileMessageContent(
+                                              //   :final info,
+                                              // ) =>
+                                              //   VideoPlayer(url, info),
                                               ImageMessageContent(:final info) => ExpandableImage(
                                                 url.toString(),
                                                 child: ClipRRect(
