@@ -26,6 +26,7 @@ import "package:nexus/widgets/chat_page/lazy_loading/message_avatar.dart";
 import "package:nexus/widgets/chat_page/lazy_loading/message_displayname.dart";
 import "package:nexus/widgets/link_preview.dart";
 import "package:nexus/widgets/loading.dart";
+import "package:nexus/widgets/players/video.dart";
 import "package:timeago/timeago.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 
@@ -153,6 +154,21 @@ class RenderEvent extends ConsumerWidget {
                                   :final body,
                                   :final formattedBody,
                                   :final format,
+                                ) ||
+                                VideoMessageContent(
+                                  :final body,
+                                  :final formattedBody,
+                                  :final format,
+                                ) ||
+                                AudioMessageContent(
+                                  :final body,
+                                  :final formattedBody,
+                                  :final format,
+                                ) ||
+                                FileMessageContent(
+                                  :final body,
+                                  :final formattedBody,
+                                  :final format,
                                 ) => Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -199,9 +215,11 @@ class RenderEvent extends ConsumerWidget {
                                     if (!textOnly)
                                       if (event.content
                                           case ImageMessageContent(
-                                            :final url,
-                                            :final info,
-                                          ))
+                                                :final url,
+                                              ) ||
+                                              FileMessageContent(:final url) ||
+                                              VideoMessageContent(:final url) ||
+                                              AudioMessageContent(:final url))
                                         switch (url?.mxcToHttps(
                                           ref.watch(
                                             ClientStateController.provider
@@ -215,32 +233,37 @@ class RenderEvent extends ConsumerWidget {
                                             constraints: BoxConstraints.loose(
                                               Size.fromWidth(500),
                                             ),
-                                            child: ExpandableImage(
-                                              url.toString(),
-                                              child: ClipRRect(
-                                                borderRadius: BorderRadius.all(
-                                                  Radius.circular(8),
-                                                ),
-                                                child: Image(
-                                                  image: CachedNetworkImage(
-                                                    url.toString(),
-                                                    ref.watch(
-                                                      CrossCacheController
-                                                          .provider,
+                                            child: switch (event.content) {
+                                              VideoMessageContent(
+                                                :final info,
+                                              ) =>
+                                                VideoPlayer(url, info),
+                                              ImageMessageContent(:final info) => ExpandableImage(
+                                                url.toString(),
+                                                child: ClipRRect(
+                                                  borderRadius:
+                                                      BorderRadius.all(
+                                                        Radius.circular(8),
+                                                      ),
+                                                  child: Image(
+                                                    image: CachedNetworkImage(
+                                                      url.toString(),
+                                                      ref.watch(
+                                                        CrossCacheController
+                                                            .provider,
+                                                      ),
+                                                      headers: ref.headers,
                                                     ),
-                                                    headers: ref.headers,
-                                                  ),
-                                                  width: info?.width,
-                                                  loadingBuilder:
-                                                      (
-                                                        _,
-                                                        child,
-                                                        loadingProgress,
-                                                      ) => loadingProgress == null
-                                                      ? child
-                                                      : switch (info?.blurHash) {
-                                                          final blurHash? =>
-                                                            SizedBox(
+                                                    width: info?.width,
+                                                    loadingBuilder:
+                                                        (
+                                                          _,
+                                                          child,
+                                                          loadingProgress,
+                                                        ) => loadingProgress == null
+                                                        ? child
+                                                        : switch (info?.blurHash) {
+                                                            final blurHash? => SizedBox(
                                                               width:
                                                                   info?.width ??
                                                                   info?.height ??
@@ -253,26 +276,28 @@ class RenderEvent extends ConsumerWidget {
                                                                 hash: blurHash,
                                                               ),
                                                             ),
-                                                          _ => Loading(),
-                                                        },
-                                                  errorBuilder:
-                                                      (
-                                                        context,
-                                                        error,
-                                                        stackTrace,
-                                                      ) => Center(
-                                                        child: Text(
-                                                          "Image Failed to Load",
-                                                          style: TextStyle(
-                                                            color: Theme.of(
-                                                              context,
-                                                            ).colorScheme.error,
+                                                            _ => Loading(),
+                                                          },
+                                                    errorBuilder:
+                                                        (
+                                                          context,
+                                                          error,
+                                                          stackTrace,
+                                                        ) => Center(
+                                                          child: Text(
+                                                            "Image Failed to Load",
+                                                            style: TextStyle(
+                                                              color: Theme.of(
+                                                                context,
+                                                              ).colorScheme.error,
+                                                            ),
                                                           ),
                                                         ),
-                                                      ),
+                                                  ),
                                                 ),
                                               ),
-                                            ),
+                                              _ => SizedBox.shrink(),
+                                            },
                                           ),
                                           _ => Text(
                                             "Nexus currently cannot handle encrypted media",

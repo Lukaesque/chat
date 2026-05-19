@@ -3,6 +3,7 @@ import "package:nexus/models/info/audio.dart";
 import "package:nexus/models/content/content.dart";
 import "package:nexus/models/info/file.dart";
 import "package:nexus/models/info/image.dart";
+import "package:nexus/models/info/video.dart";
 part "message.freezed.dart";
 part "message.g.dart";
 
@@ -72,7 +73,7 @@ abstract class MessageContent extends Content with _$MessageContent {
     String? formattedBody,
     // EncryptedFile? file
     String? filename,
-    AudioInfo? info,
+    VideoInfo? info,
     Uri? url,
   }) = VideoMessageContent;
 
