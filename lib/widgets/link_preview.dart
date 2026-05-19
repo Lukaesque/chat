@@ -29,7 +29,7 @@ class LinkPreview extends ConsumerWidget {
                       context,
                     ).colorScheme.surfaceContainerHighest,
                     child: Padding(
-                      padding: EdgeInsetsGeometry.all(8),
+                      padding: EdgeInsetsGeometry.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         spacing: 4,
