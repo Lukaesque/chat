@@ -27,6 +27,7 @@ import "package:nexus/widgets/chat_page/lazy_loading/message_displayname.dart";
 import "package:nexus/widgets/link_preview.dart";
 import "package:nexus/widgets/loading.dart";
 import "package:nexus/widgets/players/video.dart";
+import "package:nexus/widgets/players/audio.dart";
 import "package:timeago/timeago.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 
@@ -120,10 +121,7 @@ class RenderEvent extends ConsumerWidget {
                             : colorScheme.surfaceContainer,
 
                         child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
+                          padding: EdgeInsets.all(12),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -238,7 +236,10 @@ class RenderEvent extends ConsumerWidget {
                                                 :final info,
                                               ) =>
                                                 VideoPlayer(url, info),
-                                              // TODO: Support audio
+                                              AudioMessageContent(
+                                                :final info,
+                                              ) =>
+                                                AudioPlayer(url, info),
                                               // FileMessageContent(
                                               //   :final info,
                                               // ) =>
