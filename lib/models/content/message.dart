@@ -25,6 +25,13 @@ abstract class MessageContent extends Content with _$MessageContent {
     String? formattedBody,
   }) = NoticeMessageContent;
 
+  @FreezedUnionValue("m.emote")
+  factory MessageContent.emote({
+    required String body,
+    String? format,
+    String? formattedBody,
+  }) = EmoteMessageContent;
+
   @FreezedUnionValue("m.image")
   factory MessageContent.image({
     required String body,
