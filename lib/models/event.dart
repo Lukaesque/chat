@@ -37,7 +37,8 @@ abstract class Event with _$Event {
     @JsonKey(name: "last_edit_rowid") int? lastEditRowId,
     @UnreadTypeConverter() UnreadType? unreadType,
     @JsonKey(fromJson: Event.pmpFromJson) Profile? pmp,
-    @JsonKey(fromJson: Content.fromJson) required Content content,
+    required Content content,
+    required Content? previousContent,
   }) = _Event;
 
   factory Event.fromJson(Map<String, dynamic> json) =>
@@ -46,6 +47,12 @@ abstract class Event with _$Event {
           json["decrypted"] ?? json["content"],
           json["decrypted_type"] ?? json["type"],
         ),
+        previousContent: json["unsigned"]?["prev_content"] == null
+            ? null
+            : Content.fromEventJson(
+                json["unsigned"]?["prev_content"],
+                json["decrypted_type"] ?? json["type"],
+              ),
       );
 }
 

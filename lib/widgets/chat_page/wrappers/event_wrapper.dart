@@ -27,7 +27,6 @@ class EventWrapper extends StatelessWidget {
         duration: Duration(milliseconds: 250),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 4,
           children: [
             child,
             if (event.sendError != null && event.sendError != "not sent")
