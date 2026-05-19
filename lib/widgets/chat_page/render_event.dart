@@ -13,6 +13,7 @@ import "package:nexus/helpers/extensions/show_context_menu.dart";
 import "package:nexus/helpers/launch_helper.dart";
 import "package:nexus/models/content/avatar.dart";
 import "package:nexus/models/content/content.dart";
+import "package:nexus/models/content/encrypted.dart";
 import "package:nexus/models/content/message.dart";
 import "package:nexus/models/event.dart";
 import "package:nexus/widgets/chat_page/expandable_image.dart";
@@ -62,6 +63,11 @@ class RenderEvent extends ConsumerWidget {
           );
 
     final child = switch (event.content) {
+      Content(:final parseError?) => SelectableText(
+        "An error occurred while parsing this event:\n$parseError",
+        style: errorStyle,
+      ),
+      EncryptedContent() => Text("Unable to decrypt event"),
       MessageContent() => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 8,
@@ -119,10 +125,6 @@ class RenderEvent extends ConsumerWidget {
                         //   EventText(replyEvent textOnly: true, maxLines: 1,)
                         // ),
                         switch (event.content) {
-                          Content(:final parseError?) => SelectableText(
-                            "An error occurred while parsing this message:\n$parseError",
-                            style: errorStyle,
-                          ),
                           TextMessageContent(
                             :final body,
                             :final formattedBody,

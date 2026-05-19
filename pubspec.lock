@@ -720,7 +720,7 @@ packages:
     source: hosted
     version: "3.0.2"
   linkify:
-    dependency: "direct overridden"
+    dependency: "direct main"
     description:
       path: "."
       ref: "fix/consecutive-periods-loose-url"

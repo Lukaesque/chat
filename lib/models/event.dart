@@ -6,24 +6,25 @@ import "package:nexus/models/profile.dart";
 part "event.freezed.dart";
 part "event.g.dart";
 
-Profile? pmpFromJson(Map<String, dynamic>? json) {
-  final pmp = json?["content"]?["com.beeper.per_message_profile"];
-  return pmp == null ? null : Profile.fromJsonWithCatch(pmp);
-}
-
 @freezed
 abstract class Event with _$Event {
+  static Profile? pmpFromJson(Map<String, dynamic>? json) {
+    final pmp = json?["content"]?["com.beeper.per_message_profile"];
+    return pmp == null ? null : Profile.fromJsonWithCatch(pmp);
+  }
+
+  static String typeJsonFromJson(Map<dynamic, dynamic> json, _) =>
+      json["decrypted_type"] ?? json["type"];
+
   const factory Event({
     @JsonKey(name: "rowid") required int rowId,
     @JsonKey(name: "timeline_rowid") required int timelineRowId,
     required String roomId,
     required String eventId,
     required String sender,
-    required String type,
+    @JsonKey(readValue: Event.typeJsonFromJson) required String type,
     String? stateKey,
     @EpochDateTimeConverter() required DateTime timestamp,
-    IMap<String, dynamic>? decrypted,
-    String? decryptedType,
     @Default(IMap.empty()) IMap<String, dynamic> unsigned,
     LocalContent? localContent,
     String? transactionId,
@@ -35,13 +36,16 @@ abstract class Event with _$Event {
     @Default(IMap.empty()) IMap<String, int> reactions,
     @JsonKey(name: "last_edit_rowid") int? lastEditRowId,
     @UnreadTypeConverter() UnreadType? unreadType,
-    @JsonKey(fromJson: pmpFromJson) Profile? pmp,
+    @JsonKey(fromJson: Event.pmpFromJson) Profile? pmp,
     @JsonKey(fromJson: Content.fromJson) required Content content,
   }) = _Event;
 
   factory Event.fromJson(Map<String, dynamic> json) =>
       _$EventFromJson(json).copyWith(
-        content: Content.fromEventJson(json["content"], json["type"] as String),
+        content: Content.fromEventJson(
+          json["decrypted"] ?? json["content"],
+          json["decrypted_type"] ?? json["type"],
+        ),
       );
 }
 
