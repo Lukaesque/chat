@@ -2,7 +2,7 @@ import "package:flutter/material.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:nexus/models/event.dart";
 import "package:nexus/models/relation_type.dart";
-import "package:nexus/widgets/chat_page/render_event.dart";
+import "package:nexus/widgets/chat_page/event_renderer.dart";
 import "package:nexus/widgets/chat_page/lazy_loading/message_avatar.dart";
 import "package:nexus/widgets/chat_page/lazy_loading/message_displayname.dart";
 
@@ -55,7 +55,7 @@ class RelationPreview extends ConsumerWidget {
                 ),
                 Expanded(
                   child: IgnorePointer(
-                    child: RenderEvent(
+                    child: EventRenderer(
                       relatedEvent!,
                       textOnly: true,
                       maxLines: 1,

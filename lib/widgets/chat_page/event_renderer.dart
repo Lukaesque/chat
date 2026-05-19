@@ -31,14 +31,14 @@ import "package:nexus/widgets/players/audio.dart";
 import "package:timeago/timeago.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
 
-class RenderEvent extends ConsumerWidget {
+class EventRenderer extends ConsumerWidget {
   final Event event;
   final bool textOnly;
   final bool isGrouped;
   final int? maxLines;
   final VoidCallback? onTapReply;
   final IList<PopupMenuEntry> Function(Event event)? getEventOptions;
-  const RenderEvent(
+  const EventRenderer(
     this.event, {
     this.onTapReply,
     this.textOnly = false,
@@ -240,10 +240,8 @@ class RenderEvent extends ConsumerWidget {
                                                 :final info,
                                               ) =>
                                                 AudioPlayer(url, info),
-                                              // FileMessageContent(
-                                              //   :final info,
-                                              // ) =>
-                                              //   VideoPlayer(url, info),
+                                              // FileMessageContent(:final info) =>
+                                              //   FileCard(url, info),
                                               ImageMessageContent(:final info) => ExpandableImage(
                                                 url.toString(),
                                                 child: ClipRRect(
