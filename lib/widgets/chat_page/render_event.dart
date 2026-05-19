@@ -359,7 +359,7 @@ class RenderEvent extends ConsumerWidget {
                         InkWell(
                           onTapUp: (details) => context.showUserPopover(
                             content,
-                            event.sender,
+                            event.stateKey!,
                             globalPosition: details.globalPosition,
                           ),
                           child: Text(
