@@ -24,6 +24,9 @@ class LinkPreview extends ConsumerWidget {
                       .watch(LaunchHelper.provider)
                       .launchUrl(Uri.parse(link)),
                   child: Card(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainerHighest,
                     child: Padding(
                       padding: EdgeInsetsGeometry.all(8),
                       child: Column(
