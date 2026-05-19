@@ -62,12 +62,14 @@ class RenderEvent extends ConsumerWidget {
             children: getEventOptions!(event).toList(),
           );
 
+    if (event.redactedBy != null) return SizedBox.shrink();
+
     final child = switch (event.content) {
       Content(:final parseError?) => SelectableText(
-        "An error occurred while parsing this event:\n$parseError",
+        "An error occurred while parsing this event:\n$parseError\n${parseError.stackTrace}",
         style: errorStyle,
       ),
-      EncryptedContent() => Text("Unable to decrypt event"),
+      EncryptedContent() => Text("Unable to decrypt event", style: errorStyle),
       MessageContent() => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 8,
