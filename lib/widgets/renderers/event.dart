@@ -130,7 +130,7 @@ class EventRenderer extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              if (event.replyTo != null)
+                              if (!textOnly && event.replyTo != null)
                                 Card(
                                   margin: EdgeInsets.only(bottom: 8),
                                   color: theme.colorScheme.surfaceContainer,
