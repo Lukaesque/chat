@@ -133,7 +133,7 @@ class EventRenderer extends ConsumerWidget {
                               if (!textOnly && event.replyTo != null)
                                 Card(
                                   margin: EdgeInsets.only(bottom: 8),
-                                  color: theme.colorScheme.surfaceContainer,
+                                  color: theme.colorScheme.surfaceContainerHigh,
                                   child: InkWell(
                                     onTap: onTapReply,
                                     child: Padding(
