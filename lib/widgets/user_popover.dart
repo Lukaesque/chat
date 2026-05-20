@@ -6,7 +6,6 @@ import "package:nexus/controllers/client_controller.dart";
 import "package:nexus/controllers/client_state_controller.dart";
 import "package:nexus/controllers/power_level_controller.dart";
 import "package:nexus/controllers/profile_controller.dart";
-import "package:nexus/controllers/selected_room_controller.dart";
 import "package:nexus/helpers/extensions/better_when.dart";
 import "package:nexus/helpers/extensions/get_localpart.dart";
 import "package:nexus/helpers/extensions/mxc_to_https.dart";
@@ -23,16 +22,14 @@ import "package:nexus/widgets/form_text_input.dart";
 class UserPopover extends ConsumerWidget {
   final MembershipContent member;
   final String userId;
-  const UserPopover(this.member, this.userId, {super.key});
+  final String? roomId;
+  const UserPopover(this.member, this.userId, {this.roomId, super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final client = ref.watch(ClientController.provider.notifier);
-    final roomId = ref.watch(
-      SelectedRoomController.provider.select((room) => room?.metadata?.id),
-    );
 
     void showMembershipDialog(MembershipAction action) => showDialog(
       context: context,
@@ -164,6 +161,7 @@ class UserPopover extends ConsumerWidget {
                         PowerLevelController.provider(
                           PowerLevelConfig.membershipAction(
                             action: MembershipAction.kick,
+                            roomId: roomId!,
                             targetUser: userId,
                           ),
                         ),
@@ -185,6 +183,7 @@ class UserPopover extends ConsumerWidget {
               if (ref.watch(
                 PowerLevelController.provider(
                   PowerLevelConfig.membershipAction(
+                    roomId: roomId!,
                     action: MembershipAction.ban,
                     targetUser: userId,
                   ),

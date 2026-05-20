@@ -8,7 +8,6 @@ import "package:nexus/controllers/client_controller.dart";
 import "package:nexus/controllers/client_state_controller.dart";
 import "package:nexus/controllers/power_level_controller.dart";
 import "package:nexus/controllers/rooms_controller.dart";
-import "package:nexus/controllers/selected_room_controller.dart";
 import "package:nexus/controllers/room_chat_controller.dart";
 import "package:nexus/controllers/via_controller.dart";
 import "package:nexus/models/configs/power_level_config.dart";
@@ -32,7 +31,9 @@ import "package:super_sliver_list/super_sliver_list.dart";
 class RoomChat extends HookConsumerWidget {
   final bool isDesktop;
   final bool showMembersByDefault;
+  final String? roomId;
   const RoomChat({
+    required this.roomId,
     required this.isDesktop,
     required this.showMembersByDefault,
     super.key,
@@ -47,15 +48,12 @@ class RoomChat extends HookConsumerWidget {
     final memberListOpened = useState<bool>(showMembersByDefault);
 
     final userId = ref.watch(ClientStateController.provider)?.userId;
-    final roomId = ref.watch(
-      SelectedRoomController.provider.select((value) => value?.metadata?.id),
-    );
-
     final theme = Theme.of(context);
 
-    if (roomId == null || userId == null) {
+    if (userId == null || this.roomId == null) {
       return Scaffold(
         appBar: RoomAppbar(
+          roomId: this.roomId,
           isDesktop: isDesktop,
           onOpenDrawer: (_) => Scaffold.of(context).openDrawer(),
           onOpenMemberList: null,
@@ -69,6 +67,8 @@ class RoomChat extends HookConsumerWidget {
       );
     }
 
+    final roomId = this.roomId!;
+
     final controllerProvider = RoomChatController.provider(roomId);
     final notifier = ref.watch(controllerProvider.notifier);
 
@@ -76,18 +76,25 @@ class RoomChat extends HookConsumerWidget {
 
     final listController = useRef(ListController());
     final scrollController = useScrollController();
-    scrollController.addListener(() async {
-      if (!scrollController.position.atEdge) return;
 
-      if (scrollController.position.pixels == 0) {
-        final room = ref.watch(
-          RoomsController.provider.select((value) => value[roomId]),
-        );
-        if (room != null) client.markRead(room);
-      } else {
-        await notifier.loadOlder();
+    useEffect(() {
+      Future<void> listener() async {
+        if (!scrollController.position.atEdge) return;
+
+        if (scrollController.position.pixels == 0) {
+          context.mounted;
+          final room = ref.watch(
+            RoomsController.provider.select((value) => value[roomId]),
+          );
+          if (room != null) client.markRead(room);
+        } else {
+          await notifier.loadOlder();
+        }
       }
-    });
+
+      scrollController.addListener(listener);
+      return () => scrollController.removeListener(listener);
+    }, [roomId]);
 
     final composerNode = useFocusNode(
       onKeyEvent: (_, event) {
@@ -107,7 +114,7 @@ class RoomChat extends HookConsumerWidget {
       return [
         if (ref.watch(
           PowerLevelController.provider(
-            PowerLevelConfig(eventType: EventType.reaction),
+            PowerLevelConfig(eventType: EventType.reaction, roomId: roomId),
           ),
         ))
           PopupMenuItem(
@@ -156,7 +163,7 @@ class RoomChat extends HookConsumerWidget {
           ),
         if (ref.watch(
           PowerLevelController.provider(
-            PowerLevelConfig(eventType: EventType.message),
+            PowerLevelConfig(eventType: EventType.message, roomId: roomId),
           ),
         ))
           PopupMenuItem(
@@ -178,7 +185,9 @@ class RoomChat extends HookConsumerWidget {
           ),
         PopupMenuItem(
           onTap: () async {
-            final room = ref.watch(SelectedRoomController.provider);
+            final room = ref.watch(
+              RoomsController.provider.select((value) => value[roomId]),
+            );
             if (room == null) return;
 
             final vias = ref.watch(ViaController.provider(room));
@@ -194,7 +203,10 @@ class RoomChat extends HookConsumerWidget {
         ),
         if (ref.watch(
           PowerLevelController.provider(
-            PowerLevelConfig.redaction(targetUser: event.sender),
+            PowerLevelConfig.redaction(
+              targetUser: event.sender,
+              roomId: roomId,
+            ),
           ),
         ))
           PopupMenuItem(
@@ -308,6 +320,7 @@ class RoomChat extends HookConsumerWidget {
 
     return Scaffold(
       appBar: RoomAppbar(
+        roomId: roomId,
         isDesktop: isDesktop,
         onOpenDrawer: (_) => Scaffold.of(context).openDrawer(),
         onOpenMemberList: (thisContext) {
@@ -387,6 +400,7 @@ class RoomChat extends HookConsumerWidget {
                   ),
                 ),
                 ChatBox(
+                  roomId,
                   node: composerNode,
                   onSend: (text, {required shouldMention, required tags}) =>
                       notifier
@@ -407,11 +421,11 @@ class RoomChat extends HookConsumerWidget {
           ),
 
           if (memberListOpened.value == true && showMembersByDefault)
-            MemberList(),
+            MemberList(roomId),
         ],
       ),
 
-      endDrawer: showMembersByDefault ? null : MemberList(),
+      endDrawer: showMembersByDefault ? null : MemberList(roomId),
     );
   }
 }

@@ -1,22 +1,26 @@
 import "package:flutter/material.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
-import "package:nexus/controllers/members_by_type_controller.dart";
+import "package:nexus/controllers/members_by_status_controller.dart";
 import "package:nexus/helpers/extensions/better_when.dart";
 import "package:nexus/helpers/extensions/get_localpart.dart";
 import "package:nexus/helpers/extensions/show_user_popover.dart";
+import "package:nexus/models/configs/members_by_status_config.dart";
 import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/membership_status.dart";
 import "package:nexus/widgets/avatar_or_hash.dart";
 
 class MemberList extends HookConsumerWidget {
-  const MemberList({super.key});
+  final String roomId;
+  const MemberList(this.roomId, {super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final status = useState(MembershipStatus.join);
     final membersProvider = ref.watch(
-      MembersByTypeController.provider(status.value),
+      MembersByStatusController.provider(
+        MembersByStatusConfig(roomId: roomId, status: status.value),
+      ),
     );
 
     return Drawer(

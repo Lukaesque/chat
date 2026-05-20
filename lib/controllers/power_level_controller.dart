@@ -1,7 +1,7 @@
 import "package:collection/collection.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/client_state_controller.dart";
-import "package:nexus/controllers/selected_room_controller.dart";
+import "package:nexus/controllers/rooms_controller.dart";
 import "package:nexus/models/configs/power_level_config.dart";
 import "package:nexus/models/content/content.dart";
 import "package:nexus/models/content/power_levels.dart";
@@ -20,7 +20,10 @@ class PowerLevelController extends Notifier<bool> {
       );
     }
 
-    final room = ref.watch(SelectedRoomController.provider);
+    final room = ref.watch(
+      RoomsController.provider.select((value) => value[config.roomId]),
+    );
+
     final event = room?.events.firstWhereOrNull(
       (event) => event.rowId == room.state[EventType.powerLevels.type]?[""],
     );

@@ -1,7 +1,7 @@
+import "package:collection/collection.dart";
 import "package:flutter/material.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:nexus/controllers/key_controller.dart";
-import "package:nexus/controllers/selected_space_controller.dart";
 import "package:nexus/controllers/spaces_controller.dart";
 import "package:nexus/widgets/avatar_or_hash.dart";
 import "package:nexus/widgets/join_dialog.dart";
@@ -31,7 +31,9 @@ class Sidebar extends HookConsumerWidget {
     );
     final selectedIndex = indexOfSelected == -1 ? 0 : indexOfSelected;
 
-    final selectedSpace = ref.watch(SelectedSpaceController.provider);
+    final selectedSpace =
+        spaces.firstWhereOrNull((space) => space.id == selectedSpaceId) ??
+        spaces.first;
 
     final indexOfSelectedRoom = selectedSpace.children.indexWhere(
       (room) => room.metadata?.id == selectedRoomId,

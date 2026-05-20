@@ -5,17 +5,24 @@ part "power_level_config.freezed.dart";
 
 @freezed
 sealed class PowerLevelConfig with _$PowerLevelConfig {
-  const factory PowerLevelConfig({required EventType eventType}) =
-      EventPowerLevelConfig;
+  const factory PowerLevelConfig({
+    required EventType eventType,
+    required String roomId,
+  }) = EventPowerLevelConfig;
 
   const factory PowerLevelConfig.membershipAction({
     required MembershipAction action,
     required String targetUser,
+    required String roomId,
   }) = MembershipActionPowerLevelConfig;
 
-  const factory PowerLevelConfig.state({required EventType eventType}) =
-      StatePowerLevelConfig;
+  const factory PowerLevelConfig.state({
+    required EventType eventType,
+    required String roomId,
+  }) = StatePowerLevelConfig;
 
-  const factory PowerLevelConfig.redaction({required String targetUser}) =
-      RedactionPowerLevelConfig;
+  const factory PowerLevelConfig.redaction({
+    required String targetUser,
+    required String roomId,
+  }) = RedactionPowerLevelConfig;
 }

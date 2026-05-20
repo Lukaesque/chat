@@ -1,10 +1,11 @@
 import "package:flutter/material.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
-import "package:nexus/controllers/members_by_type_controller.dart";
+import "package:nexus/controllers/members_by_status_controller.dart";
 import "package:nexus/controllers/rooms_controller.dart";
 import "package:nexus/controllers/via_controller.dart";
 import "package:nexus/helpers/extensions/better_when.dart";
 import "package:nexus/helpers/extensions/get_localpart.dart";
+import "package:nexus/models/configs/members_by_status_config.dart";
 import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/membership_status.dart";
 import "package:nexus/widgets/avatar_or_hash.dart";
@@ -13,8 +14,10 @@ import "package:nexus/widgets/loading.dart";
 class MentionOverlay extends ConsumerWidget {
   final String? triggerCharacter;
   final String query;
+  final String roomId;
   final void Function({required String id, required String name}) addTag;
-  const MentionOverlay({
+  const MentionOverlay(
+    this.roomId, {
     required this.query,
     required this.addTag,
     required this.triggerCharacter,
@@ -36,7 +39,12 @@ class MentionOverlay extends ConsumerWidget {
             "@" =>
               ref
                   .watch(
-                    MembersByTypeController.provider(MembershipStatus.join),
+                    MembersByStatusController.provider(
+                      MembersByStatusConfig(
+                        roomId: roomId,
+                        status: MembershipStatus.join,
+                      ),
+                    ),
                   )
                   .betterWhen(
                     data: (members) => ListView(

@@ -13,18 +13,6 @@ class UserController extends AsyncNotifier<MembershipContent> {
 
   @override
   Future<MembershipContent> build() async {
-    final member = await ref.watch(
-      MembersController.provider.selectAsync(
-        (value) => value.firstWhereOrNull(
-          (membership) => membership.stateKey == userId,
-        ),
-      ),
-    );
-
-    if (member?.content case final MembershipContent content) {
-      return content;
-    }
-
     final profile = await ref.watch(ProfileController.provider(userId).future);
     return MembershipContent(
       status: MembershipStatus.leave,

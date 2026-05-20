@@ -13,6 +13,7 @@ import "package:nexus/widgets/composer/relation_preview.dart";
 import "package:nexus/widgets/emoji_picker_button.dart";
 
 class ChatBox extends HookConsumerWidget {
+  final String roomId;
   final Event? relatedEvent;
   final RelationType relationType;
   final VoidCallback onDismiss;
@@ -23,7 +24,8 @@ class ChatBox extends HookConsumerWidget {
     required IList<Tag> tags,
   })
   onSend;
-  const ChatBox({
+  const ChatBox(
+    this.roomId, {
     required this.relatedEvent,
     required this.relationType,
     required this.onDismiss,
@@ -88,7 +90,10 @@ class ChatBox extends HookConsumerWidget {
                   children:
                       ref.watch(
                         PowerLevelController.provider(
-                          PowerLevelConfig(eventType: EventType.message),
+                          PowerLevelConfig(
+                            eventType: EventType.message,
+                            roomId: roomId,
+                          ),
                         ),
                       )
                       ? [
@@ -125,6 +130,7 @@ class ChatBox extends HookConsumerWidget {
                             child: FlutterTagger(
                               triggerStrategy: TriggerStrategy.eager,
                               overlay: MentionOverlay(
+                                roomId,
                                 query: query.value,
                                 triggerCharacter: triggerCharacter.value,
                                 addTag: ({required id, required name}) {
