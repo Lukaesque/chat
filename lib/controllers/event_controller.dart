@@ -11,7 +11,9 @@ class EventController extends AsyncNotifier<Event?> {
 
   @override
   Future<Event?> build() async {
-    final room = ref.watch(RoomsController.provider)[request.roomId];
+    final room = ref.watch(
+      RoomsController.provider.select((value) => value[request.roomId]),
+    );
     final event = room?.events.firstWhereOrNull(
       (event) => event.eventId == request.eventId,
     );

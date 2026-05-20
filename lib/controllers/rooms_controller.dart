@@ -1,12 +1,37 @@
 import "package:collection/collection.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
+import "package:nexus/models/event.dart";
 import "package:nexus/models/read_receipt.dart";
 import "package:nexus/models/room.dart";
 
 class RoomsController extends Notifier<IMap<String, Room>> {
   @override
   IMap<String, Room> build() => const IMap.empty();
+
+  void addState(String roomId, IList<Event> state, {bool isMembers = false}) =>
+      update(
+        {
+          roomId: Room(
+            events: state,
+            hasFetchedState: true,
+            hasFetchedMembers: isMembers,
+            state: state.fold(
+              const IMap.empty(),
+              (previousValue, stateEvent) => previousValue.add(
+                stateEvent.type,
+                (previousValue[stateEvent.type] ?? const IMap.empty()).addAll(
+                  IMap({
+                    if (stateEvent.stateKey != null)
+                      stateEvent.stateKey!: stateEvent.rowId,
+                  }),
+                ),
+              ),
+            ),
+          ),
+        }.toIMap(),
+        const ISet.empty(),
+      );
 
   void update(IMap<String, Room> rooms, ISet<String> leftRooms) {
     final merged = rooms.entries.fold(state, (acc, entry) {
@@ -34,6 +59,11 @@ class RoomsController extends Notifier<IMap<String, Room>> {
                   ),
                 ),
               ),
+              reset: false,
+              hasFetchedMembers:
+                  incoming.hasFetchedMembers || existing.hasFetchedMembers,
+              hasFetchedState:
+                  incoming.hasFetchedState || existing.hasFetchedState,
               timeline:
                   (incoming.reset
                           ? incoming.timeline

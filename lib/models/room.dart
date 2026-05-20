@@ -12,6 +12,8 @@ abstract class Room with _$Room {
     @JsonKey(name: "meta") RoomMetadata? metadata,
     @Default(IList.empty()) IList<TimelineRowTuple> timeline,
     @Default(false) bool reset,
+    @Default(false) bool hasFetchedState,
+    @Default(false) bool hasFetchedMembers,
     @Default(IMap.empty()) IMap<String, IMap<String, int>> state,
     // required IMap<String, AccountData> accountData,
     @Default(IList.empty()) IList<Event> events,

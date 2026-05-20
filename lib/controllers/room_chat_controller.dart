@@ -23,38 +23,18 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
   @override
   Future<IList<Event>> build() async {
     final client = ref.watch(ClientController.provider.notifier);
-
-    final state = await client.getRoomState(
-      GetRoomStateRequest(roomId: roomId),
-    );
-
-    ref
-        .read(RoomsController.provider.notifier)
-        .update(
-          {
-            roomId: Room(
-              events: state,
-              state: state.fold(
-                const IMap.empty(),
-                (previousValue, stateEvent) => previousValue.add(
-                  stateEvent.type,
-                  (previousValue[stateEvent.type] ?? const IMap.empty()).addAll(
-                    IMap({
-                      if (stateEvent.stateKey != null)
-                        stateEvent.stateKey!: stateEvent.rowId,
-                    }),
-                  ),
-                ),
-              ),
-            ),
-          }.toIMap(),
-          const ISet.empty(),
-        );
-
     final room = ref.watch(
       RoomsController.provider.select((rooms) => rooms[roomId]),
     );
     if (room == null) return const IList.empty();
+
+    if (!room.hasFetchedState) {
+      final state = await client.getRoomState(
+        GetRoomStateRequest(roomId: roomId),
+      );
+
+      ref.read(RoomsController.provider.notifier).addState(roomId, state);
+    }
 
     // While there are under 30 messages, try up to load more messages until there's no more or we have 20 messages.
     if (room.hasMore && room.timeline.length < 30) {
@@ -98,7 +78,7 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
           PaginateRequest(
             roomId: roomId,
             maxTimelineId: ref
-                .read(RoomsController.provider)[roomId]
+                .read(RoomsController.provider.select((value) => value[roomId]))
                 ?.timeline
                 .firstOrNull
                 ?.timelineRowId,
