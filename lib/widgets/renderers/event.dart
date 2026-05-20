@@ -154,12 +154,14 @@ class EventRenderer extends ConsumerWidget {
                                           spacing: 8,
                                           children: [
                                             MessageAvatar(event, height: 24),
-                                            MessageDisplayname(
-                                              event,
-                                              style: TextStyle(
-                                                color:
-                                                    theme.colorScheme.primary,
-                                                fontWeight: FontWeight.bold,
+                                            Flexible(
+                                              child: MessageDisplayname(
+                                                event,
+                                                style: TextStyle(
+                                                  color:
+                                                      theme.colorScheme.primary,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
                                               ),
                                             ),
                                             Expanded(
