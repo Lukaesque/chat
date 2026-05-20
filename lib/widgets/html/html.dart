@@ -17,8 +17,9 @@ import "package:nexus/widgets/html/quoted.dart";
 
 class Html extends ConsumerWidget {
   final String html;
+  final String? roomId;
   final TextStyle? textStyle;
-  const Html(this.html, {this.textStyle, super.key});
+  const Html(this.html, {this.roomId, this.textStyle, super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => HtmlWidget(
@@ -59,13 +60,15 @@ class Html extends ConsumerWidget {
                 )
               : null,
 
-        "blockquote" => Quoted(Html(element.innerHtml)),
+        "blockquote" => Quoted(
+          Html(element.innerHtml, textStyle: textStyle, roomId: roomId),
+        ),
 
         "a" =>
           element.attributes["href"]?.mention == null
               ? null
               : InlineCustomWidget(
-                  child: MentionChip(element.attributes["href"]!),
+                  child: MentionChip(element.attributes["href"]!, roomId),
                 ),
 
         "img" =>

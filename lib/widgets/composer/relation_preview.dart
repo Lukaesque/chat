@@ -2,9 +2,7 @@ import "package:flutter/material.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:nexus/models/event.dart";
 import "package:nexus/models/relation_type.dart";
-import "package:nexus/widgets/renderers/event.dart";
-import "package:nexus/widgets/lazy_loading/message_avatar.dart";
-import "package:nexus/widgets/lazy_loading/message_displayname.dart";
+import "package:nexus/widgets/event_preview.dart";
 
 class RelationPreview extends ConsumerWidget {
   final Event? relatedEvent;
@@ -29,7 +27,7 @@ class RelationPreview extends ConsumerWidget {
 
     return Container(
       color: theme.colorScheme.surfaceContainerHigh,
-      padding: EdgeInsets.symmetric(horizontal: 8),
+      padding: EdgeInsets.symmetric(horizontal: 12),
       child: Row(
         spacing: 8,
         children: [
@@ -39,30 +37,10 @@ class RelationPreview extends ConsumerWidget {
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
 
-          MessageAvatar(relatedEvent!),
-
           Expanded(
-            child: Row(
-              spacing: 8,
-              children: [
-                Flexible(
-                  child: MessageDisplayname(
-                    relatedEvent!,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: IgnorePointer(
-                    child: EventRenderer(
-                      relatedEvent!,
-                      textOnly: true,
-                      maxLines: 1,
-                    ),
-                  ),
-                ),
-              ],
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: EventPreview(relatedEvent!),
             ),
           ),
 

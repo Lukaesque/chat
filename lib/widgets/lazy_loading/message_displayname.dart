@@ -1,3 +1,4 @@
+import "package:color_hash/color_hash.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/author_controller.dart";
@@ -31,7 +32,17 @@ class MessageDisplayname extends ConsumerWidget {
               : null,
           child: Text(
             "${membership.displayName ?? event.sender.localpart}${event.pmp == null ? "" : " (via ${event.sender})"}",
-            style: style,
+            style:
+                style ??
+                TextStyle(
+                  color: ColorHash(
+                    event.sender,
+                    lightness: .7,
+                    saturation: .7,
+                  ).color,
+                  fontWeight: FontWeight.bold,
+                ),
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ),

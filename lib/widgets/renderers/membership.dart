@@ -19,43 +19,54 @@ class MembershipRenderer extends StatelessWidget {
 
     return switch (event.content) {
       MembershipContent content => Row(
-        spacing: 4,
+        spacing: 8,
         children: [
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 4),
             child: Icon(Icons.people),
           ),
-          InkWell(
-            onTapUp: (details) => context.showUserPopover(
-              content,
-              event.stateKey!,
-              globalPosition: details.globalPosition,
-            ),
-            child: Text(
-              content.displayName ?? event.stateKey!.localpart,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
+          Expanded(
+            child: Wrap(
+              spacing: 4,
+              children: [
+                InkWell(
+                  onTapUp: (details) => context.showUserPopover(
+                    content,
+                    event.stateKey!,
+                    globalPosition: details.globalPosition,
+                  ),
+                  child: Text(
+                    overflow: TextOverflow.ellipsis,
+                    content.displayName ?? event.stateKey!.localpart,
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Text(
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                  "${switch (content.status) {
+                    MembershipStatus.invite => "was invited to",
+                    MembershipStatus.join => "joined",
+                    MembershipStatus.leave => event.sender == event.stateKey ? "left" : (event.unsigned["prev_content"]?["membership"] == "ban" ? "was unbanned from" : "was kicked from"),
+                    MembershipStatus.ban => "was banned from",
+                    MembershipStatus.knock => "asked to join",
+                  }} the room${content.reason == null ? "" : "because ${content.reason}"}${event.sender == event.stateKey ? "" : " by "}",
+                ),
+                if (event.sender != event.stateKey)
+                  MessageDisplayname(
+                    event,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+              ],
             ),
           ),
-          Text(
-            "${switch (content.status) {
-              MembershipStatus.invite => "was invited to",
-              MembershipStatus.join => "joined",
-              MembershipStatus.leave => event.sender == event.stateKey ? "left" : (event.unsigned["prev_content"]?["membership"] == "ban" ? "was unbanned from" : "was kicked from"),
-              MembershipStatus.ban => "was banned from",
-              MembershipStatus.knock => "asked to join",
-            }} the room${content.reason == null ? "" : "because ${content.reason}"}${event.sender == event.stateKey ? "" : " by "}",
-          ),
-          if (event.sender != event.stateKey)
-            MessageDisplayname(
-              event,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
         ],
       ),
       _ => SizedBox.shrink(),

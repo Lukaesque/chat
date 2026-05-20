@@ -10,7 +10,7 @@ import "package:nexus/widgets/avatar_or_hash.dart";
 class MessageAvatar extends ConsumerWidget {
   final Event event;
   final double height;
-  const MessageAvatar(this.event, {this.height = 16, super.key});
+  const MessageAvatar(this.event, {this.height = 24, super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ref

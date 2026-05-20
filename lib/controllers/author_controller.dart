@@ -1,6 +1,7 @@
 import "dart:async";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/user_controller.dart";
+import "package:nexus/models/configs/user_config.dart";
 import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/event.dart";
 
@@ -11,7 +12,9 @@ class AuthorController extends AsyncNotifier<MembershipContent> {
   @override
   Future<MembershipContent> build() async {
     final member = await ref.watch(
-      UserController.provider(event.sender).future,
+      UserController.provider(
+        UserConfig(roomId: event.roomId, userId: event.sender),
+      ).future,
     );
 
     return MembershipContent(

@@ -3,17 +3,23 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/user_controller.dart";
 import "package:nexus/helpers/extensions/link_to_mention.dart";
 import "package:nexus/helpers/extensions/show_user_popover.dart";
+import "package:nexus/models/configs/user_config.dart";
 
 class MentionChip extends ConsumerWidget {
+  final String? roomId;
   final String content;
-  const MentionChip(this.content, {super.key});
+  const MentionChip(this.content, this.roomId, {super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mention = content.mention;
     final membership = mention?.startsWith("@") == true
         ? ref
-              .watch(UserController.provider(mention!))
+              .watch(
+                UserController.provider(
+                  UserConfig(roomId: roomId, userId: mention!),
+                ),
+              )
               .whenOrNull(data: (data) => data)
         : null;
 

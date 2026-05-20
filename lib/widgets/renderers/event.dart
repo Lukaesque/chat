@@ -19,6 +19,7 @@ import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/content/message.dart";
 import "package:nexus/models/event.dart";
 import "package:nexus/models/requests/get_event_request.dart";
+import "package:nexus/widgets/event_preview.dart";
 import "package:nexus/widgets/expandable_image.dart";
 import "package:nexus/widgets/html/html.dart";
 import "package:nexus/widgets/lazy_loading/message_avatar.dart";
@@ -59,6 +60,8 @@ class EventRenderer extends ConsumerWidget {
       message: event.timestamp.toString(),
       child: Text(
         format(event.timestamp),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: theme.textTheme.labelSmall?.copyWith(color: Colors.grey),
       ),
     );
@@ -83,6 +86,7 @@ class EventRenderer extends ConsumerWidget {
             ),
             MessageContent() || EncryptedContent() => Row(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               spacing: 8,
               children: [
                 if (!textOnly)
@@ -90,7 +94,7 @@ class EventRenderer extends ConsumerWidget {
                     SizedBox(width: 40)
                   else
                     MessageAvatar(event, height: 40),
-                Expanded(
+                Flexible(
                   child: Column(
                     spacing: 4,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,16 +103,14 @@ class EventRenderer extends ConsumerWidget {
                         Row(
                           spacing: 4,
                           children: [
-                            Flexible(
-                              child: MessageDisplayname(
-                                event,
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                            Flexible(child: timestamp),
+                            Flexible(child: MessageDisplayname(event)),
+                            Flexible(flex: 0, child: timestamp),
                           ],
                         ),
                       Card(
+                        margin: textOnly
+                            ? EdgeInsets.zero
+                            : EdgeInsets.only(bottom: 4),
                         color: textOnly
                             ? Colors.transparent
                             : ref.watch(
@@ -152,32 +154,7 @@ class EventRenderer extends ConsumerWidget {
                                         AsyncData(:final value?) ||
                                         AsyncLoading(
                                           :final value?,
-                                        ) => IgnorePointer(
-                                          child: Row(
-                                            spacing: 8,
-                                            children: [
-                                              MessageAvatar(value, height: 24),
-                                              Flexible(
-                                                child: MessageDisplayname(
-                                                  value,
-                                                  style: TextStyle(
-                                                    color: theme
-                                                        .colorScheme
-                                                        .primary,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
-                                              ),
-                                              Expanded(
-                                                child: EventRenderer(
-                                                  value,
-                                                  textOnly: true,
-                                                  maxLines: 1,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
+                                        ) => EventPreview(value),
                                         AsyncError _ => Text(
                                           "An error occurred while fetching the reply",
                                           style: errorStyle,
@@ -233,6 +210,7 @@ class EventRenderer extends ConsumerWidget {
                                   children: [
                                     format == MessageFormat.html && !textOnly
                                         ? Html(
+                                            roomId: event.roomId,
                                             textStyle: textStyle,
                                             formattedBody!.replaceAllMapped(
                                               RegExp(
@@ -291,7 +269,7 @@ class EventRenderer extends ConsumerWidget {
                                         )) {
                                           final url? => ConstrainedBox(
                                             constraints: BoxConstraints.loose(
-                                              Size.fromWidth(500),
+                                              Size.square(500),
                                             ),
                                             child: switch (event.content) {
                                               VideoMessageContent(
@@ -425,14 +403,8 @@ class EventRenderer extends ConsumerWidget {
                   padding: EdgeInsets.symmetric(horizontal: 4),
                   child: Icon(Icons.numbers),
                 ),
-                MessageDisplayname(
-                  event,
-                  style: TextStyle(
-                    color: theme.colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Text("changed the room avatar"),
+                Flexible(child: MessageDisplayname(event)),
+                Expanded(child: Text("changed the room avatar")),
               ],
             ),
             _ => null,

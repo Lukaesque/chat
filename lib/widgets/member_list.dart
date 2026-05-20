@@ -1,14 +1,16 @@
+import "package:color_hash/color_hash.dart";
 import "package:flutter/material.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:nexus/controllers/members_by_status_controller.dart";
-import "package:nexus/helpers/extensions/better_when.dart";
 import "package:nexus/helpers/extensions/get_localpart.dart";
 import "package:nexus/helpers/extensions/show_user_popover.dart";
 import "package:nexus/models/configs/members_by_status_config.dart";
 import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/membership_status.dart";
 import "package:nexus/widgets/avatar_or_hash.dart";
+import "package:nexus/widgets/error_dialog.dart";
+import "package:nexus/widgets/loading.dart";
 
 class MemberList extends HookConsumerWidget {
   final String roomId;
@@ -63,10 +65,14 @@ class MemberList extends HookConsumerWidget {
               ),
             ],
           ),
-          membersProvider.betterWhen(
-            data: (members) => Expanded(
+          switch (membersProvider) {
+            AsyncError(:final error, :final stackTrace) => ErrorDialog(
+              error,
+              stackTrace,
+            ),
+            AsyncData(:final value) || AsyncLoading(:final value?) => Expanded(
               child: ListView(
-                children: members
+                children: value
                     .map(
                       (member) => switch (member.content) {
                         MembershipContent(
@@ -87,6 +93,14 @@ class MemberList extends HookConsumerWidget {
                               title: Text(
                                 displayName ?? member.stateKey!.localpart,
                                 overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: ColorHash(
+                                    member.stateKey!,
+                                    lightness: .7,
+                                    saturation: .8,
+                                  ).color,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                               subtitle: Text(
                                 member.stateKey!,
@@ -100,7 +114,8 @@ class MemberList extends HookConsumerWidget {
                     .toList(),
               ),
             ),
-          ),
+            AsyncLoading _ => Loading(),
+          },
         ],
       ),
     );
