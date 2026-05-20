@@ -7,6 +7,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:linkify/linkify.dart";
 import "package:nexus/controllers/client_state_controller.dart";
 import "package:nexus/controllers/cross_cache_controller.dart";
+import "package:nexus/controllers/event_controller.dart";
 import "package:nexus/helpers/extensions/get_headers.dart";
 import "package:nexus/helpers/extensions/mxc_to_https.dart";
 import "package:nexus/helpers/extensions/show_context_menu.dart";
@@ -17,8 +18,10 @@ import "package:nexus/models/content/encrypted.dart";
 import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/content/message.dart";
 import "package:nexus/models/event.dart";
+import "package:nexus/models/requests/get_event_request.dart";
 import "package:nexus/widgets/expandable_image.dart";
 import "package:nexus/widgets/html/html.dart";
+import "package:nexus/widgets/html/quoted.dart";
 import "package:nexus/widgets/lazy_loading/message_avatar.dart";
 import "package:nexus/widgets/lazy_loading/message_displayname.dart";
 import "package:nexus/widgets/link_preview.dart";
@@ -124,9 +127,34 @@ class EventRenderer extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Quoted( // TODO: Show replies
-                              //   EventText(replyEvent textOnly: true, maxLines: 1,)
-                              // ),
+                              if (event.relationType == "m.in_reply_to" &&
+                                  event.relatesTo != null)
+                                Quoted(
+                                  ref
+                                      .watch(
+                                        EventController.provider(
+                                          GetEventRequest(
+                                            roomId: event.roomId,
+                                            eventId: event.relatesTo!,
+                                          ),
+                                        ),
+                                      )
+                                      .when(
+                                        data: (replyEvent) => replyEvent == null
+                                            ? SizedBox.shrink()
+                                            : EventRenderer(
+                                                replyEvent,
+                                                textOnly: true,
+                                                maxLines: 1,
+                                              ),
+                                        error: (_, _) => Text(
+                                          "An error occurred while fetching the reply",
+                                          style: errorStyle,
+                                        ),
+                                        loading: () =>
+                                            Text("Fetching event..."),
+                                      ),
+                                ),
                               switch (event.content) {
                                 EncryptedContent() => Text(
                                   "Unable to decrypt event",
