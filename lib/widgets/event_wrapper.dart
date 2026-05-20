@@ -1,6 +1,6 @@
 import "package:flutter/material.dart";
 import "package:nexus/models/event.dart";
-import "package:nexus/widgets/wrappers/reaction_row.dart";
+import "package:nexus/widgets/reaction_row.dart";
 
 class EventWrapper extends StatelessWidget {
   final Event event;
