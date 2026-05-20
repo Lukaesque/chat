@@ -19,11 +19,17 @@ abstract class CreateContent extends Content with _$CreateContent {
     @JsonKey(name: "m.federate") @Default(true) bool federated,
 
     @Default("1") String roomVersion,
-    String? type,
+    @JsonKey(unknownEnumValue: RoomType.room) RoomType? type,
   }) = _CreateContent;
 
   factory CreateContent.fromJson(Map<String, Object?> json) =>
       _$CreateContentFromJson(json);
+}
+
+enum RoomType {
+  room,
+  @JsonValue("m.space")
+  space,
 }
 
 @freezed
