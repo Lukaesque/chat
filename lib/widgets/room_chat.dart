@@ -339,7 +339,7 @@ class RoomChat extends HookConsumerWidget {
                                     scrollController: scrollController,
                                     alignment: 0.5,
                                     duration: (_) =>
-                                        Duration(milliseconds: 250),
+                                        Duration(milliseconds: 700),
                                     curve: (_) => Curves.easeInOut,
                                   );
                                   flashingEvent.value = replyId;
