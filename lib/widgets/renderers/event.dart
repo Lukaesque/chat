@@ -21,7 +21,6 @@ import "package:nexus/models/event.dart";
 import "package:nexus/models/requests/get_event_request.dart";
 import "package:nexus/widgets/expandable_image.dart";
 import "package:nexus/widgets/html/html.dart";
-import "package:nexus/widgets/html/quoted.dart";
 import "package:nexus/widgets/lazy_loading/message_avatar.dart";
 import "package:nexus/widgets/lazy_loading/message_displayname.dart";
 import "package:nexus/widgets/link_preview.dart";
@@ -110,50 +109,76 @@ class EventRenderer extends ConsumerWidget {
                           ],
                         ),
                       Card(
-                        color:
-                            ref.watch(
-                                  ClientStateController.provider.select(
-                                    (value) => value?.userId,
-                                  ),
-                                ) ==
-                                event.sender
+                        color: textOnly
+                            ? Colors.transparent
+                            : ref.watch(
+                                    ClientStateController.provider.select(
+                                      (value) => value?.userId,
+                                    ),
+                                  ) ==
+                                  event.sender
                             ? (event.eventId.startsWith("~")
                                   ? colorScheme.onPrimary
                                   : colorScheme.primaryContainer)
                             : colorScheme.surfaceContainer,
+                        elevation: textOnly ? 0 : null,
 
                         child: Padding(
-                          padding: EdgeInsets.all(12),
+                          padding: textOnly
+                              ? EdgeInsets.zero
+                              : EdgeInsets.all(12),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              if (event.relationType == "m.in_reply_to" &&
-                                  event.relatesTo != null)
-                                Quoted(
-                                  ref
-                                      .watch(
+                              if (event.replyTo != null)
+                                Card(
+                                  margin: EdgeInsets.only(bottom: 8),
+                                  color: theme.colorScheme.surfaceContainer,
+                                  child: InkWell(
+                                    onTap: onTapReply,
+                                    child: Padding(
+                                      padding: EdgeInsetsGeometry.symmetric(
+                                        vertical: 8,
+                                        horizontal: 12,
+                                      ),
+                                      child: switch (ref.watch(
                                         EventController.provider(
                                           GetEventRequest(
                                             roomId: event.roomId,
-                                            eventId: event.relatesTo!,
+                                            eventId: event.replyTo!,
                                           ),
                                         ),
-                                      )
-                                      .when(
-                                        data: (replyEvent) => replyEvent == null
-                                            ? SizedBox.shrink()
-                                            : EventRenderer(
-                                                replyEvent,
+                                      )) {
+                                        AsyncData(:final value?) ||
+                                        AsyncLoading(:final value?) => Row(
+                                          spacing: 8,
+                                          children: [
+                                            MessageAvatar(event, height: 24),
+                                            MessageDisplayname(
+                                              event,
+                                              style: TextStyle(
+                                                color:
+                                                    theme.colorScheme.primary,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                            Expanded(
+                                              child: EventRenderer(
+                                                value,
                                                 textOnly: true,
                                                 maxLines: 1,
                                               ),
-                                        error: (_, _) => Text(
+                                            ),
+                                          ],
+                                        ),
+                                        AsyncError _ => Text(
                                           "An error occurred while fetching the reply",
                                           style: errorStyle,
                                         ),
-                                        loading: () =>
-                                            Text("Fetching event..."),
-                                      ),
+                                        _ => Text("Fetching event..."),
+                                      },
+                                    ),
+                                  ),
                                 ),
                               switch (event.content) {
                                 EncryptedContent() => Text(
@@ -408,6 +433,8 @@ class EventRenderer extends ConsumerWidget {
         ? textOnly
               ? Text("Unknown event type", style: errorStyle)
               : SizedBox.shrink()
+        : textOnly
+        ? child
         : GestureDetector(
             onSecondaryTapUp: contextMenuCallback,
             onLongPressStart: contextMenuCallback,

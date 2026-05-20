@@ -41,6 +41,7 @@ class RoomChat extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final relatedEvent = useState<Event?>(null);
     final relationType = useState(RelationType.reply);
+    final flashingEvent = useState<String?>(null);
 
     final memberListOpened = useState<bool>(showMembersByDefault);
 
@@ -329,21 +330,34 @@ class RoomChat extends HookConsumerWidget {
                               value[index],
                               EventRenderer(
                                 value[index],
-                                onTapReply: () =>
-                                    listController.value.animateToItem(
-                                      index: index,
-                                      scrollController: scrollController,
-                                      alignment: 0.5,
-                                      duration: (_) =>
-                                          Duration(milliseconds: 250),
-                                      curve: (_) => Curves.easeInOut,
+                                onTapReply: () async {
+                                  final replyId = value[index].replyTo;
+                                  listController.value.animateToItem(
+                                    index: value.indexWhere(
+                                      (element) => element.eventId == replyId,
                                     ),
+                                    scrollController: scrollController,
+                                    alignment: 0.5,
+                                    duration: (_) =>
+                                        Duration(milliseconds: 250),
+                                    curve: (_) => Curves.easeInOut,
+                                  );
+                                  flashingEvent.value = replyId;
+                                  await Future.delayed(
+                                    Duration(seconds: 1),
+                                    () {
+                                      if (flashingEvent.value == replyId) {
+                                        flashingEvent.value = null;
+                                      }
+                                    },
+                                  );
+                                },
                                 getEventOptions: getEventOptions,
                                 // TODO: Reimplement grouping
                                 isGrouped: false,
                               ),
-                              // TODO: Reimplement flashing
-                              isFlashing: false,
+                              isFlashing:
+                                  flashingEvent.value == value[index].eventId,
                             ),
                           ),
                         ],

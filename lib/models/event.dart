@@ -31,6 +31,7 @@ abstract class Event with _$Event {
     String? redactedBy,
     String? relatesTo,
     String? relationType,
+    String? replyTo,
     String? decryptionError,
     String? sendError,
     @Default(IMap.empty()) IMap<String, int> reactions,
@@ -43,6 +44,10 @@ abstract class Event with _$Event {
 
   factory Event.fromJson(Map<String, dynamic> json) =>
       _$EventFromJson(json).copyWith(
+        replyTo:
+            ((json["decrypted"] ?? json["content"])["m.new_content"] ??
+            json["decrypted"] ??
+            json["content"])?["m.relates_to"]?["m.in_reply_to"]?["event_id"],
         content: Content.fromEventJson(
           (json["decrypted"] ?? json["content"])["m.new_content"] ??
               json["decrypted"] ??
