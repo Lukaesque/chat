@@ -333,39 +333,44 @@ class RoomChat extends HookConsumerWidget {
                           SuperSliverList.builder(
                             listController: listController.value,
                             itemCount: value.length,
-                            itemBuilder: (_, index) => EventWrapper(
-                              value[index],
-                              EventRenderer(
-                                value[index],
-                                onTapReply: () async {
-                                  final replyId = value[index].replyTo;
-                                  listController.value.animateToItem(
-                                    index: value.indexWhere(
-                                      (element) => element.eventId == replyId,
-                                    ),
-                                    scrollController: scrollController,
-                                    alignment: 0.5,
-                                    duration: (_) =>
-                                        Duration(milliseconds: 700),
-                                    curve: (_) => Curves.easeInOut,
-                                  );
-                                  flashingEvent.value = replyId;
-                                  await Future.delayed(
-                                    Duration(seconds: 1),
-                                    () {
-                                      if (flashingEvent.value == replyId) {
-                                        flashingEvent.value = null;
-                                      }
-                                    },
-                                  );
-                                },
-                                getEventOptions: getEventOptions,
-                                // TODO: Reimplement grouping
-                                isGrouped: false,
-                              ),
-                              isFlashing:
-                                  flashingEvent.value == value[index].eventId,
-                            ),
+                            itemBuilder: (_, index) {
+                              final event = value[index];
+                              final previousEvent = value.getOrNull(index - 1);
+                              return EventWrapper(
+                                event,
+                                EventRenderer(
+                                  event,
+                                  onTapReply: () async {
+                                    final replyId = event.replyTo;
+                                    listController.value.animateToItem(
+                                      index: value.indexWhere(
+                                        (element) => element.eventId == replyId,
+                                      ),
+                                      scrollController: scrollController,
+                                      alignment: 0.5,
+                                      duration: (_) =>
+                                          Duration(milliseconds: 700),
+                                      curve: (_) => Curves.easeInOut,
+                                    );
+                                    flashingEvent.value = replyId;
+                                    await Future.delayed(
+                                      Duration(seconds: 1),
+                                      () {
+                                        if (flashingEvent.value == replyId) {
+                                          flashingEvent.value = null;
+                                        }
+                                      },
+                                    );
+                                  },
+                                  getEventOptions: getEventOptions,
+                                  isGrouped:
+                                      "${event.sender}${event.pmp?.id}" ==
+                                      "${previousEvent?.sender}${previousEvent?.pmp?.id}",
+                                ),
+                                isFlashing:
+                                    flashingEvent.value == event.eventId,
+                              );
+                            },
                           ),
                         ],
                       ),

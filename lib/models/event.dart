@@ -8,11 +8,6 @@ part "event.g.dart";
 
 @freezed
 abstract class Event with _$Event {
-  static Profile? pmpFromJson(Map<String, dynamic>? json) {
-    final pmp = json?["content"]?["com.beeper.per_message_profile"];
-    return pmp == null ? null : Profile.fromJsonWithCatch(pmp);
-  }
-
   static String typeJsonFromJson(Map<dynamic, dynamic> json, _) =>
       json["decrypted_type"] ?? json["type"];
 
@@ -43,7 +38,7 @@ abstract class Event with _$Event {
     @Default(IMap.empty()) IMap<String, int> reactions,
     @JsonKey(name: "last_edit_rowid") @Default(0) int lastEditRowId,
     @UnreadTypeConverter() UnreadType? unreadType,
-    @JsonKey(fromJson: Event.pmpFromJson) Profile? pmp,
+    Profile? pmp,
     required Content content,
     required Content? previousContent,
   }) = _Event;
@@ -53,6 +48,11 @@ abstract class Event with _$Event {
         replyTo: getContentFromJson(
           json,
         )["m.relates_to"]?["m.in_reply_to"]?["event_id"],
+        pmp: json["content"]?["com.beeper.per_message_profile"] == null
+            ? null
+            : Profile.fromJsonWithCatch(
+                json["content"]?["com.beeper.per_message_profile"],
+              ),
         content: Content.fromEventJson(
           getContentFromJson(json),
           json["decrypted_type"] ?? json["type"],

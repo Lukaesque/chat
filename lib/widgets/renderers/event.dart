@@ -441,7 +441,9 @@ class EventRenderer extends ConsumerWidget {
             onSecondaryTapUp: contextMenuCallback,
             onLongPressStart: contextMenuCallback,
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 8),
+              padding: isGrouped
+                  ? EdgeInsets.zero
+                  : EdgeInsets.symmetric(vertical: 8),
               child: child,
             ),
           );
