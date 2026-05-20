@@ -335,7 +335,7 @@ class RoomChat extends HookConsumerWidget {
                             itemCount: value.length,
                             itemBuilder: (_, index) {
                               final event = value[index];
-                              final previousEvent = value.getOrNull(index - 1);
+                              final previousEvent = value.getOrNull(index + 1);
                               return EventWrapper(
                                 event,
                                 EventRenderer(
@@ -364,8 +364,12 @@ class RoomChat extends HookConsumerWidget {
                                   },
                                   getEventOptions: getEventOptions,
                                   isGrouped:
+                                      previousEvent?.content
+                                          is MessageContent &&
+                                      event.redactedBy == null &&
+                                      event.relationType != "m.replace" &&
                                       "${event.sender}${event.pmp?.id}" ==
-                                      "${previousEvent?.sender}${previousEvent?.pmp?.id}",
+                                          "${previousEvent?.sender}${previousEvent?.pmp?.id}",
                                 ),
                                 isFlashing:
                                     flashingEvent.value == event.eventId,
