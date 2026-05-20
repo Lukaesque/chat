@@ -12,14 +12,14 @@ class LinkPreview extends ConsumerWidget {
   const LinkPreview(this.link, {super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => ref
-      .watch(UrlPreviewController.provider(link))
-      .betterWhen(
-        data: (preview) => preview == null
-            ? SizedBox.shrink()
-            : ConstrainedBox(
-                constraints: BoxConstraints.loose(Size.fromWidth(400)),
-                child: InkWell(
+  Widget build(BuildContext context, WidgetRef ref) => ConstrainedBox(
+    constraints: BoxConstraints.loose(Size.fromWidth(400)),
+    child: ref
+        .watch(UrlPreviewController.provider(link))
+        .betterWhen(
+          data: (preview) => preview == null
+              ? SizedBox.shrink()
+              : InkWell(
                   onTap: () => ref
                       .watch(LaunchHelper.provider)
                       .launchUrl(Uri.parse(link)),
@@ -64,6 +64,6 @@ class LinkPreview extends ConsumerWidget {
                     ),
                   ),
                 ),
-              ),
-      );
+        ),
+  );
 }
