@@ -252,7 +252,9 @@ class EventRenderer extends ConsumerWidget {
                                             style: textStyle,
                                             text: body,
                                             maxLines: maxLines,
-                                            overflow: TextOverflow.ellipsis,
+                                            overflow: maxLines == null
+                                                ? null
+                                                : TextOverflow.ellipsis,
                                             options: LinkifyOptions(
                                               humanize: false,
                                             ),
