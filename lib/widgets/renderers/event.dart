@@ -443,7 +443,7 @@ class EventRenderer extends ConsumerWidget {
                   child: Padding(
                     padding: isGrouped
                         ? EdgeInsets.zero
-                        : EdgeInsets.symmetric(vertical: 8),
+                        : EdgeInsets.only(top: 8),
                     child: child,
                   ),
                 ));
