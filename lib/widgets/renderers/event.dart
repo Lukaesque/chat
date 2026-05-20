@@ -435,17 +435,17 @@ class EventRenderer extends ConsumerWidget {
         ? textOnly
               ? Text("Unknown event type", style: errorStyle)
               : SizedBox.shrink()
-        : textOnly
-        ? child
-        : GestureDetector(
-            onSecondaryTapUp: contextMenuCallback,
-            onLongPressStart: contextMenuCallback,
-            child: Padding(
-              padding: isGrouped
-                  ? EdgeInsets.zero
-                  : EdgeInsets.symmetric(vertical: 8),
-              child: child,
-            ),
-          );
+        : (textOnly
+              ? child
+              : GestureDetector(
+                  onSecondaryTapUp: contextMenuCallback,
+                  onLongPressStart: contextMenuCallback,
+                  child: Padding(
+                    padding: isGrouped
+                        ? EdgeInsets.zero
+                        : EdgeInsets.symmetric(vertical: 8),
+                    child: child,
+                  ),
+                ));
   }
 }
