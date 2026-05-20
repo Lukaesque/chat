@@ -266,7 +266,7 @@ class EventRenderer extends ConsumerWidget {
                                             ),
                                           ),
 
-                                    if (!textOnly)
+                                    if (!textOnly) ...[
                                       if (event.content
                                           case ImageMessageContent(
                                                 :final url,
@@ -371,16 +371,17 @@ class EventRenderer extends ConsumerWidget {
                                             style: errorStyle,
                                           ),
                                         },
-                                    if (event.lastEditRowId != 0 && !textOnly)
-                                      Text(
-                                        "(edited)",
-                                        style: theme.textTheme.labelSmall,
-                                      ),
-                                    if (linkify(body).firstWhereOrNull(
-                                          (element) => element is UrlElement,
-                                        )
-                                        case final UrlElement link?)
-                                      LinkPreview(link.url),
+                                      if (event.lastEditRowId != 0)
+                                        Text(
+                                          "(edited)",
+                                          style: theme.textTheme.labelSmall,
+                                        ),
+                                      if (linkify(body).firstWhereOrNull(
+                                            (element) => element is UrlElement,
+                                          )
+                                          case final UrlElement link?)
+                                        LinkPreview(link.url),
+                                    ],
                                   ],
                                 ),
                                 MessageContent(:final body) => Row(
