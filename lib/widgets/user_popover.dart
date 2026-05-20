@@ -9,6 +9,7 @@ import "package:nexus/controllers/profile_controller.dart";
 import "package:nexus/controllers/selected_room_controller.dart";
 import "package:nexus/helpers/extensions/better_when.dart";
 import "package:nexus/helpers/extensions/get_localpart.dart";
+import "package:nexus/helpers/extensions/mxc_to_https.dart";
 import "package:nexus/models/configs/power_level_config.dart";
 import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/membership_status.dart";
@@ -91,7 +92,15 @@ class UserPopover extends ConsumerWidget {
           runSpacing: 8,
           children: [
             ExpandableImage(
-              member.avatarUrl?.toString(),
+              member.avatarUrl
+                  ?.mxcToHttps(
+                    ref.watch(
+                      ClientStateController.provider.select(
+                        (value) => value!.homeserverUrl!,
+                      ),
+                    ),
+                  )
+                  .toString(),
               child: AvatarOrHash(
                 member.avatarUrl,
                 member.displayName ?? userId.localpart,

@@ -1,7 +1,9 @@
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/material.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
+import "package:nexus/controllers/client_state_controller.dart";
 import "package:nexus/controllers/selected_room_controller.dart";
+import "package:nexus/helpers/extensions/mxc_to_https.dart";
 import "package:nexus/widgets/appbar.dart";
 import "package:nexus/widgets/avatar_or_hash.dart";
 import "package:nexus/widgets/expandable_image.dart";
@@ -29,7 +31,15 @@ class RoomAppbar extends ConsumerWidget implements PreferredSizeWidget {
           ? room == null
                 ? null
                 : ExpandableImage(
-                    room.metadata?.avatar?.toString(),
+                    room.metadata?.avatar
+                        ?.mxcToHttps(
+                          ref.watch(
+                            ClientStateController.provider.select(
+                              (value) => value!.homeserverUrl!,
+                            ),
+                          ),
+                        )
+                        .toString(),
                     child: AvatarOrHash(
                       room.metadata?.avatar,
                       room.metadata?.name ?? "Unnamed Rooms",
