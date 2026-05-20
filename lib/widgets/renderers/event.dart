@@ -231,8 +231,7 @@ class EventRenderer extends ConsumerWidget {
                                 ) => Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    format == "org.matrix.custom.html" &&
-                                            !textOnly
+                                    format == MessageFormat.html && !textOnly
                                         ? Html(
                                             textStyle: textStyle,
                                             formattedBody!.replaceAllMapped(
