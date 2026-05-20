@@ -62,11 +62,21 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
     }
 
     return room.timeline.reversed
-        .map(
-          (timeline) => room.events.firstWhereOrNull(
+        .map((timeline) {
+          final foundEvent = room.events.firstWhereOrNull(
             (event) => event.rowId == timeline.eventRowId,
-          ),
-        )
+          );
+
+          final editedEvent = foundEvent?.lastEditRowId == 0
+              ? null
+              : room.events.firstWhereOrNull(
+                  (event) => event.rowId == foundEvent?.lastEditRowId,
+                );
+
+          return foundEvent?.copyWith(
+            content: editedEvent?.content ?? foundEvent.content,
+          );
+        })
         .nonNulls
         .toIList();
   }

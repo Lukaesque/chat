@@ -34,7 +34,7 @@ abstract class Event with _$Event {
     String? decryptionError,
     String? sendError,
     @Default(IMap.empty()) IMap<String, int> reactions,
-    @JsonKey(name: "last_edit_rowid") int? lastEditRowId,
+    @JsonKey(name: "last_edit_rowid") @Default(0) int lastEditRowId,
     @UnreadTypeConverter() UnreadType? unreadType,
     @JsonKey(fromJson: Event.pmpFromJson) Profile? pmp,
     required Content content,
@@ -44,7 +44,9 @@ abstract class Event with _$Event {
   factory Event.fromJson(Map<String, dynamic> json) =>
       _$EventFromJson(json).copyWith(
         content: Content.fromEventJson(
-          json["decrypted"] ?? json["content"],
+          (json["decrypted"] ?? json["content"])["m.new_content"] ??
+              json["decrypted"] ??
+              json["content"],
           json["decrypted_type"] ?? json["type"],
         ),
         previousContent: json["unsigned"]?["prev_content"] == null

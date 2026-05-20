@@ -75,7 +75,7 @@ class EventRenderer extends ConsumerWidget {
       fontStyle: event.content is EmoteMessageContent ? FontStyle.italic : null,
     );
 
-    final child = event.redactedBy != null
+    final child = event.redactedBy != null || event.relationType == "m.replace"
         ? null
         : switch (event.content) {
             Content(:final parseError?) => SelectableText(
@@ -344,8 +344,7 @@ class EventRenderer extends ConsumerWidget {
                                             style: errorStyle,
                                           ),
                                         },
-                                    if (event.lastEditRowId != null &&
-                                        !textOnly)
+                                    if (event.lastEditRowId != 0 && !textOnly)
                                       Text(
                                         "(edited)",
                                         style: theme.textTheme.labelSmall,
