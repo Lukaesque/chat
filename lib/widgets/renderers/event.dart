@@ -153,10 +153,10 @@ class EventRenderer extends ConsumerWidget {
                                         AsyncLoading(:final value?) => Row(
                                           spacing: 8,
                                           children: [
-                                            MessageAvatar(event, height: 24),
+                                            MessageAvatar(value, height: 24),
                                             Flexible(
                                               child: MessageDisplayname(
-                                                event,
+                                                value,
                                                 style: TextStyle(
                                                   color:
                                                       theme.colorScheme.primary,
