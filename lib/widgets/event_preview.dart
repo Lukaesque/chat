@@ -21,7 +21,7 @@ class EventPreview extends StatelessWidget {
           Expanded(
             child: Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 4,
+              spacing: 8,
               runSpacing: 2,
               children: [
                 if (event.content is MessageContent) MessageDisplayname(event),
