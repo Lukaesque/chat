@@ -113,7 +113,6 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
             ),
           }),
           const ISet.empty(),
-          addToNewEvents: false,
         );
 
     return response.hasMore;
@@ -158,7 +157,23 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
       ),
     );
 
-    // state  = state TODO
+    // TODO: Add new event to timeline whilst its sending
+    // ref
+    //     .watch(RoomsController.provider.notifier)
+    //     .update(
+    //       {
+    //         roomId: Room(
+    //           events: [event].toIList(),
+    //           timeline: [
+    //             TimelineRowTuple(
+    //               timelineRowId: event.timelineRowId,
+    //               eventRowId: event.rowId,
+    //             ),
+    //           ].toIList(),
+    //         ),
+    //       }.toIMap(),
+    //       const ISet.empty(),
+    //     );
   }
 
   Future<void> removeReaction(

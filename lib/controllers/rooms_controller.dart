@@ -8,11 +8,7 @@ class RoomsController extends Notifier<IMap<String, Room>> {
   @override
   IMap<String, Room> build() => const IMap.empty();
 
-  void update(
-    IMap<String, Room> rooms,
-    ISet<String> leftRooms, {
-    bool addToNewEvents = true,
-  }) {
+  void update(IMap<String, Room> rooms, ISet<String> leftRooms) {
     final merged = rooms.entries.fold(state, (acc, entry) {
       final roomId = entry.key;
       final incoming = entry.value;
