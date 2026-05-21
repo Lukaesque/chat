@@ -29,6 +29,7 @@ import "package:nexus/widgets/loading.dart";
 import "package:nexus/widgets/players/video.dart";
 import "package:nexus/widgets/players/audio.dart";
 import "package:nexus/widgets/renderers/membership.dart";
+import "package:nexus/widgets/renderers/generic_event.dart";
 import "package:nexus/widgets/file_card.dart";
 import "package:timeago/timeago.dart";
 import "package:flutter_linkify/flutter_linkify.dart";
@@ -396,17 +397,14 @@ class EventRenderer extends ConsumerWidget {
                           content.status
                   ? null
                   : MembershipRenderer(event),
-            AvatarContent() => Row(
-              spacing: 4,
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4),
-                  child: Icon(Icons.numbers),
-                ),
-                Flexible(child: MessageDisplayname(event)),
-                Expanded(child: Text("changed the room avatar")),
-              ],
-            ),
+            AvatarContent() => GenericEventRenderer(Icons.numbers, [
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4),
+                child: Icon(Icons.numbers),
+              ),
+              Flexible(child: MessageDisplayname(event)),
+              Expanded(child: Text("changed the room avatar")),
+            ]),
             _ => null,
           };
 
