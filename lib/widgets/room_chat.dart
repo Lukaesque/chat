@@ -319,6 +319,8 @@ class RoomChat extends HookConsumerWidget {
       ].toIList();
     }
 
+    final controllerData = ref.watch(controllerProvider);
+
     return Scaffold(
       appBar: RoomAppbar(
         roomId: roomId,
@@ -337,7 +339,7 @@ class RoomChat extends HookConsumerWidget {
                 Positioned.fill(
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12),
-                    child: switch (ref.watch(controllerProvider)) {
+                    child: switch (controllerData) {
                       AsyncData(:final value) ||
                       AsyncLoading(:final value?) => CustomScrollView(
                         reverse: true,
@@ -346,6 +348,7 @@ class RoomChat extends HookConsumerWidget {
                           SliverPadding(
                             padding: EdgeInsetsGeometry.only(bottom: 64),
                           ),
+
                           SuperSliverList.builder(
                             listController: listController.value,
                             itemCount: value.length,
@@ -390,6 +393,20 @@ class RoomChat extends HookConsumerWidget {
                                     flashingEvent.value == event.eventId,
                               );
                             },
+                          ),
+
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: EdgeInsets.only(bottom: 36),
+                              child: Center(
+                                child: controllerData is AsyncLoading
+                                    ? Loading()
+                                    : ElevatedButton(
+                                        onPressed: notifier.loadOlder,
+                                        child: Text("Load More"),
+                                      ),
+                              ),
+                            ),
                           ),
                         ],
                       ),
