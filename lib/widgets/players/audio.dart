@@ -61,39 +61,42 @@ class AudioPlayer extends HookConsumerWidget {
       return "$minutes:$seconds";
     }
 
-    return Card(
-      color: Theme.of(context).colorScheme.surfaceContainer,
-      child: Padding(
-        padding: EdgeInsetsGeometry.only(left: 8, right: 16),
-        child: Row(
-          children: [
-            IconButton(
-              onPressed: player.playOrPause,
-              icon: Icon(
-                playing.value ? Icons.pause_circle : Icons.play_circle,
+    return SizedBox(
+      height: 60,
+      child: Card(
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        child: Padding(
+          padding: EdgeInsetsGeometry.only(left: 8, right: 16),
+          child: Row(
+            children: [
+              IconButton(
+                onPressed: player.playOrPause,
+                icon: Icon(
+                  playing.value ? Icons.pause_circle : Icons.play_circle,
+                ),
               ),
-            ),
-            SizedBox(width: 8),
-            Text(
-              format(position.value),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            Expanded(
-              child: Slider(
-                min: 0,
-                max: duration.value.inMilliseconds <= 0
-                    ? 1
-                    : duration.value.inMilliseconds.toDouble(),
-                value: position.value.inMilliseconds.toDouble(),
-                onChanged: (value) =>
-                    player.seek(Duration(milliseconds: value.toInt())),
+              SizedBox(width: 8),
+              Text(
+                format(position.value),
+                style: Theme.of(context).textTheme.bodySmall,
               ),
-            ),
-            Text(
-              format(duration.value),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
+              Expanded(
+                child: Slider(
+                  min: 0,
+                  max: duration.value.inMilliseconds <= 0
+                      ? 1
+                      : duration.value.inMilliseconds.toDouble(),
+                  value: position.value.inMilliseconds.toDouble(),
+                  onChanged: (value) =>
+                      player.seek(Duration(milliseconds: value.toInt())),
+                ),
+              ),
+              Text(
+                format(duration.value),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
         ),
       ),
     );
