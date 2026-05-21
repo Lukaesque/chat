@@ -7,9 +7,9 @@ import "package:nexus/helpers/extensions/better_when.dart";
 import "package:nexus/helpers/extensions/get_headers.dart";
 import "package:nexus/helpers/launch_helper.dart";
 
-class LinkPreview extends ConsumerWidget {
+class UrlPreview extends ConsumerWidget {
   final String link;
-  const LinkPreview(this.link, {super.key});
+  const UrlPreview(this.link, {super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ConstrainedBox(

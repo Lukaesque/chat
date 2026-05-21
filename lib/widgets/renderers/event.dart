@@ -24,10 +24,11 @@ import "package:nexus/widgets/expandable_image.dart";
 import "package:nexus/widgets/html/html.dart";
 import "package:nexus/widgets/lazy_loading/message_avatar.dart";
 import "package:nexus/widgets/lazy_loading/message_displayname.dart";
-import "package:nexus/widgets/link_preview.dart";
+import "package:nexus/widgets/url_preview.dart";
 import "package:nexus/widgets/loading.dart";
 import "package:nexus/widgets/players/video.dart";
 import "package:nexus/widgets/players/audio.dart";
+import "package:nexus/widgets/reaction_row.dart";
 import "package:nexus/widgets/renderers/membership.dart";
 import "package:nexus/widgets/renderers/generic_event.dart";
 import "package:nexus/widgets/file_card.dart";
@@ -356,16 +357,21 @@ class EventRenderer extends ConsumerWidget {
                                             style: errorStyle,
                                           ),
                                         },
+
                                       if (event.lastEditRowId != 0)
                                         Text(
                                           "(edited)",
                                           style: theme.textTheme.labelSmall,
                                         ),
+
                                       if (linkify(body).firstWhereOrNull(
                                             (element) => element is UrlElement,
                                           )
                                           case final UrlElement link?)
-                                        LinkPreview(link.url),
+                                        UrlPreview(link.url),
+
+                                      SizedBox(height: 4),
+                                      ReactionRow(event),
                                     ],
                                   ],
                                 ),
@@ -408,21 +414,38 @@ class EventRenderer extends ConsumerWidget {
             _ => null,
           };
 
-    return child == null
-        ? textOnly
-              ? Text("Unknown event type", style: errorStyle)
-              : SizedBox.shrink()
-        : (textOnly
-              ? child
-              : GestureDetector(
-                  onSecondaryTapUp: contextMenuCallback,
-                  onLongPressStart: contextMenuCallback,
-                  child: Padding(
-                    padding: isGrouped
-                        ? EdgeInsets.zero
-                        : EdgeInsets.only(top: 8),
-                    child: child,
-                  ),
-                ));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (child != null) ...[
+          if (textOnly)
+            child
+          else
+            GestureDetector(
+              onSecondaryTapUp: contextMenuCallback,
+              onLongPressStart: contextMenuCallback,
+              child: Padding(
+                padding: isGrouped ? EdgeInsets.zero : EdgeInsets.only(top: 8),
+                child: child,
+              ),
+            ),
+
+          if (event.content is! MessageContent)
+            Padding(
+              padding: EdgeInsetsGeometry.only(left: 12),
+              child: ReactionRow(event),
+            ),
+
+          if (event.sendError != null && event.sendError != "not sent")
+            Text(
+              event.sendError!,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+        ] else if (textOnly)
+          Text("Unknown event type", style: errorStyle),
+      ],
+    );
   }
 }

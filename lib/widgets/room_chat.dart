@@ -21,7 +21,7 @@ import "package:nexus/widgets/emoji_picker_button.dart";
 import "package:nexus/widgets/renderers/event.dart";
 import "package:nexus/widgets/member_list.dart";
 import "package:nexus/widgets/room_appbar.dart";
-import "package:nexus/widgets/event_wrapper.dart";
+import "package:nexus/widgets/flash_wrapper.dart";
 import "package:nexus/widgets/error_dialog.dart";
 import "package:nexus/widgets/form_text_input.dart";
 import "package:nexus/main.dart";
@@ -352,8 +352,7 @@ class RoomChat extends HookConsumerWidget {
                             itemBuilder: (_, index) {
                               final event = value[index];
                               final previousEvent = value.getOrNull(index + 1);
-                              return EventWrapper(
-                                event,
+                              return FlashWrapper(
                                 EventRenderer(
                                   event,
                                   onTapReply: () async {

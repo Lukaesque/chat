@@ -67,8 +67,8 @@ void main() async {
     await windowManager.setMinimumSize(Size.square(500));
   }
 
-  // FlutterError.onError = (FlutterErrorDetails details) =>
-  // showError(details.exception.toString(), details.stack);
+  FlutterError.onError = (FlutterErrorDetails details) =>
+      showError(details.exception.toString(), details.stack);
 
   runApp(
     ProviderScope(
