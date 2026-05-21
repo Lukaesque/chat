@@ -1,10 +1,10 @@
-import "package:color_hash/color_hash.dart";
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/author_controller.dart";
 import "package:nexus/helpers/extensions/better_when.dart";
 import "package:nexus/helpers/extensions/get_localpart.dart";
 import "package:nexus/helpers/extensions/show_user_popover.dart";
+import "package:nexus/helpers/extensions/string_to_color.dart";
 import "package:nexus/models/event.dart";
 
 class MessageDisplayname extends ConsumerWidget {
@@ -35,11 +35,7 @@ class MessageDisplayname extends ConsumerWidget {
             style:
                 style ??
                 TextStyle(
-                  color: ColorHash(
-                    event.sender,
-                    lightness: .7,
-                    saturation: .7,
-                  ).color,
+                  color: event.sender.colorHash,
                   fontWeight: FontWeight.bold,
                 ),
             maxLines: 1,

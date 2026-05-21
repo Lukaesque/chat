@@ -1,7 +1,7 @@
-import "package:color_hash/color_hash.dart";
 import "package:flutter/material.dart";
 import "package:nexus/helpers/extensions/get_localpart.dart";
 import "package:nexus/helpers/extensions/show_user_popover.dart";
+import "package:nexus/helpers/extensions/string_to_color.dart";
 import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/event.dart";
 import "package:nexus/models/membership_status.dart";
@@ -41,11 +41,7 @@ class MembershipRenderer extends StatelessWidget {
                     content.displayName ?? event.stateKey!.localpart,
                     maxLines: 1,
                     style: TextStyle(
-                      color: ColorHash(
-                        event.sender,
-                        lightness: .7,
-                        saturation: .7,
-                      ).color,
+                      color: event.sender.colorHash,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

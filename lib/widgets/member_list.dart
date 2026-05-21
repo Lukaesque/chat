@@ -1,10 +1,10 @@
-import "package:color_hash/color_hash.dart";
 import "package:flutter/material.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:nexus/controllers/members_by_status_controller.dart";
 import "package:nexus/helpers/extensions/get_localpart.dart";
 import "package:nexus/helpers/extensions/show_user_popover.dart";
+import "package:nexus/helpers/extensions/string_to_color.dart";
 import "package:nexus/models/configs/members_by_status_config.dart";
 import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/membership_status.dart";
@@ -94,11 +94,7 @@ class MemberList extends HookConsumerWidget {
                                 displayName ?? member.stateKey!.localpart,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: ColorHash(
-                                    member.stateKey!,
-                                    lightness: .7,
-                                    saturation: .8,
-                                  ).color,
+                                  color: member.stateKey!.colorHash,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
