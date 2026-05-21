@@ -43,7 +43,7 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
     }
 
     return room.timeline
-        .toEntryIList(compare: (a, b) => (a?.key ?? 0).compareTo(b?.key ?? 0))
+        .toEntryIList(compare: (a, b) => (b?.key ?? 0).compareTo(a?.key ?? 0))
         .map((entry) {
           if (entry.value == null) return null;
 
