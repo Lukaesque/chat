@@ -88,7 +88,7 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
           ),
         );
 
-    await ref
+    ref
         .watch(RoomsController.provider.notifier)
         .update(
           IMap({
