@@ -81,14 +81,15 @@ class RoomChat extends HookConsumerWidget {
       Future<void> listener() async {
         if (!scrollController.position.atEdge) return;
 
+        final room = ref.watch(
+          RoomsController.provider.select((value) => value[roomId]),
+        );
+        if (room == null) return;
+
         if (scrollController.position.pixels == 0) {
-          context.mounted;
-          final room = ref.watch(
-            RoomsController.provider.select((value) => value[roomId]),
-          );
-          if (room != null) client.markRead(room);
+          await client.markRead(room);
         } else {
-          await notifier.loadOlder();
+          if (room.hasMore) await notifier.loadOlder();
         }
       }
 

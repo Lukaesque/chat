@@ -1,4 +1,5 @@
 import "dart:async";
+import "dart:math";
 import "package:collection/collection.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
@@ -33,7 +34,7 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
         GetRoomStateRequest(roomId: roomId),
       );
 
-      ref.read(RoomsController.provider.notifier).addState(roomId, state);
+      await ref.read(RoomsController.provider.notifier).addState(roomId, state);
     }
 
     // While there are under 30 messages, try up to load more messages until there's no more or we have 20 messages.
@@ -41,21 +42,21 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
       loadOlder();
     }
 
-    return room.timeline.reversed
-        .map((timeline) {
-          final foundEvent = room.events.firstWhereOrNull(
-            (event) => event.rowId == timeline.eventRowId,
-          );
+    return room.timeline
+        .toEntryIList(compare: (a, b) => (a?.key ?? 0).compareTo(b?.key ?? 0))
+        .map((entry) {
+          if (entry.value == null) return null;
 
-          final editedEvent = foundEvent?.lastEditRowId == 0
+          final foundEvent = room.events[entry.value!];
+
+          final editedEvent =
+              foundEvent == null || foundEvent.lastEditRowId == 0
               ? null
-              : room.events.firstWhereOrNull(
-                  (event) => event.rowId == foundEvent?.lastEditRowId,
-                );
+              : room.events[foundEvent.lastEditRowId];
 
-          return foundEvent?.copyWith(
-            content: editedEvent?.content ?? foundEvent.content,
-          );
+          return editedEvent == null
+              ? foundEvent
+              : foundEvent?.copyWith(content: editedEvent.content);
         })
         .nonNulls
         .toIList();
@@ -72,34 +73,37 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
       );
 
   Future<bool> loadOlder() async {
+    final timelineKeys = ref
+        .read(RoomsController.provider.select((value) => value[roomId]))
+        ?.timeline
+        .keys;
     final response = await ref
         .watch(ClientController.provider.notifier)
         .paginate(
           PaginateRequest(
             roomId: roomId,
-            maxTimelineId: ref
-                .read(RoomsController.provider.select((value) => value[roomId]))
-                ?.timeline
-                .firstOrNull
-                ?.timelineRowId,
+            maxTimelineId: timelineKeys?.isNotEmpty == true
+                ? timelineKeys?.reduce(min)
+                : null,
           ),
         );
 
-    ref
+    await ref
         .watch(RoomsController.provider.notifier)
         .update(
           IMap({
             roomId: Room(
-              events: response.events.addAll(response.relatedEvents),
+              events: IMap.fromIterable(
+                response.events.addAll(response.relatedEvents),
+                keyMapper: (event) => event.rowId,
+                valueMapper: (event) => event,
+              ),
               hasMore: response.hasMore,
-              timeline: response.events
-                  .map(
-                    (event) => TimelineRowTuple(
-                      timelineRowId: event.timelineRowId,
-                      eventRowId: event.rowId,
-                    ),
-                  )
-                  .toIList(),
+              timeline: IMap.fromIterable(
+                response.events,
+                keyMapper: (event) => event.timelineRowId,
+                valueMapper: (event) => event.rowId,
+              ),
             ),
           }),
           const ISet.empty(),

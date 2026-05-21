@@ -1,4 +1,3 @@
-import "package:collection/collection.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/client_state_controller.dart";
 import "package:nexus/controllers/rooms_controller.dart";
@@ -24,9 +23,9 @@ class PowerLevelController extends Notifier<bool> {
       RoomsController.provider.select((value) => value[config.roomId]),
     );
 
-    final event = room?.events.firstWhereOrNull(
-      (event) => event.rowId == room.state[EventType.powerLevels.type]?[""],
-    );
+    final eventRowId = room?.state[EventType.powerLevels.type]?[""];
+
+    final event = eventRowId == null ? null : room?.events[eventRowId];
     final content = event?.content is PowerLevelsContent
         ? event!.content
         : PowerLevelsContent();

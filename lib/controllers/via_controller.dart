@@ -25,9 +25,10 @@ class ViaController extends Notifier<String> {
 
     addUserId(ref.watch(ClientStateController.provider)?.userId);
 
-    final powerLevels = room.events.firstWhereOrNull(
-      (event) => event.rowId == room.state[EventType.powerLevels.type]?[""],
-    );
+    final powerLevelsEventId = room.state[EventType.powerLevels.type]?[""];
+    final powerLevels = powerLevelsEventId == null
+        ? null
+        : room.events[powerLevelsEventId];
 
     if (powerLevels?.content case PowerLevelsContent(:final users)) {
       for (final userId in users.keys) {
@@ -38,9 +39,10 @@ class ViaController extends Notifier<String> {
 
     final members = room.state[EventType.membership.type]?.values.toIList();
     for (var i = 0; servers.length < 5; i++) {
-      final member = room.events.firstWhereOrNull(
-        (event) => event.rowId == members?.getOrNull(i),
-      );
+      final membershipEventId = members?.getOrNull(i);
+      final member = membershipEventId == null
+          ? null
+          : room.events[membershipEventId];
 
       if (member?.content case MembershipContent(:final status)) {
         if (status == MembershipStatus.join) {

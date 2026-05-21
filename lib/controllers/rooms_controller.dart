@@ -1,4 +1,3 @@
-import "package:collection/collection.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/models/event.dart";
@@ -9,47 +8,49 @@ class RoomsController extends Notifier<IMap<String, Room>> {
   @override
   IMap<String, Room> build() => const IMap.empty();
 
-  void addState(String roomId, IList<Event> state, {bool isMembers = false}) =>
-      update(
-        {
-          roomId: Room(
-            events: state,
-            hasFetchedState: true,
-            hasFetchedMembers: isMembers,
-            state: state.fold(
-              const IMap.empty(),
-              (previousValue, stateEvent) => previousValue.add(
-                stateEvent.type,
-                (previousValue[stateEvent.type] ?? const IMap.empty()).addAll(
-                  IMap({
-                    if (stateEvent.stateKey != null)
-                      stateEvent.stateKey!: stateEvent.rowId,
-                  }),
-                ),
-              ),
+  Future<void> addState(
+    String roomId,
+    IList<Event> state, {
+    bool isMembers = false,
+  }) => update(
+    {
+      roomId: Room(
+        events: IMap.fromEntries(
+          state.map((event) => MapEntry(event.rowId, event)),
+        ),
+        hasFetchedState: true,
+        hasFetchedMembers: isMembers,
+        state: state.fold(
+          const IMap.empty(),
+          (previousValue, stateEvent) => previousValue.add(
+            stateEvent.type,
+            (previousValue[stateEvent.type] ?? const IMap.empty()).addAll(
+              IMap({
+                if (stateEvent.stateKey != null)
+                  stateEvent.stateKey!: stateEvent.rowId,
+              }),
             ),
           ),
-        }.toIMap(),
-        const ISet.empty(),
-      );
+        ),
+      ),
+    }.toIMap(),
+    const ISet.empty(),
+  );
 
-  void update(IMap<String, Room> rooms, ISet<String> leftRooms) {
+  Future<void> update(IMap<String, Room> rooms, ISet<String> leftRooms) async {
     final merged = rooms.entries.fold(state, (acc, entry) {
       final roomId = entry.key;
       final incoming = entry.value;
       final existing = acc[roomId];
-
-      final events = existing?.events.updateById(
-        incoming.events,
-        (item) => item.eventId,
-      );
 
       return acc.add(
         roomId,
         existing?.copyWith(
               hasMore: incoming.hasMore,
               metadata: incoming.metadata ?? existing.metadata,
-              events: events!,
+              events: incoming.events.isEmpty
+                  ? existing.events
+                  : existing.events.addAll(incoming.events),
               state: incoming.state.entries.fold(
                 existing.state,
                 (previousValue, event) => previousValue.add(
@@ -64,15 +65,9 @@ class RoomsController extends Notifier<IMap<String, Room>> {
                   incoming.hasFetchedMembers || existing.hasFetchedMembers,
               hasFetchedState:
                   incoming.hasFetchedState || existing.hasFetchedState,
-              timeline:
-                  (incoming.reset
-                          ? incoming.timeline
-                          : existing.timeline.updateById(
-                              incoming.timeline,
-                              (item) => item.timelineRowId,
-                            ))
-                      .sortedBy((element) => element.timelineRowId)
-                      .toIList(),
+              timeline: (incoming.reset
+                  ? incoming.timeline
+                  : existing.timeline.addAll(incoming.timeline)),
               receipts: incoming.receipts.entries.fold(
                 existing.receipts,
                 (receiptAcc, event) => receiptAcc.add(
