@@ -9,14 +9,6 @@ class ClientStateController extends Notifier<ClientState?> {
     state = newState;
   }
 
-  void setHomeServer(String homeserver){
-    state = .new(isInitialized: state?.isInitialized ?? false,
-     isLoggedIn: state?.isLoggedIn ?? false,
-      isVerified: state?.isVerified ?? false,
-       userId: state?.userId,
-        homeserverUrl: homeserver);
-  }
-
   static final provider = NotifierProvider<ClientStateController, ClientState?>(
     ClientStateController.new,
   );

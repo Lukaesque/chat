@@ -3,9 +3,9 @@ import "package:flutter_hooks/flutter_hooks.dart";
 import "package:flutter_svg/flutter_svg.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:nexus/controllers/client_controller.dart";
-import "package:nexus/controllers/client_state_controller.dart";
 import "package:nexus/helpers/launch_helper.dart";
 import "package:nexus/models/homeserver.dart";
+import "package:nexus/pages/login_page.dart";
 import "package:nexus/widgets/appbar.dart";
 import "package:nexus/widgets/divider_text.dart";
 import "package:nexus/widgets/loading.dart";
@@ -17,11 +17,11 @@ class SelectServerPage extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final client = ref.watch(ClientController.provider.notifier);
-
+    final hasError = useState(false);
     final isLoading = useState(false);
-
+    final homeserverFocusNode = useFocusNode();
+    
     final launch = ref.watch(LaunchHelper.provider).launchUrl;
-
     final homeserverUrl = useTextEditingController();
 
     Future<void> setHomeserver(Uri? newHomeserver) async {
@@ -37,6 +37,7 @@ class SelectServerPage extends HookConsumerWidget {
 
       if (context.mounted) {
         if (newUrl == null) {
+          hasError.value = true;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
@@ -48,15 +49,19 @@ class SelectServerPage extends HookConsumerWidget {
           );
         } else {
           homeserverUrl.text = newHomeserver!.origin;
-          ref.watch(ClientStateController.provider.notifier).setHomeServer(newUrl);
+          Navigator.push(context, MaterialPageRoute(builder: (_) => LoginPage(homeserver: Uri.parse(newUrl))));
         }
       }
+
+      homeserverFocusNode.requestFocus();
       isLoading.value = false;
     }
 
     return Scaffold(
       appBar: Appbar(),
-      body: Center(
+      body: isLoading.value 
+        ? const Loading()
+        : Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: 600),
           child: Column(
@@ -90,14 +95,33 @@ class SelectServerPage extends HookConsumerWidget {
                 children: [
                   Expanded(
                     child: TextField(
+                      focusNode: homeserverFocusNode,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => setHomeserver(Uri.tryParse(homeserverUrl.text)),
+                      onChanged: (newVal) {
+                        if (hasError.value) {
+                          hasError.value = false;
+                        }
+                      },
                       controller: homeserverUrl,
                       decoration: InputDecoration(
                         labelText: "Homeserver URL (e.g. matrix.org)",
                         hintText: "e.g. matrix.org",
+                        focusedBorder: OutlineInputBorder(
+                          borderSide: BorderSide(
+                            width: hasError.value ? 4 : 2,
+                            color: hasError.value
+                              ? theme.colorScheme.error
+                              : theme.colorScheme.primary
+                          )
+                        ),
                         enabledBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: (homeserverUrl.text.trim().isEmpty)
+                          borderSide: BorderSide(
+                            width: hasError.value ? 4 : 2,
+                            color: hasError.value
                               ? theme.colorScheme.error 
-                              : theme.colorScheme.primary)
+                              : theme.colorScheme.primary
+                              )
                         ),
                       ),
                     ),
@@ -174,10 +198,6 @@ class SelectServerPage extends HookConsumerWidget {
                 onPressed: () => launch(Uri.https("servers.joinmatrix.org")),
                 child: Text("See more homeservers..."),
               ),
-              if (isLoading.value)
-                Padding(padding: EdgeInsets.only(top: 32), child: Loading())
-              else 
-                Padding(padding: EdgeInsets.only(top: 12))
             ],
           ),
         ),
