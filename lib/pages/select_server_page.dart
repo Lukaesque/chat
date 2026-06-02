@@ -49,19 +49,14 @@ class SelectServerPage extends HookConsumerWidget {
           );
         } else {
           homeserverUrl.text = newHomeserver!.origin;
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => LoginPage(homeserver: Uri.parse(newUrl)),
-            ),
+          await Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => LoginPage(homeserver: newUrl)),
           );
         }
       }
 
-      if (context.mounted) {
-        homeserverFocusNode.requestFocus();
-        isLoading.value = false;
-      }
+      homeserverFocusNode.requestFocus();
+      isLoading.value = false;
     }
 
     return Scaffold(

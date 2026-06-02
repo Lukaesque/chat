@@ -81,6 +81,14 @@ class LoginPage extends HookConsumerWidget {
               },
               decoration: InputDecoration(
                 label: Text("Username"),
+                focusedBorder: OutlineInputBorder(
+                  borderSide: BorderSide(
+                    width: hasError.value ? 4 : 2,
+                    color: hasError.value
+                        ? theme.colorScheme.error
+                        : theme.colorScheme.primary,
+                  ),
+                ),
                 enabledBorder: OutlineInputBorder(
                   borderSide: BorderSide(
                     width: hasError.value ? 4 : 2,
