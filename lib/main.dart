@@ -123,7 +123,7 @@ class App extends StatelessWidget {
                       return Loading();
                     }
 
-                    if (!clientState.isLoggedIn)  {
+                    if (!clientState.isLoggedIn) {
                       return SelectServerPage();
                     } else if (!clientState.isVerified) {
                       return VerifyPage();
