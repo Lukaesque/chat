@@ -90,7 +90,8 @@ class RoomChat extends HookConsumerWidget {
     }, [scrollController.hasClients]);
 
     useEffect(() {
-      if (scrollController.position.atEdge &&
+      if (scrollController.hasClients &&
+          scrollController.position.atEdge &&
           scrollController.position.pixels != 0) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (scrollController.hasClients) {
