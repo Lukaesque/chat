@@ -39,7 +39,9 @@ class RoomChatController extends AsyncNotifier<IList<Event>> {
     }
 
     return room.timeline
-        .toValueIList(sort: true, compare: (a, b) => (a ?? 0).compareTo(b ?? 0))
+        .toEntryIList(compare: (a, b) => (a?.key ?? 0).compareTo(b?.key ?? 0))
+        .map((element) => element.value)
+        .toIList()
         .addAll(room.sticky)
         .map((entry) {
           final foundEvent = entry == null ? null : room.events[entry];
