@@ -12,11 +12,9 @@ import "package:nexus/controllers/rooms_controller.dart";
 import "package:nexus/controllers/room_chat_controller.dart";
 import "package:nexus/controllers/via_controller.dart";
 import "package:nexus/models/configs/power_level_config.dart";
-import "package:nexus/models/content/content.dart";
 import "package:nexus/models/content/message.dart";
 import "package:nexus/models/event.dart";
 import "package:nexus/models/relation_type.dart";
-import "package:nexus/models/requests/report_request.dart";
 import "package:nexus/widgets/composer/composer.dart";
 import "package:nexus/widgets/emoji_picker_button.dart";
 import "package:nexus/widgets/renderers/event.dart";
@@ -79,10 +77,73 @@ class RoomChat extends HookConsumerWidget {
 
     final listController = useRef(ListController());
     final scrollController = useScrollController();
+    final controllerData = ref.watch(controllerProvider);
+
+    final topEventBeforeLoad = useState<String?>(null);
+
+    Future<void> loadOlder() async {
+      if (controllerData case AsyncData(:final value)) {
+        topEventBeforeLoad.value = value.firstOrNull?.eventId;
+        await notifier.loadOlder();
+      }
+    }
+
+    useEffect(() {
+      ref
+          .read(controllerProvider.future)
+          .then(
+            (_) => WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (scrollController.hasClients) {
+                scrollController.jumpTo(
+                  scrollController.position.maxScrollExtent - .000001,
+                );
+              }
+            }),
+          );
+
+      return null;
+    }, [scrollController.hasClients]);
+
+    useEffect(() {
+      if (controllerData case AsyncData(
+        :final value,
+      ) when scrollController.hasClients) {
+        if (topEventBeforeLoad.value != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (scrollController.hasClients) {
+              final index = value.indexWhere(
+                (event) => event.eventId == topEventBeforeLoad.value,
+              );
+              if (index != -1) {
+                listController.value.jumpToItem(
+                  index: index,
+                  scrollController: scrollController,
+                  alignment: 0,
+                );
+              }
+            }
+            topEventBeforeLoad.value = null;
+          });
+        } else if (scrollController.position.atEdge &&
+            scrollController.position.pixels != 0) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (scrollController.hasClients) {
+              scrollController.jumpTo(
+                scrollController.position.maxScrollExtent,
+              );
+            }
+          });
+        }
+      }
+
+      return null;
+    }, [controllerData]);
 
     useEffect(() {
       Future<void> listener() async {
-        if (!scrollController.position.atEdge) return;
+        if (!scrollController.hasClients || !scrollController.position.atEdge) {
+          return;
+        }
 
         final room = ref.watch(
           RoomsController.provider.select((value) => value[roomId]),
@@ -90,20 +151,21 @@ class RoomChat extends HookConsumerWidget {
         if (room == null) return;
 
         if (scrollController.position.pixels == 0) {
-          await client.markRead(room);
+          if (room.hasMore) {
+            await loadOlder();
+          }
         } else {
-          if (room.hasMore) await notifier.loadOlder();
+          await client.markRead(room);
         }
       }
 
       scrollController.addListener(listener);
       return () => scrollController.removeListener(listener);
-    }, [roomId]);
+    }, [roomId, controllerData]);
 
     final composerNode = useFocusNode(
       onKeyEvent: (_, event) {
-        if (event is KeyDownEvent &&
-            event.logicalKey == LogicalKeyboardKey.escape) {
+        if (event is KeyDownEvent && event.logicalKey == .escape) {
           relatedEvent.value = null;
           return KeyEventResult.handled;
         }
@@ -118,7 +180,7 @@ class RoomChat extends HookConsumerWidget {
       return [
         if (ref.watch(
           PowerLevelController.provider(
-            PowerLevelConfig(eventType: EventType.reaction, roomId: roomId),
+            .new(eventType: .reaction, roomId: roomId),
           ),
         ))
           PopupMenuItem(
@@ -134,7 +196,7 @@ class RoomChat extends HookConsumerWidget {
                               value["m.recent_emoji"]
                                       ?.content["recent_emoji"] ??
                                   [],
-                            ).map((entry) => entry["emoji"]),
+                            ).map((entry) => entry["emoji"]).toIList(),
                           ),
                         ),
                         "👍",
@@ -167,13 +229,13 @@ class RoomChat extends HookConsumerWidget {
           ),
         if (ref.watch(
           PowerLevelController.provider(
-            PowerLevelConfig(eventType: EventType.message, roomId: roomId),
+            PowerLevelConfig(eventType: .message, roomId: roomId),
           ),
         ))
           PopupMenuItem(
             onTap: () {
               relatedEvent.value = event;
-              relationType.value = RelationType.reply;
+              relationType.value = .reply;
               composerNode.requestFocus();
             },
             child: ListTile(leading: Icon(Icons.reply), title: Text("Reply")),
@@ -182,7 +244,7 @@ class RoomChat extends HookConsumerWidget {
           PopupMenuItem(
             onTap: () {
               relatedEvent.value = event;
-              relationType.value = RelationType.edit;
+              relationType.value = .edit;
               composerNode.requestFocus();
             },
             child: ListTile(leading: Icon(Icons.edit), title: Text("Edit")),
@@ -207,10 +269,7 @@ class RoomChat extends HookConsumerWidget {
         ),
         if (ref.watch(
           PowerLevelController.provider(
-            PowerLevelConfig.redaction(
-              targetUser: event.sender,
-              roomId: roomId,
-            ),
+            .redaction(targetUser: event.sender, roomId: roomId),
           ),
         ))
           PopupMenuItem(
@@ -222,8 +281,8 @@ class RoomChat extends HookConsumerWidget {
                   return AlertDialog(
                     title: Text("Delete Message"),
                     content: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: .min,
+                      crossAxisAlignment: .start,
                       children: [
                         Text(
                           "Are you sure you want to delete this message? This can not be reversed.",
@@ -261,7 +320,7 @@ class RoomChat extends HookConsumerWidget {
             ),
             child: ListTile(
               leading: Icon(Icons.delete, color: danger),
-              title: Text("Delete", style: TextStyle(color: danger)),
+              title: Text("Delete", style: .new(color: danger)),
             ),
           ),
         PopupMenuItem(
@@ -273,8 +332,8 @@ class RoomChat extends HookConsumerWidget {
                 return AlertDialog(
                   title: Text("Report"),
                   content: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: .min,
+                    crossAxisAlignment: .start,
                     children: [
                       Text(
                         "Report this event to your server administrators, who can take action like banning this server or room.",
@@ -297,7 +356,7 @@ class RoomChat extends HookConsumerWidget {
                     TextButton(
                       onPressed: () {
                         client.reportEvent(
-                          ReportRequest(
+                          .new(
                             roomId: roomId,
                             eventId: event.eventId,
                             reason: reasonController.text.isEmpty
@@ -316,13 +375,11 @@ class RoomChat extends HookConsumerWidget {
           ),
           child: ListTile(
             leading: Icon(Icons.report, color: danger),
-            title: Text("Report", style: TextStyle(color: danger)),
+            title: Text("Report", style: .new(color: danger)),
           ),
         ),
       ].toIList();
     }
-
-    final controllerData = ref.watch(controllerProvider);
 
     return Scaffold(
       appBar: RoomAppbar(
@@ -341,16 +398,23 @@ class RoomChat extends HookConsumerWidget {
               children: [
                 Positioned.fill(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12),
+                    padding: .symmetric(horizontal: 12),
                     child: switch (controllerData) {
                       AsyncData(:final value) ||
                       AsyncLoading(:final value?) => CustomScrollView(
-                        reverse: true,
                         controller: scrollController,
                         slivers: [
-                          SliverPadding(
-                            padding: EdgeInsetsGeometry.only(
-                              bottom: composerSize.value,
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: .symmetric(vertical: 36),
+                              child: Center(
+                                child: ElevatedButton(
+                                  onPressed: controllerData is AsyncData
+                                      ? loadOlder
+                                      : null,
+                                  child: Text("Load More"),
+                                ),
+                              ),
                             ),
                           ),
 
@@ -359,7 +423,7 @@ class RoomChat extends HookConsumerWidget {
                             itemCount: value.length,
                             itemBuilder: (_, index) {
                               final event = value[index];
-                              final previousEvent = value.getOrNull(index + 1);
+                              final previousEvent = value.getOrNull(index - 1);
                               return FlashWrapper(
                                 EventRenderer(
                                   event,
@@ -371,19 +435,15 @@ class RoomChat extends HookConsumerWidget {
                                       ),
                                       scrollController: scrollController,
                                       alignment: 0.5,
-                                      duration: (_) =>
-                                          Duration(milliseconds: 700),
+                                      duration: (_) => .new(milliseconds: 700),
                                       curve: (_) => Curves.easeInOut,
                                     );
                                     flashingEvent.value = replyId;
-                                    await Future.delayed(
-                                      Duration(seconds: 1),
-                                      () {
-                                        if (flashingEvent.value == replyId) {
-                                          flashingEvent.value = null;
-                                        }
-                                      },
-                                    );
+                                    await Future.delayed(.new(seconds: 1), () {
+                                      if (flashingEvent.value == replyId) {
+                                        flashingEvent.value = null;
+                                      }
+                                    });
                                   },
                                   getEventOptions: getEventOptions,
                                   isGrouped:
@@ -401,18 +461,8 @@ class RoomChat extends HookConsumerWidget {
                             },
                           ),
 
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: 36),
-                              child: Center(
-                                child: controllerData is AsyncLoading
-                                    ? Loading()
-                                    : ElevatedButton(
-                                        onPressed: notifier.loadOlder,
-                                        child: Text("Load More"),
-                                      ),
-                              ),
-                            ),
+                          SliverPadding(
+                            padding: .only(bottom: composerSize.value),
                           ),
                         ],
                       ),
