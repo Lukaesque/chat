@@ -113,28 +113,26 @@ class SelectServerPage extends HookConsumerWidget {
                             decoration: InputDecoration(
                               labelText: "Homeserver URL (e.g. matrix.org)",
                               hintText: "e.g. matrix.org",
-                              focusedBorder: OutlineInputBorder(
-                                borderSide: BorderSide(
-                                  width: hasError.value ? 4 : 2,
-                                  color: hasError.value
-                                      ? theme.colorScheme.error
-                                      : theme.colorScheme.primary,
-                                ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(
-                                  width: hasError.value ? 4 : 2,
-                                  color: hasError.value
-                                      ? theme.colorScheme.error
-                                      : theme.colorScheme.primary,
-                                ),
-                              ),
+                              focusedBorder: hasError.value
+                                  ? OutlineInputBorder(
+                                      borderSide: BorderSide(
+                                        color: theme.colorScheme.error,
+                                      ),
+                                    )
+                                  : null,
+                              enabledBorder: hasError.value
+                                  ? OutlineInputBorder(
+                                      borderSide: BorderSide(
+                                        color: theme.colorScheme.error,
+                                      ),
+                                    )
+                                  : null,
                             ),
                           ),
                         ),
                         IconButton.filled(
                           tooltip: "Confirm homeserver choice",
-                          onPressed: isLoading.value
+                          onPressed: isLoading.value || hasError.value
                               ? null
                               : () => setHomeserver(
                                   Uri.tryParse(homeserverUrl.text),

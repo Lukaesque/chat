@@ -50,7 +50,7 @@ class LoginPage extends HookConsumerWidget {
         );
         isLoggingIn.value = false;
       } else {
-        Navigator.pop(context);
+        Navigator.of(context).pop();
       }
       passwordFocusNode.requestFocus();
       isLoggingIn.value = false;
@@ -60,7 +60,7 @@ class LoginPage extends HookConsumerWidget {
       appBar: Appbar(
         leading: IconButton(
           icon: Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => Navigator.of(context).pop(),
         ),
       ),
       body: AlertDialog(
@@ -81,22 +81,16 @@ class LoginPage extends HookConsumerWidget {
               },
               decoration: InputDecoration(
                 label: Text("Username"),
-                focusedBorder: OutlineInputBorder(
-                  borderSide: BorderSide(
-                    width: hasError.value ? 4 : 2,
-                    color: hasError.value
-                        ? theme.colorScheme.error
-                        : theme.colorScheme.primary,
-                  ),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderSide: BorderSide(
-                    width: hasError.value ? 4 : 2,
-                    color: hasError.value
-                        ? theme.colorScheme.error
-                        : theme.colorScheme.primary,
-                  ),
-                ),
+                focusedBorder: hasError.value
+                    ? OutlineInputBorder(
+                        borderSide: BorderSide(color: theme.colorScheme.error),
+                      )
+                    : null,
+                enabledBorder: hasError.value
+                    ? OutlineInputBorder(
+                        borderSide: BorderSide(color: theme.colorScheme.error),
+                      )
+                    : null,
               ),
               controller: username,
             ),
@@ -113,22 +107,16 @@ class LoginPage extends HookConsumerWidget {
               selectAllOnFocus: true,
               decoration: InputDecoration(
                 label: Text("Password"),
-                focusedBorder: OutlineInputBorder(
-                  borderSide: BorderSide(
-                    width: hasError.value ? 4 : 2,
-                    color: hasError.value
-                        ? theme.colorScheme.error
-                        : theme.colorScheme.primary,
-                  ),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderSide: BorderSide(
-                    width: hasError.value ? 4 : 2,
-                    color: hasError.value
-                        ? theme.colorScheme.error
-                        : theme.colorScheme.primary,
-                  ),
-                ),
+                focusedBorder: hasError.value
+                    ? OutlineInputBorder(
+                        borderSide: BorderSide(color: theme.colorScheme.error),
+                      )
+                    : null,
+                enabledBorder: hasError.value
+                    ? OutlineInputBorder(
+                        borderSide: BorderSide(color: theme.colorScheme.error),
+                      )
+                    : null,
               ),
               controller: password,
               obscureText: true,
@@ -136,7 +124,10 @@ class LoginPage extends HookConsumerWidget {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => tryLogin(), child: Text("Sign In")),
+          TextButton(
+            onPressed: hasError.value ? null : () => tryLogin(),
+            child: Text("Sign In"),
+          ),
         ],
       ),
     );
