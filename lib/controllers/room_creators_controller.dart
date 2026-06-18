@@ -4,16 +4,16 @@ import "package:nexus/models/content/content.dart";
 import "package:nexus/models/content/create.dart";
 import "package:nexus/models/room.dart";
 
-class RoomCreatorsController extends Notifier<IList<String>?> {
+class RoomCreatorsController extends Notifier<IList<String>> {
   final Room room;
   RoomCreatorsController(this.room);
 
   @override
-  IList<String>? build() {
+  IList<String> build() {
     final createRowId = room.state[EventType.create.type]?[""];
     final createEvent = createRowId == null ? null : room.events[createRowId];
 
-    if (createEvent == null) return null;
+    if (createEvent == null) return .new();
 
     final createEventContent = switch (createEvent.content) {
       CreateContent content => content,
@@ -22,12 +22,12 @@ class RoomCreatorsController extends Notifier<IList<String>?> {
 
     return switch (createEventContent?.additionalCreatorIds) {
       IList<String> creators => creators.add(createEvent.sender),
-      _ => [createEvent.sender].toIList(),
+      _ => .new([createEvent.sender]),
     };
   }
 
   static final provider =
-      NotifierProvider.family<RoomCreatorsController, IList<String>?, Room>(
+      NotifierProvider.family<RoomCreatorsController, IList<String>, Room>(
         RoomCreatorsController.new,
       );
 }

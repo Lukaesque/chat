@@ -42,51 +42,37 @@ class PowerLevelController extends Notifier<bool> {
     int powerLevelOf(String userId) =>
         content.users[userId] ?? content.usersDefault;
 
-    //Creators get power level infinite, here marked with null
+    // room creators get power level infinite
     final userLevel = roomCreators?.contains(user) == true
-        ? null
+        ? double.infinity
         : powerLevelOf(user);
 
     return switch (config) {
       EventPowerLevelConfig(:final eventType) =>
-        userLevel == null
-            ? true
-            : (userLevel >=
-                  (content.events[eventType.type] ?? content.eventsDefault)),
+        userLevel >= (content.events[eventType.type] ?? content.eventsDefault),
 
       MembershipActionPowerLevelConfig(:final action, :final targetUser) =>
         switch (action) {
-          .invite => userLevel == null ? true : (userLevel >= content.invite),
+          .invite => userLevel >= content.invite,
 
           .kick =>
-            userLevel == null
-                ? true
-                : (userLevel >= content.kick &&
-                      userLevel > powerLevelOf(targetUser)),
+            userLevel >= content.kick && userLevel > powerLevelOf(targetUser),
 
           .ban =>
-            userLevel == null
-                ? true
-                : (userLevel >= content.ban &&
-                      userLevel > powerLevelOf(targetUser)),
+            userLevel >= content.ban && userLevel > powerLevelOf(targetUser),
 
-          .unban => userLevel == null ? true : (userLevel >= content.ban),
+          .unban => userLevel >= content.ban,
         },
 
       StatePowerLevelConfig(:final eventType) =>
-        userLevel == null
-            ? true
-            : (userLevel >=
-                  (content.events[eventType.type] ?? content.stateDefault)),
+        userLevel >= (content.events[eventType.type] ?? content.stateDefault),
 
       RedactionPowerLevelConfig(:final targetUser) =>
-        userLevel == null
-            ? true
-            : (userLevel >=
-                  (targetUser == user
-                      ? (content.events[EventType.redaction.type] ??
-                            content.eventsDefault)
-                      : content.redact)),
+        userLevel >=
+            (targetUser == user
+                ? (content.events[EventType.redaction.type] ??
+                      content.eventsDefault)
+                : content.redact),
     };
   }
 
