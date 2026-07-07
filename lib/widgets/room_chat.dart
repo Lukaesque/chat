@@ -17,7 +17,7 @@ import "package:nexus/models/event.dart";
 import "package:nexus/models/relation_type.dart";
 import "package:nexus/widgets/composer/composer.dart";
 import "package:nexus/widgets/emoji_picker_button.dart";
-import "package:nexus/widgets/pinned_messages.dart";
+import "package:nexus/widgets/pinned_events_drawer.dart";
 import "package:nexus/widgets/renderers/event.dart";
 import "package:nexus/widgets/member_list.dart";
 import "package:nexus/widgets/room_appbar.dart";
@@ -524,7 +524,10 @@ class RoomChat extends HookConsumerWidget {
               shape: Border(),
               child: memberListOpened.value
                   ? MemberList(roomId)
-                  : PinnedMessages(roomId, getEventOptions: getEventOptions),
+                  : PinnedEventsDrawer(
+                      roomId,
+                      getEventOptions: getEventOptions,
+                    ),
             ),
     );
   }

@@ -6,10 +6,10 @@ import "package:nexus/models/event.dart";
 import "package:nexus/widgets/loading.dart";
 import "package:nexus/widgets/renderers/event.dart";
 
-class PinnedMessages extends HookConsumerWidget {
+class PinnedEventsDrawer extends HookConsumerWidget {
   final String roomId;
   final IList<PopupMenuEntry> Function(Event event)? getEventOptions;
-  const PinnedMessages(this.roomId, {this.getEventOptions, super.key});
+  const PinnedEventsDrawer(this.roomId, {this.getEventOptions, super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
