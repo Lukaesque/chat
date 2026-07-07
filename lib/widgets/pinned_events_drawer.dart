@@ -51,7 +51,8 @@ class PinnedEventsDrawer extends HookConsumerWidget {
               ],
             ),
           ),
-          AsyncData(:final value) => ListView.builder(
+          AsyncData(:final value) ||
+          AsyncLoading(:final value?) => ListView.builder(
             padding: .symmetric(horizontal: 8),
             itemCount: value.length,
             itemBuilder: (context, index) {
