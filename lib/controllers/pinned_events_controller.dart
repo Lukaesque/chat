@@ -7,9 +7,9 @@ import "package:nexus/models/content/content.dart";
 import "package:nexus/models/content/pinned_events.dart";
 import "package:nexus/models/event.dart";
 
-class RoomPinsController extends AsyncNotifier<IList<Event>> {
+class PinnedEventsController extends AsyncNotifier<IList<Event>> {
   final String roomId;
-  RoomPinsController(this.roomId);
+  PinnedEventsController(this.roomId);
 
   @override
   Future<IList<Event>> build() async {
@@ -86,7 +86,7 @@ class RoomPinsController extends AsyncNotifier<IList<Event>> {
   }
 
   static final provider = AsyncNotifierProvider.family
-      .autoDispose<RoomPinsController, IList<Event>, String>(
-        RoomPinsController.new,
+      .autoDispose<PinnedEventsController, IList<Event>, String>(
+        PinnedEventsController.new,
       );
 }

@@ -1,7 +1,7 @@
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/material.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
-import "package:nexus/controllers/room_pins_controller.dart";
+import "package:nexus/controllers/pinned_events_controller.dart";
 import "package:nexus/models/event.dart";
 import "package:nexus/widgets/loading.dart";
 import "package:nexus/widgets/renderers/event.dart";
@@ -13,7 +13,7 @@ class PinnedMessages extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final pinsAsync = ref.watch(RoomPinsController.provider(roomId));
+    final pinsAsync = ref.watch(PinnedEventsController.provider(roomId));
     final theme = Theme.of(context);
 
     return Column(
