@@ -13,97 +13,96 @@ class PinnedEventsDrawer extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final pinsAsync = ref.watch(PinnedEventsController.provider(roomId));
+    final pinsProvider = ref.watch(PinnedEventsController.provider(roomId));
     final theme = Theme.of(context);
 
-    return Column(
-      children: [
-        if (Scaffold.of(context).hasEndDrawer)
-          AppBar(
-            scrolledUnderElevation: 0,
-            leading: Icon(Icons.pin),
-            title: Text("Pinned Messages"),
-            actionsPadding: .only(right: 4),
-            actions: [
-              IconButton(
-                onPressed: Scaffold.of(context).closeEndDrawer,
-                icon: Icon(Icons.close),
-                tooltip: "Close pinned messages",
-              ),
-            ],
-          ),
-        Expanded(
-          child: switch (pinsAsync) {
-            AsyncData(:final value) when value.isEmpty => Center(
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.push_pin_outlined,
-                    size: 48,
-                    color: theme.colorScheme.surfaceContainerHigh,
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    "No pinned messages.",
-                    style: theme.textTheme.headlineSmall,
-                  ),
-                ],
-              ),
+    return Drawer(
+      width: 600,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          scrolledUnderElevation: 0,
+          leading: Icon(Icons.push_pin),
+          title: Text("Pinned Messages"),
+          actionsPadding: .only(right: 4),
+          actions: [
+            IconButton(
+              onPressed: Scaffold.of(context).closeEndDrawer,
+              icon: Icon(Icons.close),
+              tooltip: "Close pinned messages",
             ),
-            AsyncData(:final value) => ListView.builder(
-              padding: .symmetric(vertical: 18),
-              itemCount: value.length,
-              itemBuilder: (context, index) {
-                final event = value[index];
+          ],
+        ),
+        body: switch (pinsProvider) {
+          AsyncData(:final value) when value.isEmpty => Center(
+            child: Column(
+              children: [
+                Icon(
+                  Icons.push_pin_outlined,
+                  size: 48,
+                  color: theme.colorScheme.surfaceContainerHigh,
+                ),
+                SizedBox(height: 12),
+                Text(
+                  "No pinned messages.",
+                  style: theme.textTheme.headlineSmall,
+                ),
+              ],
+            ),
+          ),
+          AsyncData(:final value) => ListView.builder(
+            padding: .symmetric(vertical: 18),
+            itemCount: value.length,
+            itemBuilder: (context, index) {
+              final event = value[index];
 
-                return Card(
-                  margin: .only(bottom: 8),
-                  child: InkWell(
-                    borderRadius: .circular(12),
-                    onTap: () {
-                      Navigator.pop(context);
-                      // TODO: // Close drawer, then scroll to the message
-                    },
-                    child: Padding(
-                      padding: .all(12),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            Icons.push_pin,
-                            size: 16,
-                            color: theme.colorScheme.primary,
+              return Card(
+                margin: .only(bottom: 8),
+                child: InkWell(
+                  borderRadius: .circular(12),
+                  onTap: () {
+                    Navigator.pop(context);
+                    // TODO: // Close drawer, then scroll to the message
+                  },
+                  child: Padding(
+                    padding: .all(12),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.push_pin,
+                          size: 16,
+                          color: theme.colorScheme.primary,
+                        ),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: EventRenderer(
+                            event,
+                            textOnly: true,
+                            maxLines: 2,
+                            isGrouped: false,
+                            getEventOptions: getEventOptions,
                           ),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: EventRenderer(
-                              event,
-                              textOnly: true,
-                              maxLines: 2,
-                              isGrouped: false,
-                              getEventOptions: getEventOptions,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
-                );
-              },
+                ),
+              );
+            },
+          ),
+          AsyncLoading() => Center(child: Loading()),
+          AsyncError(:final error) => Center(
+            child: Column(
+              children: [
+                Icon(Icons.error_outline, color: theme.colorScheme.error),
+                SizedBox(height: 8),
+                Text("$error"),
+              ],
             ),
-            AsyncLoading() => Center(child: Loading()),
-            AsyncError(:final error) => Center(
-              child: Column(
-                children: [
-                  Icon(Icons.error_outline, color: theme.colorScheme.error),
-                  SizedBox(height: 8),
-                  Text("$error"),
-                ],
-              ),
-            ),
-          },
-        ),
-      ],
+          ),
+        },
+      ),
     );
   }
 }
