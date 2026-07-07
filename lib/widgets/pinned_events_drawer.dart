@@ -91,7 +91,7 @@ class PinnedEventsDrawer extends HookConsumerWidget {
               );
             },
           ),
-          AsyncLoading() => Center(child: Loading()),
+          AsyncLoading() => Loading(),
           AsyncError(:final error) => Center(
             child: Column(
               children: [
