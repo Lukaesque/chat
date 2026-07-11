@@ -28,6 +28,7 @@ import "package:nexus/models/requests/report_request.dart";
 import "package:nexus/models/requests/send_event_request.dart";
 import "package:nexus/models/requests/send_message_request.dart";
 import "package:nexus/models/requests/set_membership_request.dart";
+import "package:nexus/models/requests/set_state_request.dart";
 import "package:nexus/models/room.dart";
 import "package:nexus/models/sync_data.dart";
 import "package:nexus/src/third_party/gomuks.g.dart";
@@ -171,6 +172,9 @@ class ClientController extends AsyncNotifier<int> {
 
   Future<Event> sendEvent(SendEventRequest request) async =>
       Event.fromJson(await _sendCommand("send_event", request.toJson()));
+
+  Future<Event> setState(SetStateRequest request) async =>
+      Event.fromJson(await _sendCommand("set_state", request.toJson()));
 
   Future<String?> verify(String recoveryKey) async {
     try {

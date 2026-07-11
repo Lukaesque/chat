@@ -7,6 +7,7 @@ import "package:measure_size/measure_size.dart";
 import "package:nexus/controllers/account_data_controller.dart";
 import "package:nexus/controllers/client_controller.dart";
 import "package:nexus/controllers/client_state_controller.dart";
+import "package:nexus/controllers/pinned_events_controller.dart";
 import "package:nexus/controllers/power_level_controller.dart";
 import "package:nexus/controllers/rooms_controller.dart";
 import "package:nexus/controllers/room_chat_controller.dart";
@@ -249,6 +250,39 @@ class RoomChat extends HookConsumerWidget {
             },
             child: ListTile(leading: Icon(Icons.edit), title: Text("Edit")),
           ),
+        if (ref.watch(
+          PowerLevelController.provider(
+            PowerLevelConfig(eventType: .pinnedEvents, roomId: roomId),
+          ),
+        ))
+          () {
+            final isPinned = ref
+                .watch(PinnedEventsController.provider(roomId))
+                .maybeWhen(
+                  data: (pinnedEvents) =>
+                      pinnedEvents.any((ev) => ev.eventId == event.eventId),
+                  orElse: () => false,
+                );
+
+            return PopupMenuItem(
+              onTap: () async {
+                final notifier = ref.read(
+                  PinnedEventsController.provider(roomId).notifier,
+                );
+                if (isPinned) {
+                  await notifier.removePin(event);
+                } else {
+                  await notifier.addPin(event);
+                }
+              },
+              child: ListTile(
+                leading: Icon(
+                  isPinned ? Icons.push_pin_outlined : Icons.push_pin,
+                ),
+                title: Text(isPinned ? "Unpin Event" : "Pin Event"),
+              ),
+            );
+          }(),
         PopupMenuItem(
           onTap: () async {
             final room = ref.watch(

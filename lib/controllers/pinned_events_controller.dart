@@ -41,22 +41,49 @@ class PinnedEventsController extends AsyncNotifier<IList<Event>> {
     return .new();
   }
 
-  Future<void> togglePin(Event event) async {
+  Future<void> addPin(Event event) async {
     final client = ref.read(ClientController.provider.notifier);
     final current = await future;
 
-    final updatedPinnedIds = current.any((e) => e.eventId == event.eventId)
-        ? current
-              .where((e) => e.eventId != event.eventId)
-              .map((e) => e.eventId)
-              .toList()
-        : [...current.map((e) => e.eventId), event.eventId];
+    if (current.any((ev) => ev.eventId == event.eventId)) {
+      return;
+    }
 
-    await client.sendEvent(
+    final updatedPinnedIds = [
+      ...current.map((ev) => ev.eventId),
+      event.eventId,
+    ];
+
+    await client.setState(
       .new(
         roomId: roomId,
         type: EventType.pinnedEvents.type,
-        stateKey: "",
+        stateKey:
+            "", //The empty string stands for m.room.pinned_events according to matrix spec.
+        content: {"pinned": updatedPinnedIds},
+      ),
+    );
+  }
+
+  Future<void> removePin(Event event) async {
+    final client = ref.read(ClientController.provider.notifier);
+    final current = await future;
+
+    if (!current.any((ev) => ev.eventId == event.eventId)) {
+      return;
+    }
+
+    final updatedPinnedIds = [
+      ...current
+          .where((ev) => ev.eventId != event.eventId)
+          .map((ev) => ev.eventId),
+    ];
+
+    await client.setState(
+      .new(
+        roomId: roomId,
+        type: EventType.pinnedEvents.type,
+        stateKey: "", //The empty string stands for m.room.pinned_events according to matrix spec.
         content: {"pinned": updatedPinnedIds},
       ),
     );
