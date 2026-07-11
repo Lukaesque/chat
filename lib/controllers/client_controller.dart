@@ -173,8 +173,8 @@ class ClientController extends AsyncNotifier<int> {
   Future<Event> sendEvent(SendEventRequest request) async =>
       Event.fromJson(await _sendCommand("send_event", request.toJson()));
 
-  Future<Event> setState(SetStateRequest request) async =>
-      Event.fromJson(await _sendCommand("set_state", request.toJson()));
+  Future<String?> setState(SetStateRequest request) async =>
+      await _sendCommand("set_state", request.toJson());
 
   Future<String?> verify(String recoveryKey) async {
     try {
