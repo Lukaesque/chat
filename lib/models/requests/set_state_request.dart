@@ -11,7 +11,11 @@ abstract class SetStateRequest with _$SetStateRequest {
     required String type,
     required String stateKey,
     required Content content,
-    @JsonKey(name: "delay_ms") @MSDuration() @Default(null) Duration? delay,
+
+    @JsonKey(name: "delay_ms", includeIfNull: false)
+    @MSDuration()
+    @Default(null)
+    Duration? delay,
   }) = _SetStateRequest;
 
   factory SetStateRequest.fromJson(Map<String, Object?> json) =>
