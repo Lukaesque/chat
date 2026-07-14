@@ -18,7 +18,7 @@ class PinnedEventsDrawer extends HookConsumerWidget {
     final theme = Theme.of(context);
 
     return Drawer(
-      width: 600,
+      width: 400,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
