@@ -1,4 +1,5 @@
 import "package:freezed_annotation/freezed_annotation.dart";
+import "package:nexus/models/content/content.dart";
 part "set_state_request.freezed.dart";
 part "set_state_request.g.dart";
 
@@ -8,7 +9,7 @@ abstract class SetStateRequest with _$SetStateRequest {
     required String roomId,
     required String type,
     required String stateKey,
-    required Map<String, dynamic> content,
+    required Content content,
     @Default(0) int delayMs,
   }) = _SetStateRequest;
 

@@ -42,52 +42,45 @@ class PinnedEventsController extends AsyncNotifier<IList<Event>> {
   }
 
   Future<void> addPin(Event event) async {
-    final client = ref.read(ClientController.provider.notifier);
     final current = await future;
 
-    if (current.any((ev) => ev.eventId == event.eventId)) {
-      return;
-    }
-
-    final updatedPinnedIds = [
-      ...current.map((ev) => ev.eventId),
-      event.eventId,
-    ];
-
-    await client.setState(
+    return setPinned(
       .new(
-        roomId: roomId,
-        type: EventType.pinnedEvents.type,
-        stateKey:
-            "", //The empty string stands for m.room.pinned_events according to matrix spec.
-        content: {"pinned": updatedPinnedIds},
+        pinnedEvents: .new(
+          current
+              .map((element) => element.eventId)
+              .toIList()
+              .add(event.eventId),
+        ),
       ),
     );
   }
 
   Future<void> removePin(Event event) async {
-    final client = ref.read(ClientController.provider.notifier);
     final current = await future;
 
-    if (!current.any((ev) => ev.eventId == event.eventId)) {
-      return;
-    }
-
-    final updatedPinnedIds = [
-      ...current
-          .where((ev) => ev.eventId != event.eventId)
-          .map((ev) => ev.eventId),
-    ];
-
-    await client.setState(
+    return setPinned(
       .new(
-        roomId: roomId,
-        type: EventType.pinnedEvents.type,
-        stateKey: "", //The empty string stands for m.room.pinned_events according to matrix spec.
-        content: {"pinned": updatedPinnedIds},
+        pinnedEvents: .new(
+          current
+              .map((element) => element.eventId)
+              .toIList()
+              .remove(event.eventId),
+        ),
       ),
     );
   }
+
+  Future<void> setPinned(PinnedEventsContent content) => ref
+      .read(ClientController.provider.notifier)
+      .setState(
+        .new(
+          roomId: roomId,
+          type: EventType.pinnedEvents.type,
+          stateKey: "",
+          content: content,
+        ),
+      );
 
   static final provider = AsyncNotifierProvider.family
       .autoDispose<PinnedEventsController, IList<Event>, String>(
