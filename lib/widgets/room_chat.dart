@@ -7,7 +7,7 @@ import "package:measure_size/measure_size.dart";
 import "package:nexus/controllers/account_data_controller.dart";
 import "package:nexus/controllers/client_controller.dart";
 import "package:nexus/controllers/client_state_controller.dart";
-import "package:nexus/controllers/pinned_events_controller.dart";
+import "package:nexus/controllers/pinned_ids_controller.dart";
 import "package:nexus/controllers/power_level_controller.dart";
 import "package:nexus/controllers/rooms_controller.dart";
 import "package:nexus/controllers/room_chat_controller.dart";
@@ -178,13 +178,6 @@ class RoomChat extends HookConsumerWidget {
       final danger = theme.colorScheme.error;
       final isSentByMe = event.sender == userId;
 
-      final isPinned = ref
-          .watch(PinnedEventsController.provider(roomId))
-          .whenOrNull(
-            data: (pinnedEvents) =>
-                pinnedEvents.any((ev) => ev.eventId == event.eventId),
-          );
-
       return [
         if (ref.watch(
           PowerLevelController.provider(
@@ -262,29 +255,30 @@ class RoomChat extends HookConsumerWidget {
             .state(eventType: .pinnedEvents, roomId: roomId),
           ),
         ))
-          PopupMenuItem(
-            enabled: isPinned != null,
-            onTap: isPinned == null
-                ? null
-                : () async {
-                    try {
-                      final notifier = ref.read(
-                        PinnedEventsController.provider(roomId).notifier,
-                      );
-                      if (isPinned) {
-                        await notifier.removePin(event);
-                      } else {
-                        await notifier.addPin(event);
-                      }
-                    } catch (error, stackTrace) {
-                      showError(error, stackTrace);
-                    }
-                  },
-            child: ListTile(
-              leading: Icon(Icons.push_pin),
-              title: Text(isPinned == true ? "Unpin Event" : "Pin Event"),
+          switch (ref
+              .watch(PinnedIdsController.provider(roomId))
+              .contains(event.eventId)) {
+            bool isPinned => PopupMenuItem(
+              onTap: () async {
+                try {
+                  final notifier = ref.read(
+                    PinnedIdsController.provider(roomId).notifier,
+                  );
+                  if (isPinned) {
+                    await notifier.removePin(event.eventId);
+                  } else {
+                    await notifier.addPin(event.eventId);
+                  }
+                } catch (error, stackTrace) {
+                  showError(error, stackTrace);
+                }
+              },
+              child: ListTile(
+                leading: Icon(Icons.push_pin),
+                title: Text(isPinned == true ? "Unpin Event" : "Pin Event"),
+              ),
             ),
-          ),
+          },
         PopupMenuItem(
           onTap: () async {
             final room = ref.watch(
