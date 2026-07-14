@@ -264,6 +264,7 @@ class RoomChat extends HookConsumerWidget {
           ),
         ))
           PopupMenuItem(
+            enabled: isPinned != null,
             onTap: isPinned == null
                 ? null
                 : () async {
