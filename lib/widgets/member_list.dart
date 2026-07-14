@@ -143,8 +143,8 @@ class MemberList extends HookConsumerWidget {
                                   if (member.content
                                       case MembershipContent content) {
                                     showModalBottomSheet(
-                                      constraints: BoxConstraints.loose(
-                                        Size(
+                                      constraints: .loose(
+                                        .new(
                                           500,
                                           (context.size?.height ?? 1000) - 80,
                                         ),
