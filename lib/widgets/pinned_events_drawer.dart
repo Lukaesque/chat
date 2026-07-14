@@ -9,8 +9,14 @@ import "package:nexus/widgets/renderers/event.dart";
 
 class PinnedEventsDrawer extends HookConsumerWidget {
   final String roomId;
-  final IList<PopupMenuEntry> Function(Event event)? getEventOptions;
-  const PinnedEventsDrawer(this.roomId, {this.getEventOptions, super.key});
+  final IList<PopupMenuEntry> Function(Event event) getEventOptions;
+  final Future<void> Function(String eventId) jumpToId;
+  const PinnedEventsDrawer(
+    this.roomId, {
+    required this.getEventOptions,
+    required this.jumpToId,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -60,13 +66,16 @@ class PinnedEventsDrawer extends HookConsumerWidget {
                 borderRadius: .circular(12),
                 onTap: () {
                   Navigator.pop(context);
-                  // TODO: // Close drawer, then scroll to the message
+                  jumpToId(event.eventId);
                 },
-                child: EventRenderer(
-                  event,
-                  maxLines: 2,
-                  isGrouped: false,
-                  getEventOptions: getEventOptions,
+                child: Padding(
+                  padding: .symmetric(vertical: 4),
+                  child: EventRenderer(
+                    event,
+                    maxLines: 2,
+                    isGrouped: false,
+                    getEventOptions: getEventOptions,
+                  ),
                 ),
               );
             },

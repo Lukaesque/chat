@@ -81,6 +81,27 @@ class RoomChat extends HookConsumerWidget {
 
     final topEventBeforeLoad = useState<String?>(null);
 
+    Future<void> jumpToId(String eventId) async {
+      final index = controllerData.value?.indexWhere(
+        (element) => element.eventId == eventId,
+      );
+      if (index == null) return;
+
+      listController.value.animateToItem(
+        index: index,
+        scrollController: scrollController,
+        alignment: 0.5,
+        duration: (_) => .new(milliseconds: 700),
+        curve: (_) => Curves.easeInOut,
+      );
+      highlightedEvent.value = eventId;
+      await Future.delayed(.new(seconds: 1), () {
+        if (highlightedEvent.value == eventId) {
+          highlightedEvent.value = null;
+        }
+      });
+    }
+
     Future<void> loadOlder() async {
       if (controllerData case AsyncData(:final value?)) {
         topEventBeforeLoad.value = value.firstOrNull?.eventId;
@@ -414,7 +435,11 @@ class RoomChat extends HookConsumerWidget {
     }
 
     return Scaffold(
-      endDrawer: PinnedEventsDrawer(roomId, getEventOptions: getEventOptions),
+      endDrawer: PinnedEventsDrawer(
+        roomId,
+        getEventOptions: getEventOptions,
+        jumpToId: jumpToId,
+      ),
       body: Builder(
         builder: (middleContext) => Scaffold(
           endDrawer: showMembersByDefault ? null : MemberList(roomId),
@@ -468,30 +493,8 @@ class RoomChat extends HookConsumerWidget {
                                   return HighlightWrapper(
                                     EventRenderer(
                                       event,
-                                      onTapReply: () async {
-                                        final replyId = event.replyTo;
-                                        listController.value.animateToItem(
-                                          index: value.indexWhere(
-                                            (element) =>
-                                                element.eventId == replyId,
-                                          ),
-                                          scrollController: scrollController,
-                                          alignment: 0.5,
-                                          duration: (_) =>
-                                              .new(milliseconds: 700),
-                                          curve: (_) => Curves.easeInOut,
-                                        );
-                                        highlightedEvent.value = replyId;
-                                        await Future.delayed(
-                                          .new(seconds: 1),
-                                          () {
-                                            if (highlightedEvent.value ==
-                                                replyId) {
-                                              highlightedEvent.value = null;
-                                            }
-                                          },
-                                        );
-                                      },
+                                      onTapReply: () =>
+                                          jumpToId(event.replyTo!),
                                       getEventOptions: getEventOptions,
                                       isGrouped:
                                           previousEvent?.content
