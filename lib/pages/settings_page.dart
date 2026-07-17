@@ -172,29 +172,33 @@ class SettingsPage extends ConsumerWidget {
                               spacing: 12,
                               children: [
                                 SvgPicture.asset("assets/icon.svg", width: 64),
-                                Column(
-                                  crossAxisAlignment: .start,
-                                  children: [
-                                    Row(
-                                      spacing: 4,
-                                      children: [
-                                        Text(
-                                          "Nexus",
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.headlineMedium,
-                                        ),
-                                        Text("(${packageInfo.version})"),
-                                      ],
-                                    ),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: .start,
+                                    children: [
+                                      Wrap(
+                                        crossAxisAlignment: .center,
+                                        spacing: 4,
+                                        children: [
+                                          Text(
+                                            "Nexus",
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.headlineMedium,
+                                          ),
+                                          Text("(${packageInfo.version})"),
+                                        ],
+                                      ),
 
-                                    Text(
-                                      "A simple and user-friendly Matrix client.",
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.titleMedium,
-                                    ),
-                                  ],
+                                      Text(
+                                        "A simple and user-friendly Matrix client",
+                                        overflow: .ellipsis,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.titleMedium,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
