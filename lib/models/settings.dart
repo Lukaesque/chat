@@ -7,7 +7,6 @@ part "settings.g.dart";
 abstract class Settings with _$Settings {
   const factory Settings({
     @Default(ThemeMode.light) ThemeMode theme,
-    @Default(true) bool useClientSideGenerations,
     @Default(false) bool useSystemFont,
   }) = _Settings;
 

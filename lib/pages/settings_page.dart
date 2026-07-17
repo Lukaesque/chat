@@ -49,21 +49,6 @@ class SettingsPage extends ConsumerWidget {
                   ),
                 ),
                 Setting(
-                  title: "Use Client Side Decorations",
-                  description:
-                      "On desktop, toggle between client-side or server-side decorations",
-                  builder: (title, description) => SwitchListTile(
-                    title: Text(title),
-                    secondary: Icon(Icons.border_top),
-                    subtitle: Text(description),
-                    value: settings.useClientSideGenerations,
-                    onChanged: (value) => ref
-                        .watch(SettingsController.provider.notifier)
-                        .set(settings.copyWith(useClientSideGenerations: value))
-                        .onError(showError),
-                  ),
-                ),
-                Setting(
                   title: "Use System Font",
                   description:
                       "Use the system's sans and emoji fonts, instead of Flutter's bundled fonts. Turn this off if you are having issues rendering emoji.",

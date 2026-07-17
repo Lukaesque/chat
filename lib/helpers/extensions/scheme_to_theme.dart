@@ -1,7 +1,7 @@
 import "package:flutter/material.dart";
 
 extension SchemeToTheme on ColorScheme {
-  ThemeData get theme => .from(colorScheme: this).copyWith(
+  ThemeData getTheme(bool useDefaultFont) => .from(colorScheme: this).copyWith(
     cardTheme: .new(color: primaryContainer),
     popupMenuTheme: .new(
       shape: RoundedRectangleBorder(borderRadius: .circular(16)),
@@ -11,10 +11,12 @@ extension SchemeToTheme on ColorScheme {
       titleSpacing: 0,
       backgroundColor: surfaceContainerLow,
     ),
-    textTheme: ThemeData(
-      fontFamilyFallback: ["sans", "emoji"],
-      brightness: brightness,
-    ).textTheme,
+    textTheme: useDefaultFont
+        ? null
+        : ThemeData(
+            fontFamilyFallback: ["sans", "emoji"],
+            brightness: brightness,
+          ).textTheme,
     inputDecorationTheme: const InputDecorationTheme(
       border: OutlineInputBorder(),
     ),

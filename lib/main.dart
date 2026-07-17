@@ -8,6 +8,7 @@ import "package:nexus/controllers/client_controller.dart";
 import "package:nexus/controllers/client_state_controller.dart";
 import "package:nexus/controllers/header_controller.dart";
 import "package:nexus/controllers/multi_provider_controller.dart";
+import "package:nexus/controllers/settings_controller.dart";
 import "package:nexus/controllers/shared_prefs_controller.dart";
 import "package:nexus/helpers/extensions/better_when.dart";
 import "package:nexus/helpers/extensions/scheme_to_theme.dart";
@@ -90,20 +91,43 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DynamicColorBuilder(
-    builder: (lightDynamic, darkDynamic) => MaterialApp(
-      navigatorKey: navigatorKey,
-      debugShowCheckedModeBanner: false,
-      // Use indigo to work around bugs in theme generation
-      theme: (lightDynamic ?? ColorScheme.fromSeed(seedColor: Colors.indigo))
-          .theme,
-      darkTheme:
-          (darkDynamic ??
-                  ColorScheme.fromSeed(
-                    seedColor: Colors.indigo,
-                    brightness: Brightness.dark,
-                  ))
-              .theme,
-      home: Scaffold(
+    builder: (lightDynamic, darkDynamic) => Consumer(
+      builder: (context, ref, child) => MaterialApp(
+        navigatorKey: navigatorKey,
+        debugShowCheckedModeBanner: false,
+        // Use indigo to work around bugs in theme generation
+        theme: (lightDynamic ?? ColorScheme.fromSeed(seedColor: Colors.indigo))
+            .getTheme(
+              ref
+                  .watch(SettingsController.provider)
+                  .maybeWhen(
+                    orElse: () => true,
+                    data: (settings) => settings.useSystemFont,
+                  ),
+            ),
+        darkTheme:
+            (darkDynamic ??
+                    ColorScheme.fromSeed(
+                      seedColor: Colors.indigo,
+                      brightness: Brightness.dark,
+                    ))
+                .getTheme(
+                  ref
+                      .watch(SettingsController.provider)
+                      .maybeWhen(
+                        orElse: () => true,
+                        data: (settings) => settings.useSystemFont,
+                      ),
+                ),
+        themeMode: ref
+            .watch(SettingsController.provider)
+            .maybeWhen(
+              data: (settings) => settings.theme,
+              orElse: () => ThemeMode.system,
+            ),
+        home: child,
+      ),
+      child: Scaffold(
         body: Consumer(
           builder: (_, ref, _) => ref
               .watch(
