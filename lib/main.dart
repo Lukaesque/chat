@@ -96,17 +96,31 @@ class App extends StatelessWidget {
         navigatorKey: navigatorKey,
         debugShowCheckedModeBanner: false,
         // Use indigo to work around bugs in theme generation
-        theme: (lightDynamic ?? ColorScheme.fromSeed(seedColor: Colors.indigo))
-            .getTheme(
-              ref
-                  .watch(SettingsController.provider)
-                  .maybeWhen(
-                    orElse: () => true,
-                    data: (settings) => settings.useSystemFont,
-                  ),
-            ),
+        theme:
+            (ref
+                        .watch(SettingsController.provider)
+                        .maybeWhen(
+                          orElse: () => lightDynamic,
+                          data: (settings) =>
+                              settings.useDynamicTheming ? lightDynamic : null,
+                        ) ??
+                    ColorScheme.fromSeed(seedColor: Colors.indigo))
+                .getTheme(
+                  ref
+                      .watch(SettingsController.provider)
+                      .maybeWhen(
+                        orElse: () => true,
+                        data: (settings) => settings.useSystemFont,
+                      ),
+                ),
         darkTheme:
-            (darkDynamic ??
+            (ref
+                        .watch(SettingsController.provider)
+                        .maybeWhen(
+                          orElse: () => darkDynamic,
+                          data: (settings) =>
+                              settings.useDynamicTheming ? darkDynamic : null,
+                        ) ??
                     ColorScheme.fromSeed(
                       seedColor: Colors.indigo,
                       brightness: Brightness.dark,

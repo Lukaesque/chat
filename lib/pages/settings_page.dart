@@ -1,3 +1,5 @@
+import "dart:io";
+
 import "package:collection/collection.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/material.dart";
@@ -36,7 +38,7 @@ class SettingsPage extends ConsumerWidget {
                   description:
                       "Toggle between Light Mode, Dark Mode, and System themes.",
                   builder: (title, description) => DialogListTile<ThemeMode>(
-                    icon: Icon(Icons.palette),
+                    icon: Icon(Icons.contrast),
                     title: title,
                     subtitle: Text(description),
                     initialValue: settings.theme,
@@ -46,6 +48,27 @@ class SettingsPage extends ConsumerWidget {
                         .watch(SettingsController.provider.notifier)
                         .set(settings.copyWith(theme: value))
                         .onError(showError),
+                  ),
+                ),
+                Setting(
+                  title: "Use Dynamic Theme",
+                  description:
+                      "Toggle on or off Dynamic Theme. Only available on Android, Linux, Windows, or MacOS.",
+                  builder: (title, description) => SwitchListTile(
+                    title: Text(title),
+                    subtitle: Text(description),
+                    secondary: Icon(Icons.palette),
+                    value: settings.useDynamicTheming,
+                    onChanged:
+                        (Platform.isAndroid ||
+                            Platform.isLinux ||
+                            Platform.isMacOS ||
+                            Platform.isWindows)
+                        ? (value) => ref
+                              .watch(SettingsController.provider.notifier)
+                              .set(settings.copyWith(useDynamicTheming: value))
+                              .onError(showError)
+                        : null,
                   ),
                 ),
                 Setting(
@@ -118,19 +141,37 @@ class SettingsPage extends ConsumerWidget {
                                       context,
                                     ).colorScheme.primaryContainer,
                                     itemCount: categories.length,
-                                    onTap: (index) =>
-                                        Navigator.of(context).push(
-                                          MaterialPageRoute(
-                                            builder: (context) => Scaffold(
-                                              appBar: AppBar(
-                                                title: Text(
-                                                  categories[index].title,
-                                                ),
-                                              ),
-                                              body: ListView(),
+                                    onTap: (index) => Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) => Scaffold(
+                                          appBar: AppBar(
+                                            title: Text(
+                                              categories[index].title,
                                             ),
                                           ),
+                                          body: SuperListView(
+                                            padding: .symmetric(
+                                              vertical: 12,
+                                              horizontal: 8,
+                                            ),
+                                            children: buildCategories(settings)
+                                                .values
+                                                .flattenedToList[selected.value]
+                                                .settings
+                                                .map(
+                                                  (setting) => Padding(
+                                                    padding: .only(bottom: 4),
+                                                    child: setting.builder(
+                                                      setting.title,
+                                                      setting.description,
+                                                    ),
+                                                  ),
+                                                )
+                                                .toList(),
+                                          ),
                                         ),
+                                      ),
+                                    ),
                                     itemBuilder: (context, index) => ListTile(
                                       leading: Icon(categories[index].icon),
                                       title: Text(categories[index].title),

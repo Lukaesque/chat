@@ -35,6 +35,7 @@ class DialogListTile<T> extends ConsumerWidget {
         enabledBorder: InputBorder.none,
       ),
       child: ListTile(
+        enabled: onChanged != null,
         onTap: () => showDialog(
           context: context,
           builder: (context) => RadioDialog<T>(
@@ -57,6 +58,7 @@ class DialogListTile<T> extends ConsumerWidget {
           label: Text(
             field.value == null ? "None" : getName(field.value as T),
             overflow: TextOverflow.ellipsis,
+            style: onChanged == null ? .new(color: Colors.grey) : null,
           ),
         ),
       ),
