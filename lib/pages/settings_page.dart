@@ -75,22 +75,6 @@ class SettingsPage extends ConsumerWidget {
                         : null,
                   ),
                 ),
-                Setting(
-                  title: "Use System Font",
-                  icon: Icons.abc,
-                  description:
-                      "Use the system's sans and emoji fonts, instead of Flutter's bundled fonts. Turn this off if you are having issues rendering emoji.",
-                  builder: (title, description, icon) => SwitchListTile(
-                    title: Text(title),
-                    subtitle: Text(description),
-                    secondary: Icon(icon),
-                    value: settings.useSystemFont,
-                    onChanged: (value) => ref
-                        .watch(SettingsController.provider.notifier)
-                        .set(settings.copyWith(useSystemFont: value))
-                        .onError(showError),
-                  ),
-                ),
               ]),
             ),
           ]),

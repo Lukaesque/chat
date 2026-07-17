@@ -8,7 +8,6 @@ abstract class Settings with _$Settings {
   const factory Settings({
     @Default(ThemeMode.system) ThemeMode theme,
     @Default(true) bool useDynamicTheming,
-    @Default(true) bool useSystemFont,
   }) = _Settings;
 
   factory Settings.fromJson(Map<String, Object?> json) =>

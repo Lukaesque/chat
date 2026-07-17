@@ -105,14 +105,7 @@ class App extends StatelessWidget {
                               settings.useDynamicTheming ? lightDynamic : null,
                         ) ??
                     ColorScheme.fromSeed(seedColor: Colors.indigo))
-                .getTheme(
-                  ref
-                      .watch(SettingsController.provider)
-                      .maybeWhen(
-                        orElse: () => true,
-                        data: (settings) => settings.useSystemFont,
-                      ),
-                ),
+                .theme,
         darkTheme:
             (ref
                         .watch(SettingsController.provider)
@@ -125,14 +118,7 @@ class App extends StatelessWidget {
                       seedColor: Colors.indigo,
                       brightness: Brightness.dark,
                     ))
-                .getTheme(
-                  ref
-                      .watch(SettingsController.provider)
-                      .maybeWhen(
-                        orElse: () => true,
-                        data: (settings) => settings.useSystemFont,
-                      ),
-                ),
+                .theme,
         themeMode: ref
             .watch(SettingsController.provider)
             .maybeWhen(
