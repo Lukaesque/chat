@@ -5,7 +5,7 @@ publish_to: none
 
 flutter:
   fonts:
-    - family: Fallback Emoji
+    - family: fallback-emoji
       fonts:
         - asset: assets/fonts/NotoColorEmoji-Regular.ttf
   assets:
