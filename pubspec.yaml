@@ -4,6 +4,10 @@ version: 0.1.0
 publish_to: none
 
 flutter:
+  fonts:
+    - family: Fallback Emoji
+      fonts:
+        - asset: assets/fonts/NotoColorEmoji-Regular.ttf
   assets:
     - assets/
   uses-material-design: true

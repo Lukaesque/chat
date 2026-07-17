@@ -13,7 +13,7 @@ extension SchemeToTheme on ColorScheme {
     ),
     textTheme: useSystemFont
         ? ThemeData(
-            fontFamilyFallback: ["Noto Color Emoji", "sans", "emoji"],
+            fontFamilyFallback: ["Fallback Emoji", "sans", "emoji"],
             brightness: brightness,
           ).textTheme
         : null,
