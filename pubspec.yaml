@@ -7,7 +7,10 @@ flutter:
   fonts:
     - family: fallback-emoji
       fonts:
-        - asset: assets/fonts/NotoColorEmoji-Regular.ttf
+        - asset: assets/fonts/NotoColorEmoji.ttf
+    - family: fallback-sans
+      fonts:
+        - asset: assets/fonts/Roboto.ttf
   assets:
     - assets/
   uses-material-design: true
