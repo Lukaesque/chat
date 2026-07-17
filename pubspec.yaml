@@ -75,6 +75,7 @@ dependencies:
       path: packages/navigation_rail_m3e
   m3e_card_list: ^0.1.0
   xdg_directories: ^1.1.0
+  package_info_plus: ^9.0.1
   
 dev_dependencies:
   build_runner: 2.15.0
