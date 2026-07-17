@@ -12,7 +12,7 @@ extension SchemeToTheme on ColorScheme {
       backgroundColor: surfaceContainerLow,
     ),
     textTheme: ThemeData(
-      fontFamilyFallback: ["sans", "emoji", "Roboto", "font-fallback"],
+      fontFamilyFallback: ["Roboto", "font-fallback"],
       brightness: brightness,
     ).textTheme,
     inputDecorationTheme: const InputDecorationTheme(
