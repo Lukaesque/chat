@@ -77,6 +77,30 @@ class SettingsPage extends ConsumerWidget {
                 ),
               ]),
             ),
+            .new(
+              title: "Behavior",
+              icon: Icons.psychology,
+              settings: .new([
+                Setting(
+                  title: "Linux Mobile Mode",
+                  description:
+                      "Enables some fixes for Linux mobile, e.g. disabling dragging appbar for moving window.",
+                  icon: Icons.construction,
+                  builder: (title, description, icon) => SwitchListTile(
+                    title: Text(title),
+                    subtitle: Text(description),
+                    secondary: Icon(icon),
+                    value: settings.linuxMobileMode,
+                    onChanged: Platform.isLinux
+                        ? (value) => ref
+                              .watch(SettingsController.provider.notifier)
+                              .set(settings.copyWith(linuxMobileMode: value))
+                              .onError(showError)
+                        : null,
+                  ),
+                ),
+              ]),
+            ),
           ]),
         });
 
