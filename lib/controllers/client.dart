@@ -20,8 +20,8 @@ import "package:nexus/models/requests/get_event.dart";
 import "package:nexus/models/requests/get_related_events.dart";
 import "package:nexus/models/requests/get_room_state.dart";
 import "package:nexus/models/requests/join_room.dart";
-import "package:nexus/models/requests/login.dart";
 import "package:nexus/models/profile.dart";
+import "package:nexus/models/requests/oauth/register_client.dart";
 import "package:nexus/models/requests/paginate.dart";
 import "package:nexus/models/requests/redact_event.dart";
 import "package:nexus/models/requests/report.dart";
@@ -275,14 +275,11 @@ class ClientController extends AsyncNotifier<int> {
     });
   }
 
-  Future<String?> login(LoginRequest login) async {
-    try {
-      await _sendCommand("login", login.toJson());
-      return null;
-    } catch (error) {
-      return error.toString();
-    }
-  }
+  Future<String> registerClient(OAuthRegisterClientRequest request) async =>
+      (await _sendCommand(
+        "oauth_register_client",
+        request.toJson(),
+      ))["client_id"];
 
   Future<Uri?> discoverHomeserver(Uri homeserver) async {
     try {
