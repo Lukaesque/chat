@@ -7,7 +7,7 @@ part "register_client.g.dart";
 abstract class OAuthRegisterClientRequest with _$OAuthRegisterClientRequest {
   const factory OAuthRegisterClientRequest({
     required Uri homeserverUrl,
-    ApplicationType? applicationType,
+    @Default(ApplicationType.web) ApplicationType applicationType,
     String? clientName,
     required Uri clientUri,
     Uri? logoUri,

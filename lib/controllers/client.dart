@@ -15,12 +15,14 @@ import "package:nexus/controllers/top_level_spaces.dart";
 import "package:nexus/helpers/extensions/gomuks_buffer.dart";
 import "package:nexus/main.dart";
 import "package:nexus/models/event.dart";
+import "package:nexus/models/oauth_auth_code_response.dart";
 import "package:nexus/models/paginate.dart";
 import "package:nexus/models/requests/get_event.dart";
 import "package:nexus/models/requests/get_related_events.dart";
 import "package:nexus/models/requests/get_room_state.dart";
 import "package:nexus/models/requests/join_room.dart";
 import "package:nexus/models/profile.dart";
+import "package:nexus/models/requests/oauth/get_auth_url.dart";
 import "package:nexus/models/requests/oauth/register_client.dart";
 import "package:nexus/models/requests/paginate.dart";
 import "package:nexus/models/requests/redact_event.dart";
@@ -280,6 +282,11 @@ class ClientController extends AsyncNotifier<int> {
         "oauth_register_client",
         request.toJson(),
       ))["client_id"];
+
+  Future<OAuthAuthCodeResponse> getAuthUrl(OAuthGetAuthUrl request) async =>
+      .fromJson(
+        await _sendCommand("oauth_get_authorization_url", request.toJson()),
+      );
 
   Future<Uri?> discoverHomeserver(Uri homeserver) async {
     try {

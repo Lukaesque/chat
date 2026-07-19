@@ -5,6 +5,9 @@ import "package:nexus/controllers/shared_prefs.dart";
 class ClientIdController extends AsyncNotifier<String> {
   static const prefString = "client_id";
 
+  final Uri homeserver;
+  ClientIdController(this.homeserver);
+
   @override
   Future<String> build() async {
     final prefs = await ref.watch(SharedPrefsController.provider.future);
@@ -16,8 +19,17 @@ class ClientIdController extends AsyncNotifier<String> {
         .watch(ClientController.provider.notifier)
         .registerClient(
           .new(
-            homeserverUrl: Uri.https("matrix.federated.nexus"),
+            clientName: "Nexus",
+            applicationType: .native,
+            grantTypes: .new([.authorizationCode, .refreshToken]),
+            responseTypes: .new([.code]),
+            logoUri: Uri.https(
+              "nexus.federated.nexus",
+              "raw/branch/main/assets/mobile.svg",
+            ),
+            homeserverUrl: homeserver,
             clientUri: Uri.https("nexus.federated.nexus"),
+            redirectUris: .new([.https("nexus.federated.nexus")]),
           ),
         );
 
@@ -26,8 +38,6 @@ class ClientIdController extends AsyncNotifier<String> {
     return fetched;
   }
 
-  static final provider =
-      AsyncNotifierProvider.autoDispose<ClientIdController, String>(
-        ClientIdController.new,
-      );
+  static final provider = AsyncNotifierProvider.autoDispose
+      .family<ClientIdController, String, Uri>(ClientIdController.new);
 }

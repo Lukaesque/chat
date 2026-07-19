@@ -2,10 +2,11 @@ import "package:flutter/material.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:flutter_svg/flutter_svg.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
+import "package:nexus/controllers/auth_url.dart";
 import "package:nexus/controllers/client.dart";
 import "package:nexus/helpers/launch_helper.dart";
+import "package:nexus/main.dart";
 import "package:nexus/models/homeserver.dart";
-import "package:nexus/pages/login.dart";
 import "package:nexus/widgets/appbar.dart";
 import "package:nexus/widgets/divider_text.dart";
 
@@ -32,7 +33,7 @@ class SelectServerPage extends HookConsumerWidget {
         final newUrl = newHomeserver == null
             ? null
             : await ref
-                  .watch(ClientController.provider.notifier)
+                  .read(ClientController.provider.notifier)
                   .discoverHomeserver(newHomeserver);
 
         if (context.mounted) {
@@ -47,11 +48,18 @@ class SelectServerPage extends HookConsumerWidget {
               ),
             );
           } else {
-            await Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => LoginPage(homeserver: newUrl)),
+            final authUrl = await ref.read(
+              AuthUrlController.provider(newUrl).future,
             );
+
+            print(authUrl);
+            // await Navigator.of(context).push(
+            //   MaterialPageRoute(builder: (_) => LoginPage(homeserver: newUrl)),
+            // );
           }
         }
+      } catch (error, stackTrace) {
+        showError(error, stackTrace);
       } finally {
         isLoading.value = false;
       }
