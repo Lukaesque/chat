@@ -52,7 +52,7 @@ class SelectServerPage extends HookConsumerWidget {
               AuthUrlController.provider(newUrl).future,
             );
 
-            print(authUrl);
+            await ref.watch(LaunchHelper.provider).launchUrl(authUrl.url);
             // await Navigator.of(context).push(
             //   MaterialPageRoute(builder: (_) => LoginPage(homeserver: newUrl)),
             // );
