@@ -22,6 +22,7 @@ import "package:nexus/models/requests/get_related_events.dart";
 import "package:nexus/models/requests/get_room_state.dart";
 import "package:nexus/models/requests/join_room.dart";
 import "package:nexus/models/profile.dart";
+import "package:nexus/models/requests/oauth/exchange_token.dart";
 import "package:nexus/models/requests/oauth/get_auth_url.dart";
 import "package:nexus/models/requests/oauth/register_client.dart";
 import "package:nexus/models/requests/paginate.dart";
@@ -287,6 +288,9 @@ class ClientController extends AsyncNotifier<int> {
       .fromJson(
         await _sendCommand("oauth_get_authorization_url", request.toJson()),
       );
+
+  Future<void> exchangeToken(OAuthExchangeTokenRequest request) async =>
+      await _sendCommand("oauth_exchange_token", request.toJson());
 
   Future<Uri?> discoverHomeserver(Uri homeserver) async {
     try {

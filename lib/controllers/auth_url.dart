@@ -13,7 +13,7 @@ class AuthUrlController extends AsyncNotifier<OAuthAuthCodeResponse> {
       .getAuthUrl(
         .new(
           homeserverUrl: homeserver,
-          redirectUri: .new(scheme: "nexus.federated.nexus"),
+          redirectUri: .new(scheme: "nexus.federated.nexus", path: "/"),
           responseMode: .query,
           scopes: .new([.clientApi]),
           clientId: await ref.watch(

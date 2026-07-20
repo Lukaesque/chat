@@ -20,7 +20,9 @@ class ClientIdController extends AsyncNotifier<String> {
           ),
           homeserverUrl: homeserver,
           clientUri: Uri.https("nexus.federated.nexus"),
-          redirectUris: .new([.new(scheme: "nexus.federated.nexus")]),
+          redirectUris: .new([
+            .new(scheme: "nexus.federated.nexus", path: "/"),
+          ]),
         ),
       );
 
