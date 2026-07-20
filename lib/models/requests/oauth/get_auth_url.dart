@@ -1,3 +1,5 @@
+import "dart:math";
+
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:freezed_annotation/freezed_annotation.dart";
 part "get_auth_url.freezed.dart";
@@ -9,7 +11,7 @@ abstract class OAuthGetAuthUrl with _$OAuthGetAuthUrl {
     required ResponseMode responseMode,
     required Uri homeserverUrl,
     required Uri redirectUri,
-    required IList<Scope> scopes,
+    required IList<String> scopes,
     required String clientId,
     String? userIdHint,
   }) = _OAuthGetAuthUrl;
@@ -18,11 +20,23 @@ abstract class OAuthGetAuthUrl with _$OAuthGetAuthUrl {
       _$OAuthGetAuthUrlFromJson(json);
 }
 
-enum Scope {
-  openid,
-  email,
-  @JsonValue("urn:matrix:client:api:*")
-  clientApi,
+abstract class Scope {
+  static final openid = "openid";
+  static final email = "email";
+  static final clientApi = "urn:matrix:client:api:*";
+
+  static final _deviceChars = IList(
+    ("ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+            "abcdefghijklmnopqrstuvwxyz"
+            "0123456789"
+            "-._~")
+        .split(""),
+  );
+
+  static String get _deviceId =>
+      _deviceChars.shuffle(Random.secure()).sublist(0, 10).join();
+
+  static String get device => "urn:matrix:client:device:$_deviceId";
 }
 
 @JsonEnum(fieldRename: .snake)

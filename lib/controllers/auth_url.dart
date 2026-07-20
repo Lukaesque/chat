@@ -2,6 +2,7 @@ import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:nexus/controllers/client.dart";
 import "package:nexus/controllers/client_id.dart";
 import "package:nexus/models/oauth_auth_code_response.dart";
+import "package:nexus/models/requests/oauth/get_auth_url.dart";
 
 class AuthUrlController extends AsyncNotifier<OAuthAuthCodeResponse> {
   final Uri homeserver;
@@ -15,7 +16,7 @@ class AuthUrlController extends AsyncNotifier<OAuthAuthCodeResponse> {
           homeserverUrl: homeserver,
           redirectUri: .new(scheme: "nexus.federated.nexus", path: "/"),
           responseMode: .query,
-          scopes: .new([.clientApi]),
+          scopes: .new([Scope.clientApi, Scope.device]),
           clientId: await ref.watch(
             ClientIdController.provider(homeserver).future,
           ),
