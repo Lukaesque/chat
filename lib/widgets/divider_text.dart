@@ -1,4 +1,4 @@
-import "package:flutter/material.dart";
+import "package:material_ui/material_ui.dart";
 import "package:nexus/widgets/divider_widget.dart";
 
 final class const DividerText(final String text, {super.key})
