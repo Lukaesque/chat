@@ -2,43 +2,36 @@ import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:freezed_annotation/freezed_annotation.dart";
 import "package:nexus/models/content/content.dart";
 import "package:nexus/models/relation_type.dart";
+
 part "send_message.freezed.dart";
 part "send_message.g.dart";
 
 @freezed
-abstract class SendMessageRequest with _$SendMessageRequest {
-  const factory SendMessageRequest({
-    required String roomId,
-    required String text,
-    Content? baseContent,
-    @Default(Mentions()) @JsonKey(name: "mentions") Mentions mentions,
-    @JsonKey(name: "relates_to") Relation? relation,
-  }) = _SendMessageRequest;
-
+sealed class const SendMessageRequest({
+  required String roomId,
+  required String text,
+  Content? baseContent,
+  @JsonKey(name: "mentions") Mentions mentions = const _Mentions(),
+  @JsonKey(name: "relates_to") Relation? relation,
+}) with _$SendMessageRequest {
   factory SendMessageRequest.fromJson(Map<String, Object?> json) =>
       _$SendMessageRequestFromJson(json);
 }
 
 @freezed
-abstract class Mentions with _$Mentions {
-  const factory Mentions({
-    @Default(false) bool room,
-    @Default(IList.empty()) IList<String> userIds,
-  }) = _Mentions;
-
+sealed class const Mentions({
+  bool room = false,
+  IList<String> userIds = const IList.empty(),
+}) with _$Mentions {
   factory Mentions.fromJson(Map<String, Object?> json) =>
       _$MentionsFromJson(json);
 }
 
 @Freezed(toJson: false)
-abstract class Relation with _$Relation {
-  const Relation._();
-
-  const factory Relation({
-    required String eventId,
-    required RelationType relationType,
-  }) = _Relation;
-
+sealed class const Relation({
+  required String eventId,
+  required RelationType relationType,
+}) with _$Relation {
   Map<String, dynamic> toJson() {
     switch (relationType) {
       case RelationType.reply:

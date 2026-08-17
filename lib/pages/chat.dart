@@ -8,9 +8,7 @@ import "package:nexus/widgets/sidebar.dart";
 import "package:nexus/widgets/room_chat.dart";
 import "package:nexus/widgets/loading.dart";
 
-class ChatPage extends ConsumerWidget {
-  const ChatPage({super.key});
-
+class const ChatPage({super.key}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => LayoutBuilder(
     builder: (context, constraints) {

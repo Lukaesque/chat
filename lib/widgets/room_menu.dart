@@ -6,11 +6,11 @@ import "package:nexus/controllers/client.dart";
 import "package:nexus/controllers/via.dart";
 import "package:nexus/models/room.dart";
 
-class RoomMenu extends ConsumerWidget {
-  final Room? room;
-  final IList<Room> children;
-  const RoomMenu(this.room, {this.children = const IList.empty(), super.key});
-
+final class const RoomMenu(
+  final Room? room, {
+  final IList<Room> children = const IList.empty(),
+  super.key,
+}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final danger = Theme.of(context).colorScheme.error;

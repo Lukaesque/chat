@@ -1,15 +1,14 @@
 import "package:freezed_annotation/freezed_annotation.dart";
+
 part "get_event.freezed.dart";
 part "get_event.g.dart";
 
 @freezed
-abstract class GetEventRequest with _$GetEventRequest {
-  const factory GetEventRequest({
-    required String roomId,
-    required String eventId,
-    @Default(false) bool unredact,
-  }) = _GetEventRequest;
-
+sealed class const GetEventRequest({
+  required String roomId,
+  required String eventId,
+  bool unredact = false,
+}) with _$GetEventRequest {
   factory GetEventRequest.fromJson(Map<String, Object?> json) =>
       _$GetEventRequestFromJson(json);
 }

@@ -6,9 +6,7 @@ import "package:nexus/pages/settings.dart";
 import "package:nexus/widgets/appbar.dart";
 import "package:nexus/helpers/required_validator_helper.dart";
 
-class VerifyPage extends HookConsumerWidget {
-  const VerifyPage({super.key});
-
+class const VerifyPage({super.key}) extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final passphraseController = useTextEditingController();

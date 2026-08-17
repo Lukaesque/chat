@@ -1,52 +1,43 @@
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:freezed_annotation/freezed_annotation.dart";
 import "package:nexus/models/content/membership.dart";
+
 part "profile_response.freezed.dart";
 part "profile_response.g.dart";
 
 @freezed
-abstract class ProfileResponse with _$ProfileResponse {
-  const factory ProfileResponse({
-    @JsonKey(fromJson: Profile.fromJson) required Profile profile,
-    required Bio? bio,
-  }) = _ProfileResponse;
-
+sealed class const ProfileResponse({
+  @JsonKey(fromJson: Profile.fromJson) required Profile profile,
+  required Bio? bio,
+}) with _$ProfileResponse {
   factory ProfileResponse.fromJson(Map<String, Object?> json) =>
       _$ProfileResponseFromJson(json);
 }
 
 @freezed
-abstract class Bio with _$Bio {
-  const factory Bio({required String html, String? editSource}) = _Bio;
-
+sealed class const Bio({required String html, String? editSource}) with _$Bio {
   factory Bio.fromJson(Map<String, Object?> json) => _$BioFromJson(json);
 }
 
 @freezed
-abstract class Profile with _$Profile {
+sealed class const Profile({
+  String? id,
+  String? parseError,
+  Uri? avatarUrl,
+
+  @JsonKey(name: "displayname", fromJson: MembershipContent.displaynameFromJson)
+  String? displayName,
+
+  @JsonKey(readValue: Profile.readTimezone, name: "m.tz") String? timezone,
+
+  @JsonKey(readValue: Profile.readPronouns, name: "m.pronouns")
+  IList<Pronoun> pronouns = const IList.empty(),
+}) with _$Profile {
   static Object? readPronouns(Map<dynamic, dynamic> map, String key) =>
       map[key] ?? map["io.fsky.nyx.pronouns"];
 
   static Object? readTimezone(Map<dynamic, dynamic> map, String key) =>
       map[key] ?? map["us.cloke.msc4175.tz"];
-
-  const factory Profile({
-    String? id,
-    String? parseError,
-    Uri? avatarUrl,
-
-    @JsonKey(
-      name: "displayname",
-      fromJson: MembershipContent.displaynameFromJson,
-    )
-    String? displayName,
-
-    @JsonKey(readValue: Profile.readTimezone, name: "m.tz") String? timezone,
-
-    @Default(IList.empty())
-    @JsonKey(readValue: Profile.readPronouns, name: "m.pronouns")
-    IList<Pronoun> pronouns,
-  }) = _Profile;
 
   factory Profile.fromJson(Map<String, dynamic> json) =>
       _$ProfileFromJson(json);
@@ -55,16 +46,14 @@ abstract class Profile with _$Profile {
     try {
       return Profile.fromJson(json);
     } catch (error) {
-      return Profile(parseError: error.toString());
+      return _Profile(parseError: error.toString());
     }
   }
 }
 
 @freezed
-abstract class Pronoun with _$Pronoun {
-  const factory Pronoun({required String language, required String summary}) =
-      _Pronoun;
-
+sealed class const Pronoun({required String language, required String summary})
+    with _$Pronoun {
   factory Pronoun.fromJson(Map<String, Object?> json) =>
       _$PronounFromJson(json);
 }

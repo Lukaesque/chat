@@ -6,7 +6,7 @@ part "join_rules.freezed.dart";
 part "join_rules.g.dart";
 
 @freezed
-abstract class JoinRulesContent extends Content with _$JoinRulesContent {
+sealed class JoinRulesContent extends Content with _$JoinRulesContent {
   JoinRulesContent._();
   factory JoinRulesContent({
     required JoinRule joinRule,
@@ -18,12 +18,10 @@ abstract class JoinRulesContent extends Content with _$JoinRulesContent {
 }
 
 @freezed
-abstract class AllowCondition with _$AllowCondition {
-  const factory AllowCondition({
-    String? roomId,
-    required AllowConditionType type,
-  }) = _AllowCondition;
-
+sealed class const AllowCondition({
+  String? roomId,
+  required AllowConditionType type,
+}) with _$AllowCondition {
   factory AllowCondition.fromJson(Map<String, Object?> json) =>
       _$AllowConditionFromJson(json);
 }

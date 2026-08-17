@@ -3,11 +3,36 @@ import "package:freezed_annotation/freezed_annotation.dart";
 import "package:nexus/models/content/content.dart";
 import "package:nexus/models/epoch_date_time_converter.dart";
 import "package:nexus/models/profile_response.dart";
+
 part "event.freezed.dart";
 part "event.g.dart";
 
 @freezed
-abstract class Event with _$Event {
+sealed class const Event({
+  @JsonKey(name: "rowid") required int rowId,
+  @JsonKey(name: "timeline_rowid") required int timelineRowId,
+  required String roomId,
+  required String eventId,
+  required String sender,
+  @JsonKey(readValue: Event.typeJsonFromJson) required String type,
+  String? stateKey,
+  @EpochDateTimeConverter() required DateTime timestamp,
+  IMap<String, dynamic> unsigned = const IMap.empty(),
+  LocalContent? localContent,
+  String? transactionId,
+  String? redactedBy,
+  String? relatesTo,
+  String? relationType,
+  String? replyTo,
+  String? decryptionError,
+  String? sendError,
+  IMap<String, int> reactions = const IMap.empty(),
+  @JsonKey(name: "last_edit_rowid") int lastEditRowId = 0,
+  @UnreadTypeConverter() UnreadType? unreadType,
+  Profile? pmp,
+  required Content content,
+  required Content? previousContent,
+}) with _$Event {
   static String typeJsonFromJson(Map<dynamic, dynamic> json, _) =>
       json["decrypted_type"] ?? json["type"];
 
@@ -24,32 +49,6 @@ abstract class Event with _$Event {
       return null;
     }
   }
-
-  const factory Event({
-    @JsonKey(name: "rowid") required int rowId,
-    @JsonKey(name: "timeline_rowid") required int timelineRowId,
-    required String roomId,
-    required String eventId,
-    required String sender,
-    @JsonKey(readValue: Event.typeJsonFromJson) required String type,
-    String? stateKey,
-    @EpochDateTimeConverter() required DateTime timestamp,
-    @Default(IMap.empty()) IMap<String, dynamic> unsigned,
-    LocalContent? localContent,
-    String? transactionId,
-    String? redactedBy,
-    String? relatesTo,
-    String? relationType,
-    String? replyTo,
-    String? decryptionError,
-    String? sendError,
-    @Default(IMap.empty()) IMap<String, int> reactions,
-    @JsonKey(name: "last_edit_rowid") @Default(0) int lastEditRowId,
-    @UnreadTypeConverter() UnreadType? unreadType,
-    Profile? pmp,
-    required Content content,
-    required Content? previousContent,
-  }) = _Event;
 
   factory Event.fromJson(Map<String, dynamic> json) =>
       _$EventFromJson(json).copyWith(
@@ -73,16 +72,14 @@ abstract class Event with _$Event {
 }
 
 @freezed
-abstract class LocalContent with _$LocalContent {
-  const factory LocalContent({
-    String? sanitizedHtml,
-    String? editSource,
-    bool? wasPlaintext,
-    bool? bigEmoji,
-    bool? hasMath,
-    bool? replyFallbackRemoved,
-  }) = _LocalContent;
-
+sealed class const LocalContent({
+  String? sanitizedHtml,
+  String? editSource,
+  bool? wasPlaintext,
+  bool? bigEmoji,
+  bool? hasMath,
+  bool? replyFallbackRemoved,
+}) with _$LocalContent {
   factory LocalContent.fromJson(Map<String, Object?> json) =>
       _$LocalContentFromJson(json);
 }

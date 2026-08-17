@@ -1,27 +1,25 @@
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:freezed_annotation/freezed_annotation.dart";
+
 part "register_client.freezed.dart";
 part "register_client.g.dart";
 
 @freezed
-abstract class OAuthRegisterClientRequest with _$OAuthRegisterClientRequest {
-  const factory OAuthRegisterClientRequest({
-    required Uri homeserverUrl,
-    @Default(ApplicationType.web) ApplicationType applicationType,
-    String? clientName,
-    required Uri clientUri,
-    Uri? logoUri,
-    Uri? policyUri,
-    Uri? tosUri,
-    IList<GrantType>? grantTypes,
-    IList<Uri>? redirectUris,
-    IList<ResponseType>? responseTypes,
+sealed class const OAuthRegisterClientRequest({
+  required Uri homeserverUrl,
+  ApplicationType applicationType = ApplicationType.web,
+  String? clientName,
+  required Uri clientUri,
+  Uri? logoUri,
+  Uri? policyUri,
+  Uri? tosUri,
+  IList<GrantType>? grantTypes,
+  IList<Uri>? redirectUris,
+  IList<ResponseType>? responseTypes,
 
-    @Default(AuthMethod.none)
-    @JsonKey(name: "token_endpoint_auth_method")
-    AuthMethod? authMethod,
-  }) = _OAuthRegisterClientRequest;
-
+  @JsonKey(name: "token_endpoint_auth_method")
+  AuthMethod? authMethod = AuthMethod.none,
+}) with _$OAuthRegisterClientRequest {
   factory OAuthRegisterClientRequest.fromJson(Map<String, Object?> json) =>
       _$OAuthRegisterClientRequestFromJson(json);
 }

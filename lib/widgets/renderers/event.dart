@@ -25,23 +25,15 @@ import "package:nexus/widgets/reaction_row.dart";
 import "package:nexus/widgets/renderers/membership.dart";
 import "package:nexus/widgets/renderers/generic_event.dart";
 
-class EventRenderer extends HookConsumerWidget {
-  final Event event;
-  final bool textOnly;
-  final bool isGrouped;
-  final int? maxLines;
-  final VoidCallback? onTapReply;
-  final IList<PopupMenuEntry> Function(Event event)? getEventOptions;
-  const EventRenderer(
-    this.event, {
-    this.onTapReply,
-    this.textOnly = false,
-    this.isGrouped = false,
-    this.maxLines,
-    this.getEventOptions,
-    super.key,
-  });
-
+class const EventRenderer(
+  final Event event, {
+  final bool textOnly = false,
+  final bool isGrouped = false,
+  final int? maxLines,
+  final VoidCallback? onTapReply,
+  final IList<PopupMenuEntry> Function(Event event)? getEventOptions,
+  super.key,
+}) extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -202,9 +194,8 @@ class EventRenderer extends HookConsumerWidget {
                     onSecondaryTapUp: contextMenuCallback,
                     onLongPressStart: contextMenuCallback,
                     child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 8,
-                      ).copyWith(top: isGrouped ? 0 : 8),
+                      padding: EdgeInsets.symmetric(horizontal: 8)
+                          .copyWith(top: isGrouped ? 0 : 8),
                       child: child,
                     ),
                   ),

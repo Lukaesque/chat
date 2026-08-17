@@ -9,11 +9,11 @@ import "package:nexus/helpers/extensions/better_when.dart";
 import "package:nexus/widgets/highlight_wrapper.dart";
 import "package:super_sliver_list/super_sliver_list.dart";
 
-class SettingsCategoryPage extends HookConsumerWidget {
-  final int index;
-  final int? initialHighlight;
-  const SettingsCategoryPage(this.index, {this.initialHighlight, super.key});
-
+class const SettingsCategoryPage(
+  final int index, {
+  final int? initialHighlight,
+  super.key,
+}) extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final highlight = useState<int?>(initialHighlight);

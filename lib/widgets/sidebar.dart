@@ -12,10 +12,8 @@ import "package:nexus/widgets/divider_widget.dart";
 import "package:nexus/widgets/join_dialog.dart";
 import "package:nexus/widgets/room_menu.dart";
 
-class Sidebar extends HookConsumerWidget {
-  final bool isDesktop;
-  const Sidebar({required this.isDesktop, super.key});
-
+class const Sidebar({required final bool isDesktop, super.key})
+    extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedSpaceProvider = KeyController.provider(

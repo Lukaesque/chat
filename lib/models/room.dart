@@ -3,11 +3,37 @@ import "package:freezed_annotation/freezed_annotation.dart";
 import "package:nexus/models/event.dart";
 import "package:nexus/models/read_receipt.dart";
 import "package:nexus/models/room_metadata.dart";
+
 part "room.freezed.dart";
 part "room.g.dart";
 
 @freezed
-abstract class Room with _$Room {
+sealed class const Room({
+  @JsonKey(name: "meta") RoomMetadata? metadata,
+
+  @JsonKey(fromJson: Room.timelineTupleJsonToIMap)
+  IMap<int, int?> timeline = const IMap.empty(),
+
+  ISet<int> sticky = const ISet.empty(),
+
+  @JsonKey(fromJson: Room.eventsJsonToIMap)
+  IMap<int, Event> events = const IMap.empty(),
+
+  bool reset = false,
+  bool hasFetchedState = false,
+  bool hasFetchedMembers = false,
+  IMap<String, IMap<String, int>> state = const IMap.empty(),
+
+  IMap<String, IList<ReadReceipt>> receipts = const IMap.empty(),
+  bool dismissNotifications = false,
+  bool hasMore = true,
+
+  // IMap<String, AccountData> accountData,
+  // IList<Notification> notifications,
+}) with _$Room {
+  /// [timeline] is an IMap of timelineRowId to eventRowId
+  /// [events] is an IMap of eventRowId to event
+  /// [sticky] is an ISet of eventRowId
   static IMap<int, int?> timelineTupleJsonToIMap(List<dynamic> json) =>
       IMap.fromEntries(
         json.map(
@@ -25,33 +51,6 @@ abstract class Room with _$Room {
           return MapEntry(event.rowId, event);
         }),
       );
-
-  /// [timeline] is an IMap of timelineRowId to eventRowId
-  /// [events] is an IMap of eventRowId to event
-  /// [sticky] is an ISet of eventRowId
-  const factory Room({
-    @JsonKey(name: "meta") RoomMetadata? metadata,
-    @Default(IMap.empty())
-    @JsonKey(fromJson: Room.timelineTupleJsonToIMap)
-    IMap<int, int?> timeline,
-    @Default(ISet.empty()) ISet<int> sticky,
-
-    @Default(IMap.empty())
-    @JsonKey(fromJson: Room.eventsJsonToIMap)
-    IMap<int, Event> events,
-
-    @Default(false) bool reset,
-    @Default(false) bool hasFetchedState,
-    @Default(false) bool hasFetchedMembers,
-    @Default(IMap.empty()) IMap<String, IMap<String, int>> state,
-
-    @Default(IMap.empty()) IMap<String, IList<ReadReceipt>> receipts,
-    @Default(false) bool dismissNotifications,
-    @Default(true) bool hasMore,
-
-    // required IMap<String, AccountData> accountData,
-    // required IList<Notification> notifications,
-  }) = _Room;
 
   factory Room.fromJson(Map<String, Object?> json) => _$RoomFromJson(json);
 }

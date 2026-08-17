@@ -7,11 +7,8 @@ import "package:nexus/helpers/extensions/show_user_popover.dart";
 import "package:nexus/models/content/membership.dart";
 import "package:nexus/models/room_summary.dart";
 
-class MentionChip extends ConsumerWidget {
-  final String? roomId;
-  final String content;
-  const MentionChip(this.content, this.roomId, {super.key});
-
+class const MentionChip(final String content, final String? roomId, {super.key})
+    extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mention = content.mention;

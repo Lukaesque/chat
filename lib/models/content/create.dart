@@ -5,7 +5,7 @@ part "create.freezed.dart";
 part "create.g.dart";
 
 @freezed
-abstract class CreateContent extends Content with _$CreateContent {
+sealed class CreateContent extends Content with _$CreateContent {
   CreateContent._();
   factory CreateContent({
     @JsonKey(name: "additional_creators")
@@ -31,9 +31,7 @@ enum RoomType {
 }
 
 @freezed
-abstract class PreviousRoom with _$PreviousRoom {
-  const factory PreviousRoom({required String roomId}) = _PreviousRoom;
-
+sealed class const PreviousRoom({required String roomId}) with _$PreviousRoom {
   factory PreviousRoom.fromJson(Map<String, Object?> json) =>
       _$PreviousRoomFromJson(json);
 }
