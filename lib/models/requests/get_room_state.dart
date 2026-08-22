@@ -3,7 +3,7 @@ import "package:freezed_annotation/freezed_annotation.dart";
 part "get_room_state.freezed.dart";
 part "get_room_state.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const GetRoomStateRequest({
   required final String roomId,
@@ -11,7 +11,6 @@ class const GetRoomStateRequest({
   final bool fetchMembers = false,
   final bool includeMembers = false,
 }) with _$GetRoomStateRequest {
-  @override
   Map<String, Object?> toJson() => _$GetRoomStateRequestToJson(this);
 
   factory GetRoomStateRequest.fromJson(Map<String, Object?> json) =>

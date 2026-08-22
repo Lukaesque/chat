@@ -102,7 +102,6 @@ class const App({super.key}) extends StatelessWidget {
       builder: (context, ref, child) => MaterialApp(
         navigatorKey: navigatorKey,
         debugShowCheckedModeBanner: false,
-        // Use indigo to work around bugs in theme generation
         theme:
             (ref
                         .watch(SettingsController.provider)

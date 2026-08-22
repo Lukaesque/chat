@@ -5,7 +5,7 @@ import "package:nexus/models/join_rule.dart";
 part "room_summary.freezed.dart";
 part "room_summary.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const RoomSummary({
   required final String roomId,
@@ -18,7 +18,6 @@ class const RoomSummary({
   final String? roomVersion,
   @JsonKey(unknownEnumValue: RoomType.room) final RoomType? roomType,
 }) with _$RoomSummary {
-  @override
   Map<String, Object?> toJson() => _$RoomSummaryToJson(this);
 
   factory RoomSummary.fromJson(Map<String, Object?> json) =>

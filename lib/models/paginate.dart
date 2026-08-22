@@ -5,14 +5,13 @@ import "package:nexus/models/event.dart";
 part "paginate.freezed.dart";
 part "paginate.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const Paginate({
   required final IList<Event> events,
   required final IList<Event> relatedEvents,
   required final bool hasMore,
 }) with _$Paginate {
-  @override
   Map<String, Object?> toJson() => _$PaginateToJson(this);
 
   factory Paginate.fromJson(Map<String, Object?> json) =>

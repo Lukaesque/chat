@@ -4,7 +4,7 @@ import "package:nexus/models/ms_duration.dart";
 part "video.freezed.dart";
 part "video.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const VideoInfo({
   @JsonKey(name: "h") final int? height,
@@ -13,7 +13,6 @@ class const VideoInfo({
   @MSDuration() final Duration? duration,
   final int? size,
 }) with _$VideoInfo {
-  @override
   Map<String, Object?> toJson() => _$VideoInfoToJson(this);
 
   factory VideoInfo.fromJson(Map<String, Object?> json) =>

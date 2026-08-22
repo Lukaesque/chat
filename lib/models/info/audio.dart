@@ -4,14 +4,13 @@ import "package:nexus/models/ms_duration.dart";
 part "audio.freezed.dart";
 part "audio.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const AudioInfo({
   @MSDuration() final Duration? duration,
   @JsonKey(name: "mimetype") final String? mimeType,
   final int? size,
 }) with _$AudioInfo {
-  @override
   Map<String, Object?> toJson() => _$AudioInfoToJson(this);
 
   factory AudioInfo.fromJson(Map<String, Object?> json) =>

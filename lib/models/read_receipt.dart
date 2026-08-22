@@ -4,7 +4,7 @@ import "package:nexus/models/epoch_date_time_converter.dart";
 part "read_receipt.freezed.dart";
 part "read_receipt.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const ReadReceipt({
   final String? roomId,
@@ -13,7 +13,6 @@ class const ReadReceipt({
   required final String eventId,
   @EpochDateTimeConverter() required final DateTime timestamp,
 }) with _$ReadReceipt {
-  @override
   Map<String, Object?> toJson() => _$ReadReceiptToJson(this);
 
   factory ReadReceipt.fromJson(Map<String, Object?> json) =>

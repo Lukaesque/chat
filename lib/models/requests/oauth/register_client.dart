@@ -4,7 +4,7 @@ import "package:freezed_annotation/freezed_annotation.dart";
 part "register_client.freezed.dart";
 part "register_client.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const OAuthRegisterClientRequest({
   required final Uri homeserverUrl,
@@ -21,7 +21,6 @@ class const OAuthRegisterClientRequest({
   @JsonKey(name: "token_endpoint_auth_method")
   final AuthMethod? authMethod = AuthMethod.none,
 }) with _$OAuthRegisterClientRequest {
-  @override
   Map<String, Object?> toJson() => _$OAuthRegisterClientRequestToJson(this);
 
   factory OAuthRegisterClientRequest.fromJson(Map<String, Object?> json) =>

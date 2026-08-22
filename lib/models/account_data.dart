@@ -4,12 +4,12 @@ import "package:freezed_annotation/freezed_annotation.dart";
 part "account_data.freezed.dart";
 part "account_data.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const AccountData({
   @JsonKey(name: AccountData.invitePermissionConfigKey)
   final InvitePermissionConfig invitePermissionConfig =
-      const _InvitePermissionConfig(),
+      const InvitePermissionConfig(),
 
   @JsonKey(name: AccountData.directKey)
   final IMap<String, IList<String>> directMessages = const IMap.empty(),
@@ -34,31 +34,28 @@ class const AccountData({
   static const directKey = "m.direct";
   static const recentEmojiKey = "m.recent_emoji";
 
-  @override
   Map<String, Object?> toJson() => _$AccountDataToJson(this);
 
   factory AccountData.fromJson(Map<String, Object?> json) =>
       _$AccountDataFromJson(json);
 }
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const InvitePermissionConfig({
   @JsonKey(unknownEnumValue: DefaultInviteAction.allow)
   final DefaultInviteAction defaultAction = DefaultInviteAction.allow,
 }) with _$InvitePermissionConfig {
-  @override
   Map<String, Object?> toJson() => _$InvitePermissionConfigToJson(this);
 
   factory InvitePermissionConfig.fromJson(Map<String, Object?> json) =>
       _$InvitePermissionConfigFromJson(json);
 }
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const RecentEmoji({required final String emoji, required final int total})
     with _$RecentEmoji {
-  @override
   Map<String, Object?> toJson() => _$RecentEmojiToJson(this);
 
   factory RecentEmoji.fromJson(Map<String, Object?> json) =>

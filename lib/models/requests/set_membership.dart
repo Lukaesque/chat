@@ -4,7 +4,7 @@ import "package:nexus/models/membership_action.dart";
 part "set_membership.freezed.dart";
 part "set_membership.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const SetMembershipRequest({
   required final String userId,
@@ -13,7 +13,6 @@ class const SetMembershipRequest({
   @JsonKey(name: "action") required final MembershipAction action,
   @JsonKey(name: "msc4293_redact_events") final bool redact = false,
 }) with _$SetMembershipRequest {
-  @override
   Map<String, Object?> toJson() => _$SetMembershipRequestToJson(this);
 
   factory SetMembershipRequest.fromJson(Map<String, Object?> json) =>

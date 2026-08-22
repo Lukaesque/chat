@@ -3,7 +3,7 @@ import "package:freezed_annotation/freezed_annotation.dart";
 part "client_state.freezed.dart";
 part "client_state.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const ClientState({
   required final bool isInitialized,
@@ -12,7 +12,6 @@ class const ClientState({
   required final String? userId,
   required final String? homeserverUrl,
 }) with _$ClientState {
-  @override
   Map<String, Object?> toJson() => _$ClientStateToJson(this);
 
   factory ClientState.fromJson(Map<String, Object?> json) =>

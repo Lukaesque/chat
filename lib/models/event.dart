@@ -7,7 +7,7 @@ import "package:nexus/models/profile_response.dart";
 part "event.freezed.dart";
 part "event.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const Event({
   @JsonKey(name: "rowid") required final int rowId,
@@ -34,7 +34,6 @@ class const Event({
   required final Content content,
   required final Content? previousContent,
 }) with _$Event {
-  @override
   Map<String, Object?> toJson() => _$EventToJson(this);
 
   static String typeJsonFromJson(Map<dynamic, dynamic> json, _) =>
@@ -75,7 +74,7 @@ class const Event({
       );
 }
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const LocalContent({
   final String? sanitizedHtml,
@@ -85,7 +84,6 @@ class const LocalContent({
   final bool? hasMath,
   final bool? replyFallbackRemoved,
 }) with _$LocalContent {
-  @override
   Map<String, Object?> toJson() => _$LocalContentToJson(this);
 
   @override

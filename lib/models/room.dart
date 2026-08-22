@@ -7,7 +7,7 @@ import "package:nexus/models/room_metadata.dart";
 part "room.freezed.dart";
 part "room.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const Room({
   @JsonKey(name: "meta") final RoomMetadata? metadata,
@@ -53,7 +53,6 @@ class const Room({
         }),
       );
 
-  @override
   Map<String, Object?> toJson() => _$RoomToJson(this);
 
   factory Room.fromJson(Map<String, Object?> json) => _$RoomFromJson(json);

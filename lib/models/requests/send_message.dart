@@ -6,29 +6,27 @@ import "package:nexus/models/relation_type.dart";
 part "send_message.freezed.dart";
 part "send_message.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const SendMessageRequest({
   required final String roomId,
   required final String text,
   final Content? baseContent,
-  @JsonKey(name: "mentions") final Mentions mentions = const _Mentions(),
+  @JsonKey(name: "mentions") final Mentions mentions = const Mentions(),
   @JsonKey(name: "relates_to") final Relation? relation,
 }) with _$SendMessageRequest {
-  @override
   Map<String, Object?> toJson() => _$SendMessageRequestToJson(this);
 
   factory SendMessageRequest.fromJson(Map<String, Object?> json) =>
       _$SendMessageRequestFromJson(json);
 }
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const Mentions({
   final bool room = false,
   final IList<String> userIds = const IList.empty(),
 }) with _$Mentions {
-  @override
   Map<String, Object?> toJson() => _$MentionsToJson(this);
 
   factory Mentions.fromJson(Map<String, Object?> json) =>

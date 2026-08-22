@@ -6,7 +6,7 @@ import "package:nexus/models/space_edge.dart";
 part "sync_data.freezed.dart";
 part "sync_data.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const SyncData({
   final bool clearState = false,

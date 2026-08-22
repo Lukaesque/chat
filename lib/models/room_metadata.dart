@@ -5,7 +5,7 @@ import "package:nexus/models/lazy_load_summary.dart";
 part "room_metadata.freezed.dart";
 part "room_metadata.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const RoomMetadata({
   @JsonKey(name: "room_id") required final String id,
@@ -25,7 +25,6 @@ class const RoomMetadata({
   required final int unreadNotifications,
   required final int unreadMessages,
 }) with _$RoomMetadata {
-  @override
   Map<String, Object?> toJson() => _$RoomMetadataToJson(this);
 
   factory RoomMetadata.fromJson(Map<String, Object?> json) =>

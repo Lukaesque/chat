@@ -4,7 +4,7 @@ import "package:nexus/models/content/content.dart";
 part "send_event.freezed.dart";
 part "send_event.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const SendEventRequest({
   required final String roomId,
@@ -15,7 +15,6 @@ class const SendEventRequest({
   final bool synchronous = false,
   final bool disableEncryption = false,
 }) with _$SendEventRequest {
-  @override
   Map<String, Object?> toJson() => _$SendEventRequestToJson(this);
 
   factory SendEventRequest.fromJson(Map<String, Object?> json) =>

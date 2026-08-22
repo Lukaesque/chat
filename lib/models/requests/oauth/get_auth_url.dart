@@ -6,7 +6,7 @@ import "package:freezed_annotation/freezed_annotation.dart";
 part "get_auth_url.freezed.dart";
 part "get_auth_url.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const OAuthGetAuthUrl({
   required final ResponseMode responseMode,
@@ -16,7 +16,6 @@ class const OAuthGetAuthUrl({
   required final String clientId,
   final String? userIdHint,
 }) with _$OAuthGetAuthUrl {
-  @override
   Map<String, Object?> toJson() => _$OAuthGetAuthUrlToJson(this);
 
   factory OAuthGetAuthUrl.fromJson(Map<String, Object?> json) =>

@@ -5,30 +5,28 @@ import "package:nexus/models/content/membership.dart";
 part "profile_response.freezed.dart";
 part "profile_response.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const ProfileResponse({
   @JsonKey(fromJson: Profile.fromJson) required final Profile profile,
   required final Bio? bio,
 }) with _$ProfileResponse {
-  @override
   Map<String, Object?> toJson() => _$ProfileResponseToJson(this);
 
   factory ProfileResponse.fromJson(Map<String, Object?> json) =>
       _$ProfileResponseFromJson(json);
 }
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const Bio({required final String html, final String? editSource})
     with _$Bio {
-  @override
   Map<String, Object?> toJson() => _$BioToJson(this);
 
   factory Bio.fromJson(Map<String, Object?> json) => _$BioFromJson(json);
 }
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const Profile({
   final String? id,
@@ -44,7 +42,6 @@ class const Profile({
   @JsonKey(readValue: Profile.readPronouns, name: "m.pronouns")
   final IList<Pronoun> pronouns = const IList.empty(),
 }) with _$Profile {
-  @override
   Map<String, Object?> toJson() => _$ProfileToJson(this);
 
   static Object? readPronouns(Map<dynamic, dynamic> map, String key) =>
@@ -65,13 +62,12 @@ class const Profile({
   }
 }
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const Pronoun({
   required final String language,
   required final String summary,
 }) with _$Pronoun {
-  @override
   Map<String, Object?> toJson() => _$PronounToJson(this);
 
   factory Pronoun.fromJson(Map<String, Object?> json) =>

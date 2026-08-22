@@ -3,7 +3,7 @@ import "package:freezed_annotation/freezed_annotation.dart";
 part "upload_media.freezed.dart";
 part "upload_media.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const UploadMediaRequest({
   required final String path,
@@ -20,7 +20,6 @@ class const UploadMediaRequest({
   final int? resizePercent,
   final int quality = 80,
 }) with _$UploadMediaRequest {
-  @override
   Map<String, Object?> toJson() => _$UploadMediaRequestToJson(this);
 
   factory UploadMediaRequest.fromJson(Map<String, Object?> json) =>

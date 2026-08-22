@@ -3,7 +3,7 @@ import "package:freezed_annotation/freezed_annotation.dart";
 part "image.freezed.dart";
 part "image.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const ImageInfo({
   @JsonKey(name: "h") final double? height,
@@ -12,7 +12,6 @@ class const ImageInfo({
   @JsonKey(name: "xyz.amorgan.blurhash") final String? blurHash,
   final int? size,
 }) with _$ImageInfo {
-  @override
   Map<String, Object?> toJson() => _$ImageInfoToJson(this);
 
   factory ImageInfo.fromJson(Map<String, Object?> json) =>

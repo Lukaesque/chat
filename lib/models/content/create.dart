@@ -30,10 +30,9 @@ enum RoomType {
   space,
 }
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const PreviousRoom({required final String roomId}) with _$PreviousRoom {
-  @override
   Map<String, Object?> toJson() => _$PreviousRoomToJson(this);
 
   factory PreviousRoom.fromJson(Map<String, Object?> json) =>

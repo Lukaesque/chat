@@ -3,7 +3,7 @@ import "package:freezed_annotation/freezed_annotation.dart";
 part "sync_status.freezed.dart";
 part "sync_status.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const SyncStatus({
   required final SyncStatusType type,

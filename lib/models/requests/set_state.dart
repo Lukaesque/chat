@@ -5,7 +5,7 @@ import "package:nexus/models/ms_duration.dart";
 part "set_state.freezed.dart";
 part "set_state.g.dart";
 
-@freezed
+@Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const SetStateRequest({
   required final String roomId,
@@ -17,7 +17,6 @@ class const SetStateRequest({
   @MSDuration()
   final Duration? delay,
 }) with _$SetStateRequest {
-  @override
   Map<String, Object?> toJson() => _$SetStateRequestToJson(this);
 
   factory SetStateRequest.fromJson(Map<String, Object?> json) =>
