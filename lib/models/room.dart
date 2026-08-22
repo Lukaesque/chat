@@ -8,25 +8,26 @@ part "room.freezed.dart";
 part "room.g.dart";
 
 @freezed
-sealed class const Room({
-  @JsonKey(name: "meta") RoomMetadata? metadata,
+@JsonSerializable()
+class const Room({
+  @JsonKey(name: "meta") final RoomMetadata? metadata,
 
   @JsonKey(fromJson: Room.timelineTupleJsonToIMap)
-  IMap<int, int?> timeline = const IMap.empty(),
+  final IMap<int, int?> timeline = const IMap.empty(),
 
-  ISet<int> sticky = const ISet.empty(),
+  final ISet<int> sticky = const ISet.empty(),
 
   @JsonKey(fromJson: Room.eventsJsonToIMap)
-  IMap<int, Event> events = const IMap.empty(),
+  final IMap<int, Event> events = const IMap.empty(),
 
-  bool reset = false,
-  bool hasFetchedState = false,
-  bool hasFetchedMembers = false,
-  IMap<String, IMap<String, int>> state = const IMap.empty(),
+  final bool reset = false,
+  final bool hasFetchedState = false,
+  final bool hasFetchedMembers = false,
+  final IMap<String, IMap<String, int>> state = const IMap.empty(),
 
-  IMap<String, IList<ReadReceipt>> receipts = const IMap.empty(),
-  bool dismissNotifications = false,
-  bool hasMore = true,
+  final IMap<String, IList<ReadReceipt>> receipts = const IMap.empty(),
+  final bool dismissNotifications = false,
+  final bool hasMore = true,
 
   // IMap<String, AccountData> accountData,
   // IList<Notification> notifications,
@@ -51,6 +52,9 @@ sealed class const Room({
           return MapEntry(event.rowId, event);
         }),
       );
+
+  @override
+  Map<String, Object?> toJson() => _$RoomToJson(this);
 
   factory Room.fromJson(Map<String, Object?> json) => _$RoomFromJson(json);
 }

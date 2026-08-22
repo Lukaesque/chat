@@ -18,10 +18,14 @@ sealed class JoinRulesContent extends Content with _$JoinRulesContent {
 }
 
 @freezed
-sealed class const AllowCondition({
-  String? roomId,
-  required AllowConditionType type,
+@JsonSerializable()
+class const AllowCondition({
+  final String? roomId,
+  required final AllowConditionType type,
 }) with _$AllowCondition {
+  @override
+  Map<String, Object?> toJson() => _$AllowConditionToJson(this);
+
   factory AllowCondition.fromJson(Map<String, Object?> json) =>
       _$AllowConditionFromJson(json);
 }

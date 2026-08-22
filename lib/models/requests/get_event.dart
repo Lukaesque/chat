@@ -4,11 +4,15 @@ part "get_event.freezed.dart";
 part "get_event.g.dart";
 
 @freezed
-sealed class const GetEventRequest({
-  required String roomId,
-  required String eventId,
-  bool unredact = false,
+@JsonSerializable()
+class const GetEventRequest({
+  required final String roomId,
+  required final String eventId,
+  final bool unredact = false,
 }) with _$GetEventRequest {
+  @override
+  Map<String, Object?> toJson() => _$GetEventRequestToJson(this);
+
   factory GetEventRequest.fromJson(Map<String, Object?> json) =>
       _$GetEventRequestFromJson(json);
 }

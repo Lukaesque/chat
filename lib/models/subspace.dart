@@ -5,5 +5,7 @@ import "package:nexus/models/room.dart";
 part "subspace.freezed.dart";
 
 @freezed
-sealed class const Subspace({required Room room, required IList<Room> children})
-    with _$Subspace;
+class const Subspace({
+  required final Room room,
+  required final IList<Room> children,
+}) with _$Subspace;

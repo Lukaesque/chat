@@ -5,10 +5,14 @@ part "join_room.freezed.dart";
 part "join_room.g.dart";
 
 @freezed
-sealed class const JoinRoomRequest({
-  required String roomIdOrAlias,
-  IList<String> via = const IList.empty(),
+@JsonSerializable()
+class const JoinRoomRequest({
+  required final String roomIdOrAlias,
+  final IList<String> via = const IList.empty(),
 }) with _$JoinRoomRequest {
+  @override
+  Map<String, Object?> toJson() => _$JoinRoomRequestToJson(this);
+
   factory JoinRoomRequest.fromJson(Map<String, Object?> json) =>
       _$JoinRoomRequestFromJson(json);
 }

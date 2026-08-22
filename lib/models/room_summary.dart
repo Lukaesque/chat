@@ -6,17 +6,21 @@ part "room_summary.freezed.dart";
 part "room_summary.g.dart";
 
 @freezed
-sealed class const RoomSummary({
-  required String roomId,
-  @JsonKey(name: "num_joined_members") required int joinedMembers,
-  JoinRule? joinRule,
-  String? name,
-  Uri? avatarUrl,
-  String? canonicalAlias,
-  String? topic,
-  String? roomVersion,
-  @JsonKey(unknownEnumValue: RoomType.room) RoomType? roomType,
+@JsonSerializable()
+class const RoomSummary({
+  required final String roomId,
+  @JsonKey(name: "num_joined_members") required final int joinedMembers,
+  final JoinRule? joinRule,
+  final String? name,
+  final Uri? avatarUrl,
+  final String? canonicalAlias,
+  final String? topic,
+  final String? roomVersion,
+  @JsonKey(unknownEnumValue: RoomType.room) final RoomType? roomType,
 }) with _$RoomSummary {
+  @override
+  Map<String, Object?> toJson() => _$RoomSummaryToJson(this);
+
   factory RoomSummary.fromJson(Map<String, Object?> json) =>
       _$RoomSummaryFromJson(json);
 }

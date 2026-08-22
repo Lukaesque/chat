@@ -6,8 +6,8 @@ import "package:nexus/models/setting.dart";
 part "settings_category.freezed.dart";
 
 @freezed
-sealed class const SettingsCategory({
-  required String title,
-  required IconData icon,
-  required IList<Setting> settings,
+class const SettingsCategory({
+  required final String title,
+  required final IconData icon,
+  required final IList<Setting> settings,
 }) with _$SettingsCategory;

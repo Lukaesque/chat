@@ -4,8 +4,12 @@ part "user.freezed.dart";
 part "user.g.dart";
 
 @freezed
-sealed class const UserConfig({String? roomId, required String userId})
+@JsonSerializable()
+class const UserConfig({final String? roomId, required final String userId})
     with _$UserConfig {
+  @override
+  Map<String, Object?> toJson() => _$UserConfigToJson(this);
+
   factory UserConfig.fromJson(Map<String, Object?> json) =>
       _$UserConfigFromJson(json);
 }

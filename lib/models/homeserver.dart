@@ -3,9 +3,9 @@ import "package:freezed_annotation/freezed_annotation.dart";
 part "homeserver.freezed.dart";
 
 @freezed
-sealed class const Homeserver({
-  required String name,
-  required String description,
-  required Uri url,
-  required String iconUrl,
+class const Homeserver({
+  @override required final String name,
+  @override required final String description,
+  @override required final Uri url,
+  @override required final String iconUrl,
 }) with _$Homeserver;

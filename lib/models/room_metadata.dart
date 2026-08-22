@@ -6,24 +6,28 @@ part "room_metadata.freezed.dart";
 part "room_metadata.g.dart";
 
 @freezed
-sealed class const RoomMetadata({
-  @JsonKey(name: "room_id") required String id,
+@JsonSerializable()
+class const RoomMetadata({
+  @JsonKey(name: "room_id") required final String id,
 
   // CreateEventContent creationContent,
   // TombstoneEventContent tombstoneEventContent,
-  String? name,
-  Uri? avatar,
-  String? dmUserId,
-  String? topic,
-  String? canonicalAlias,
-  LazyLoadSummary? lazyLoadSummary,
-  required bool hasMemberList,
-  @JsonKey(name: "preview_event_rowid") required int previewEventRowID,
-  @EpochDateTimeConverter() required DateTime sortingTimestamp,
-  required int unreadHighlights,
-  required int unreadNotifications,
-  required int unreadMessages,
+  final String? name,
+  final Uri? avatar,
+  final String? dmUserId,
+  final String? topic,
+  final String? canonicalAlias,
+  final LazyLoadSummary? lazyLoadSummary,
+  required final bool hasMemberList,
+  @JsonKey(name: "preview_event_rowid") required final int previewEventRowID,
+  @EpochDateTimeConverter() required final DateTime sortingTimestamp,
+  required final int unreadHighlights,
+  required final int unreadNotifications,
+  required final int unreadMessages,
 }) with _$RoomMetadata {
+  @override
+  Map<String, Object?> toJson() => _$RoomMetadataToJson(this);
+
   factory RoomMetadata.fromJson(Map<String, Object?> json) =>
       _$RoomMetadataFromJson(json);
 }

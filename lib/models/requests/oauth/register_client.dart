@@ -5,21 +5,25 @@ part "register_client.freezed.dart";
 part "register_client.g.dart";
 
 @freezed
-sealed class const OAuthRegisterClientRequest({
-  required Uri homeserverUrl,
-  ApplicationType applicationType = ApplicationType.web,
-  String? clientName,
-  required Uri clientUri,
-  Uri? logoUri,
-  Uri? policyUri,
-  Uri? tosUri,
-  IList<GrantType>? grantTypes,
-  IList<Uri>? redirectUris,
-  IList<ResponseType>? responseTypes,
+@JsonSerializable()
+class const OAuthRegisterClientRequest({
+  required final Uri homeserverUrl,
+  final ApplicationType applicationType = ApplicationType.web,
+  final String? clientName,
+  required final Uri clientUri,
+  final Uri? logoUri,
+  final Uri? policyUri,
+  final Uri? tosUri,
+  final IList<GrantType>? grantTypes,
+  final IList<Uri>? redirectUris,
+  final IList<ResponseType>? responseTypes,
 
   @JsonKey(name: "token_endpoint_auth_method")
-  AuthMethod? authMethod = AuthMethod.none,
+  final AuthMethod? authMethod = AuthMethod.none,
 }) with _$OAuthRegisterClientRequest {
+  @override
+  Map<String, Object?> toJson() => _$OAuthRegisterClientRequestToJson(this);
+
   factory OAuthRegisterClientRequest.fromJson(Map<String, Object?> json) =>
       _$OAuthRegisterClientRequestFromJson(json);
 }

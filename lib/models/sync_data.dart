@@ -7,14 +7,17 @@ part "sync_data.freezed.dart";
 part "sync_data.g.dart";
 
 @freezed
-sealed class const SyncData({
-  bool clearState = false,
-  IMap<String, IMap<String, dynamic>> accountData = const IMap.empty(),
-  IMap<String, Room> rooms = const IMap.empty(),
-  ISet<String> leftRooms = const ISet.empty(),
-  IMap<String, IList<SpaceEdge>>? spaceEdges,
-  IList<String>? topLevelSpaces,
+@JsonSerializable()
+class const SyncData({
+  final bool clearState = false,
+  final IMap<String, IMap<String, dynamic>> accountData = const IMap.empty(),
+  final IMap<String, Room> rooms = const IMap.empty(),
+  final ISet<String> leftRooms = const ISet.empty(),
+  final IMap<String, IList<SpaceEdge>>? spaceEdges,
+  final IList<String>? topLevelSpaces,
 }) with _$SyncData {
+  Map<String, Object?> toJson() => _$SyncDataToJson(this);
+
   factory SyncData.fromJson(Map<String, Object?> json) =>
       _$SyncDataFromJson(json);
 }

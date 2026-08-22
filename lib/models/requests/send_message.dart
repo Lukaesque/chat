@@ -7,30 +7,38 @@ part "send_message.freezed.dart";
 part "send_message.g.dart";
 
 @freezed
-sealed class const SendMessageRequest({
-  required String roomId,
-  required String text,
-  Content? baseContent,
-  @JsonKey(name: "mentions") Mentions mentions = const _Mentions(),
-  @JsonKey(name: "relates_to") Relation? relation,
+@JsonSerializable()
+class const SendMessageRequest({
+  required final String roomId,
+  required final String text,
+  final Content? baseContent,
+  @JsonKey(name: "mentions") final Mentions mentions = const _Mentions(),
+  @JsonKey(name: "relates_to") final Relation? relation,
 }) with _$SendMessageRequest {
+  @override
+  Map<String, Object?> toJson() => _$SendMessageRequestToJson(this);
+
   factory SendMessageRequest.fromJson(Map<String, Object?> json) =>
       _$SendMessageRequestFromJson(json);
 }
 
 @freezed
-sealed class const Mentions({
-  bool room = false,
-  IList<String> userIds = const IList.empty(),
+@JsonSerializable()
+class const Mentions({
+  final bool room = false,
+  final IList<String> userIds = const IList.empty(),
 }) with _$Mentions {
+  @override
+  Map<String, Object?> toJson() => _$MentionsToJson(this);
+
   factory Mentions.fromJson(Map<String, Object?> json) =>
       _$MentionsFromJson(json);
 }
 
 @Freezed(toJson: false)
-sealed class const Relation({
-  required String eventId,
-  required RelationType relationType,
+class const Relation({
+  required final String eventId,
+  required final RelationType relationType,
 }) with _$Relation {
   Map<String, dynamic> toJson() {
     switch (relationType) {

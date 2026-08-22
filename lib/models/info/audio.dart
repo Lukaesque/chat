@@ -5,11 +5,15 @@ part "audio.freezed.dart";
 part "audio.g.dart";
 
 @freezed
-sealed class const AudioInfo({
-  @MSDuration() Duration? duration,
-  @JsonKey(name: "mimetype") String? mimeType,
-  int? size,
+@JsonSerializable()
+class const AudioInfo({
+  @MSDuration() final Duration? duration,
+  @JsonKey(name: "mimetype") final String? mimeType,
+  final int? size,
 }) with _$AudioInfo {
+  @override
+  Map<String, Object?> toJson() => _$AudioInfoToJson(this);
+
   factory AudioInfo.fromJson(Map<String, Object?> json) =>
       _$AudioInfoFromJson(json);
 }

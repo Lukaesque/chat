@@ -5,13 +5,17 @@ part "set_membership.freezed.dart";
 part "set_membership.g.dart";
 
 @freezed
-sealed class const SetMembershipRequest({
-  required String userId,
-  required String roomId,
-  String? reason,
-  @JsonKey(name: "action") required MembershipAction action,
-  @JsonKey(name: "msc4293_redact_events") bool redact = false,
+@JsonSerializable()
+class const SetMembershipRequest({
+  required final String userId,
+  required final String roomId,
+  final String? reason,
+  @JsonKey(name: "action") required final MembershipAction action,
+  @JsonKey(name: "msc4293_redact_events") final bool redact = false,
 }) with _$SetMembershipRequest {
+  @override
+  Map<String, Object?> toJson() => _$SetMembershipRequestToJson(this);
+
   factory SetMembershipRequest.fromJson(Map<String, Object?> json) =>
       _$SetMembershipRequestFromJson(json);
 }

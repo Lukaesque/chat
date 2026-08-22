@@ -6,16 +6,20 @@ part "set_state.freezed.dart";
 part "set_state.g.dart";
 
 @freezed
-sealed class const SetStateRequest({
-  required String roomId,
-  required String type,
-  required String stateKey,
-  required Content content,
+@JsonSerializable()
+class const SetStateRequest({
+  required final String roomId,
+  required final String type,
+  required final String stateKey,
+  required final Content content,
 
   @JsonKey(name: "delay_ms", includeIfNull: false)
   @MSDuration()
-  Duration? delay,
+  final Duration? delay,
 }) with _$SetStateRequest {
+  @override
+  Map<String, Object?> toJson() => _$SetStateRequestToJson(this);
+
   factory SetStateRequest.fromJson(Map<String, Object?> json) =>
       _$SetStateRequestFromJson(json);
 }

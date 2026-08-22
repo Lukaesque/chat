@@ -4,13 +4,17 @@ part "exchange_token.freezed.dart";
 part "exchange_token.g.dart";
 
 @freezed
-sealed class const OAuthExchangeTokenRequest({
-  required Uri homeserverUrl,
-  required String codeVerifier,
-  required Uri redirectUri,
-  required String code,
-  required String clientId,
+@JsonSerializable()
+class const OAuthExchangeTokenRequest({
+  required final Uri homeserverUrl,
+  required final String codeVerifier,
+  required final Uri redirectUri,
+  required final String code,
+  required final String clientId,
 }) with _$OAuthExchangeTokenRequest {
+  @override
+  Map<String, Object?> toJson() => _$OAuthExchangeTokenRequestToJson(this);
+
   factory OAuthExchangeTokenRequest.fromJson(Map<String, Object?> json) =>
       _$OAuthExchangeTokenRequestFromJson(json);
 }

@@ -5,20 +5,21 @@ part "account_data.freezed.dart";
 part "account_data.g.dart";
 
 @freezed
-sealed class const AccountData({
+@JsonSerializable()
+class const AccountData({
   @JsonKey(name: AccountData.invitePermissionConfigKey)
-  InvitePermissionConfig invitePermissionConfig =
+  final InvitePermissionConfig invitePermissionConfig =
       const _InvitePermissionConfig(),
 
   @JsonKey(name: AccountData.directKey)
-  IMap<String, IList<String>> directMessages = const IMap.empty(),
+  final IMap<String, IList<String>> directMessages = const IMap.empty(),
 
   @JsonKey(
     name: AccountData.recentEmojiKey,
     readValue: AccountData.readRecentEmojiValue,
     toJson: AccountData.recentEmojiToJson,
   )
-  IList<RecentEmoji> recentEmoji = const IList.empty(),
+  final IList<RecentEmoji> recentEmoji = const IList.empty(),
 }) with _$AccountData {
   static List<dynamic>? readRecentEmojiValue(
     Map<dynamic, dynamic> json,
@@ -33,22 +34,33 @@ sealed class const AccountData({
   static const directKey = "m.direct";
   static const recentEmojiKey = "m.recent_emoji";
 
+  @override
+  Map<String, Object?> toJson() => _$AccountDataToJson(this);
+
   factory AccountData.fromJson(Map<String, Object?> json) =>
       _$AccountDataFromJson(json);
 }
 
 @freezed
-sealed class const InvitePermissionConfig({
+@JsonSerializable()
+class const InvitePermissionConfig({
   @JsonKey(unknownEnumValue: DefaultInviteAction.allow)
-  DefaultInviteAction defaultAction = DefaultInviteAction.allow,
+  final DefaultInviteAction defaultAction = DefaultInviteAction.allow,
 }) with _$InvitePermissionConfig {
+  @override
+  Map<String, Object?> toJson() => _$InvitePermissionConfigToJson(this);
+
   factory InvitePermissionConfig.fromJson(Map<String, Object?> json) =>
       _$InvitePermissionConfigFromJson(json);
 }
 
 @freezed
-sealed class const RecentEmoji({required String emoji, required int total})
+@JsonSerializable()
+class const RecentEmoji({required final String emoji, required final int total})
     with _$RecentEmoji {
+  @override
+  Map<String, Object?> toJson() => _$RecentEmojiToJson(this);
+
   factory RecentEmoji.fromJson(Map<String, Object?> json) =>
       _$RecentEmojiFromJson(json);
 }

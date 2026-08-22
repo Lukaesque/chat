@@ -4,11 +4,15 @@ part "oauth_auth_code_response.freezed.dart";
 part "oauth_auth_code_response.g.dart";
 
 @freezed
-sealed class const OAuthAuthCodeResponse({
-  required String state,
-  required String codeVerifier,
-  required Uri url,
+@JsonSerializable()
+class const OAuthAuthCodeResponse({
+  required final String state,
+  required final String codeVerifier,
+  required final Uri url,
 }) with _$OAuthAuthCodeResponse {
+  @override
+  Map<String, Object?> toJson() => _$OAuthAuthCodeResponseToJson(this);
+
   factory OAuthAuthCodeResponse.fromJson(Map<String, Object?> json) =>
       _$OAuthAuthCodeResponseFromJson(json);
 }

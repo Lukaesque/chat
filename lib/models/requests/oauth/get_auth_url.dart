@@ -7,14 +7,18 @@ part "get_auth_url.freezed.dart";
 part "get_auth_url.g.dart";
 
 @freezed
-sealed class const OAuthGetAuthUrl({
-  required ResponseMode responseMode,
-  required Uri homeserverUrl,
-  required Uri redirectUri,
-  required IList<String> scopes,
-  required String clientId,
-  String? userIdHint,
+@JsonSerializable()
+class const OAuthGetAuthUrl({
+  required final ResponseMode responseMode,
+  required final Uri homeserverUrl,
+  required final Uri redirectUri,
+  required final IList<String> scopes,
+  required final String clientId,
+  final String? userIdHint,
 }) with _$OAuthGetAuthUrl {
+  @override
+  Map<String, Object?> toJson() => _$OAuthGetAuthUrlToJson(this);
+
   factory OAuthGetAuthUrl.fromJson(Map<String, Object?> json) =>
       _$OAuthGetAuthUrlFromJson(json);
 }

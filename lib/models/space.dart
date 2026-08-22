@@ -7,11 +7,11 @@ import "package:nexus/models/subspace.dart";
 part "space.freezed.dart";
 
 @freezed
-sealed class const Space({
-  required String id,
-  required String title,
-  IconData? icon,
-  Room? room,
-  required IList<Room> children,
-  required IList<Subspace> subSpaces,
+class const Space({
+  required final String id,
+  required final String title,
+  final IconData? icon,
+  final Room? room,
+  required final IList<Room> children,
+  required final IList<Subspace> subSpaces,
 }) with _$Space;

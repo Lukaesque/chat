@@ -4,11 +4,15 @@ part "get_related_events.freezed.dart";
 part "get_related_events.g.dart";
 
 @freezed
-sealed class const GetRelatedEventsRequest({
-  required String roomId,
-  required String eventId,
-  required String relationType,
+@JsonSerializable()
+class const GetRelatedEventsRequest({
+  required final String roomId,
+  required final String eventId,
+  required final String relationType,
 }) with _$GetRelatedEventsRequest {
+  @override
+  Map<String, Object?> toJson() => _$GetRelatedEventsRequestToJson(this);
+
   factory GetRelatedEventsRequest.fromJson(Map<String, Object?> json) =>
       _$GetRelatedEventsRequestFromJson(json);
 }

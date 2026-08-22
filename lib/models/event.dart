@@ -8,31 +8,35 @@ part "event.freezed.dart";
 part "event.g.dart";
 
 @freezed
-sealed class const Event({
-  @JsonKey(name: "rowid") required int rowId,
-  @JsonKey(name: "timeline_rowid") required int timelineRowId,
-  required String roomId,
-  required String eventId,
-  required String sender,
-  @JsonKey(readValue: Event.typeJsonFromJson) required String type,
-  String? stateKey,
-  @EpochDateTimeConverter() required DateTime timestamp,
-  IMap<String, dynamic> unsigned = const IMap.empty(),
-  LocalContent? localContent,
-  String? transactionId,
-  String? redactedBy,
-  String? relatesTo,
-  String? relationType,
-  String? replyTo,
-  String? decryptionError,
-  String? sendError,
-  IMap<String, int> reactions = const IMap.empty(),
-  @JsonKey(name: "last_edit_rowid") int lastEditRowId = 0,
-  @UnreadTypeConverter() UnreadType? unreadType,
-  Profile? pmp,
-  required Content content,
-  required Content? previousContent,
+@JsonSerializable()
+class const Event({
+  @JsonKey(name: "rowid") required final int rowId,
+  @JsonKey(name: "timeline_rowid") required final int timelineRowId,
+  final String? stateKey,
+  required final String roomId,
+  required final String eventId,
+  required final String sender,
+  @JsonKey(readValue: Event.typeJsonFromJson) required final String type,
+  @EpochDateTimeConverter() @override required final DateTime timestamp,
+  final IMap<String, dynamic> unsigned = const IMap.empty(),
+  final LocalContent? localContent,
+  final String? transactionId,
+  final String? redactedBy,
+  final String? relatesTo,
+  final String? relationType,
+  final String? replyTo,
+  final String? decryptionError,
+  final String? sendError,
+  final IMap<String, int> reactions = const IMap.empty(),
+  @JsonKey(name: "last_edit_rowid") @override final int lastEditRowId = 0,
+  @UnreadTypeConverter() @override final UnreadType? unreadType,
+  final Profile? pmp,
+  required final Content content,
+  required final Content? previousContent,
 }) with _$Event {
+  @override
+  Map<String, Object?> toJson() => _$EventToJson(this);
+
   static String typeJsonFromJson(Map<dynamic, dynamic> json, _) =>
       json["decrypted_type"] ?? json["type"];
 
@@ -72,14 +76,19 @@ sealed class const Event({
 }
 
 @freezed
-sealed class const LocalContent({
-  String? sanitizedHtml,
-  String? editSource,
-  bool? wasPlaintext,
-  bool? bigEmoji,
-  bool? hasMath,
-  bool? replyFallbackRemoved,
+@JsonSerializable()
+class const LocalContent({
+  final String? sanitizedHtml,
+  final String? editSource,
+  final bool? wasPlaintext,
+  final bool? bigEmoji,
+  final bool? hasMath,
+  final bool? replyFallbackRemoved,
 }) with _$LocalContent {
+  @override
+  Map<String, Object?> toJson() => _$LocalContentToJson(this);
+
+  @override
   factory LocalContent.fromJson(Map<String, Object?> json) =>
       _$LocalContentFromJson(json);
 }

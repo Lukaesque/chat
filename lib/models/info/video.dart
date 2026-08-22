@@ -5,13 +5,17 @@ part "video.freezed.dart";
 part "video.g.dart";
 
 @freezed
-sealed class const VideoInfo({
-  @JsonKey(name: "h") int? height,
-  @JsonKey(name: "w") int? width,
-  @JsonKey(name: "mimetype") String? mimeType,
-  @MSDuration() Duration? duration,
-  int? size,
+@JsonSerializable()
+class const VideoInfo({
+  @JsonKey(name: "h") final int? height,
+  @JsonKey(name: "w") final int? width,
+  @JsonKey(name: "mimetype") final String? mimeType,
+  @MSDuration() final Duration? duration,
+  final int? size,
 }) with _$VideoInfo {
+  @override
+  Map<String, Object?> toJson() => _$VideoInfoToJson(this);
+
   factory VideoInfo.fromJson(Map<String, Object?> json) =>
       _$VideoInfoFromJson(json);
 }

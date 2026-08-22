@@ -18,18 +18,26 @@ sealed class TopicContent extends Content with _$TopicContent {
 }
 
 @freezed
-sealed class const TopicContentBlock({
-  IList<TextualRepresentation> representations = const IList.empty(),
+@JsonSerializable()
+class const TopicContentBlock({
+  final IList<TextualRepresentation> representations = const IList.empty(),
 }) with _$TopicContentBlock {
+  @override
+  Map<String, Object?> toJson() => _$TopicContentBlockToJson(this);
+
   factory TopicContentBlock.fromJson(Map<String, Object?> json) =>
       _$TopicContentBlockFromJson(json);
 }
 
 @freezed
-sealed class const TextualRepresentation({
-  required String body,
-  String mimetype = "text/plain",
+@JsonSerializable()
+class const TextualRepresentation({
+  required final String body,
+  final String mimetype = "text/plain",
 }) with _$TextualRepresentation {
+  @override
+  Map<String, Object?> toJson() => _$TextualRepresentationToJson(this);
+
   factory TextualRepresentation.fromJson(Map<String, Object?> json) =>
       _$TextualRepresentationFromJson(json);
 }

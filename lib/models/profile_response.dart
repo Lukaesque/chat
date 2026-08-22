@@ -6,33 +6,47 @@ part "profile_response.freezed.dart";
 part "profile_response.g.dart";
 
 @freezed
-sealed class const ProfileResponse({
-  @JsonKey(fromJson: Profile.fromJson) required Profile profile,
-  required Bio? bio,
+@JsonSerializable()
+class const ProfileResponse({
+  @JsonKey(fromJson: Profile.fromJson) required final Profile profile,
+  required final Bio? bio,
 }) with _$ProfileResponse {
+  @override
+  Map<String, Object?> toJson() => _$ProfileResponseToJson(this);
+
   factory ProfileResponse.fromJson(Map<String, Object?> json) =>
       _$ProfileResponseFromJson(json);
 }
 
 @freezed
-sealed class const Bio({required String html, String? editSource}) with _$Bio {
+@JsonSerializable()
+class const Bio({required final String html, final String? editSource})
+    with _$Bio {
+  @override
+  Map<String, Object?> toJson() => _$BioToJson(this);
+
   factory Bio.fromJson(Map<String, Object?> json) => _$BioFromJson(json);
 }
 
 @freezed
-sealed class const Profile({
-  String? id,
-  String? parseError,
-  Uri? avatarUrl,
+@JsonSerializable()
+class const Profile({
+  final String? id,
+  final String? parseError,
+  final Uri? avatarUrl,
 
   @JsonKey(name: "displayname", fromJson: MembershipContent.displaynameFromJson)
-  String? displayName,
+  final String? displayName,
 
-  @JsonKey(readValue: Profile.readTimezone, name: "m.tz") String? timezone,
+  @JsonKey(readValue: Profile.readTimezone, name: "m.tz")
+  final String? timezone,
 
   @JsonKey(readValue: Profile.readPronouns, name: "m.pronouns")
-  IList<Pronoun> pronouns = const IList.empty(),
+  final IList<Pronoun> pronouns = const IList.empty(),
 }) with _$Profile {
+  @override
+  Map<String, Object?> toJson() => _$ProfileToJson(this);
+
   static Object? readPronouns(Map<dynamic, dynamic> map, String key) =>
       map[key] ?? map["io.fsky.nyx.pronouns"];
 
@@ -52,8 +66,14 @@ sealed class const Profile({
 }
 
 @freezed
-sealed class const Pronoun({required String language, required String summary})
-    with _$Pronoun {
+@JsonSerializable()
+class const Pronoun({
+  required final String language,
+  required final String summary,
+}) with _$Pronoun {
+  @override
+  Map<String, Object?> toJson() => _$PronounToJson(this);
+
   factory Pronoun.fromJson(Map<String, Object?> json) =>
       _$PronounFromJson(json);
 }

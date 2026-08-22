@@ -5,11 +5,15 @@ part "lazy_load_summary.freezed.dart";
 part "lazy_load_summary.g.dart";
 
 @freezed
-sealed class const LazyLoadSummary({
-  required IList<String>? heroes,
-  required int? joinedMemberCount,
-  required int? invitedMemberCount,
+@JsonSerializable()
+class const LazyLoadSummary({
+  required final IList<String>? heroes,
+  required final int? joinedMemberCount,
+  required final int? invitedMemberCount,
 }) with _$LazyLoadSummary {
+  @override
+  Map<String, Object?> toJson() => _$LazyLoadSummaryToJson(this);
+
   factory LazyLoadSummary.fromJson(Map<String, Object?> json) =>
       _$LazyLoadSummaryFromJson(json);
 }

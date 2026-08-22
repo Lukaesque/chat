@@ -25,10 +25,14 @@ sealed class PowerLevelsContent extends Content with _$PowerLevelsContent {
 }
 
 @freezed
-sealed class const Notifications({
-  int room = 50,
-  IMap<String, int> other = const IMap.empty(),
+@JsonSerializable()
+class const Notifications({
+  final int room = 50,
+  final IMap<String, int> other = const IMap.empty(),
 }) with _$Notifications {
+  @override
+  Map<String, Object?> toJson() => _$NotificationsToJson(this);
+
   factory Notifications.fromJson(Map<String, Object?> json) =>
       _$NotificationsFromJson(json);
 }

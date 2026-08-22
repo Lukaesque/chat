@@ -5,15 +5,19 @@ part "send_event.freezed.dart";
 part "send_event.g.dart";
 
 @freezed
-sealed class const SendEventRequest({
-  required String roomId,
-  required String type,
-  required Content content,
-  String? relatesTo,
-  String? relationType,
-  bool synchronous = false,
-  bool disableEncryption = false,
+@JsonSerializable()
+class const SendEventRequest({
+  required final String roomId,
+  required final String type,
+  required final Content content,
+  final String? relatesTo,
+  final String? relationType,
+  final bool synchronous = false,
+  final bool disableEncryption = false,
 }) with _$SendEventRequest {
+  @override
+  Map<String, Object?> toJson() => _$SendEventRequestToJson(this);
+
   factory SendEventRequest.fromJson(Map<String, Object?> json) =>
       _$SendEventRequestFromJson(json);
 }
