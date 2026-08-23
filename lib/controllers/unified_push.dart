@@ -78,8 +78,9 @@ class UnifiedPushController extends AsyncNotifier<bool> {
     if (clientState?.deviceId == null) ref.invalidateSelf();
 
     final alreadyRegistered = early ? true : await future;
-    final client = ref.watch(ClientController.provider.notifier);
-    final capabilities = await client.getCapabilities();
+    final capabilities = await ref
+        .watch(ClientController.provider.notifier)
+        .getCapabilities();
 
     if (capabilities.webpush?.vapid == null) {
       throw UnsupportedError(
