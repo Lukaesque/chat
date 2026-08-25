@@ -14,7 +14,7 @@ class UnifiedPushController extends AsyncNotifier<bool> {
   Future<bool> build() async {
     final registered = await UnifiedPush.initialize(
       linuxOptions: .new(
-        dbusName: "nexus.federated.nexus",
+        dbusName: "nexus.federated.nexus.UnifiedPush",
         storage: UnifiedPushStorageSharedPreferences(),
         background: isInBackground,
       ),
