@@ -38,18 +38,13 @@ class UnifiedPushController extends AsyncNotifier<bool> {
         );
       },
       onMessage: (message, instance) async {
-        final e = await client.handlePush(
+        final event = await client.handlePush(
           json.decode(String.fromCharCodes(message.content)),
         );
-        print(e);
+        print(event);
       },
-      onRegistrationFailed: (e, r) {
-        throw "e";
-      },
+      onRegistrationFailed: (error, instance) => throw error,
       onUnregistered: (instance) => ref.invalidateSelf(),
-      onTempUnavailable: (instance) {
-        throw "t";
-      },
     );
 
     if (registered) {

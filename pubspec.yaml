@@ -19,6 +19,8 @@ environment:
     sdk: 3.13.0
 
 dependency_overrides:
+    webcrypto: 0.6.1
+    hooks: 2.2.0
     dynamic_color: 2.1.0
     path_provider_android: 2.2.23 # Pinned to avoid JNI
     linkify:
