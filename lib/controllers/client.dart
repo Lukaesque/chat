@@ -22,6 +22,7 @@ import "package:nexus/models/event.dart";
 import "package:nexus/models/oauth_auth_code_response.dart";
 import "package:nexus/models/open_graph_data.dart";
 import "package:nexus/models/paginate.dart";
+import "package:nexus/models/requests/deregister_pusher.dart";
 import "package:nexus/models/requests/download_media.dart";
 import "package:nexus/models/requests/get_event.dart";
 import "package:nexus/models/requests/get_related_events.dart";
@@ -180,12 +181,14 @@ class ClientController extends AsyncNotifier<int> {
     return json;
   }
 
-  Future<Event> handlePush(Map<String, dynamic> data) async => .fromJson(
-    await callGomuksMethod(
+  Future<Event?> handlePush(Map<String, dynamic> data) async {
+    final response = await callGomuksMethod(
       data,
       (handle, data) async => GomuksHandlePush(handle, data),
-    ),
-  );
+    );
+
+    return response == null ? null : .fromJson(response);
+  }
 
   Future<dynamic> _sendCommand(
     String command, [
@@ -299,6 +302,12 @@ class ClientController extends AsyncNotifier<int> {
 
   Future<void> registerPusher(RegisterPusherRequest request) =>
       _sendCommand("register_homeserver_push", request.toJson());
+
+  Future<void> deregisterPusher(DeregisterPusherRequest request) =>
+      _sendCommand("register_homeserver_push", {
+        ...request.toJson(),
+        "kind": null,
+      });
 
   Future<MessageContent> uploadMedia(UploadMediaRequest request) async =>
       .fromJson(await _sendCommand("upload_media", request.toJson()));
