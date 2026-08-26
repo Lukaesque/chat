@@ -3,15 +3,19 @@ import "dart:io";
 
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:intl/intl.dart";
+import "package:nexus/controllers/key.dart";
 import "package:nexus/controllers/notifications.dart";
 import "package:nexus/controllers/rooms.dart";
 import "package:nexus/main.dart";
 import "package:nexus/controllers/client.dart";
 import "package:nexus/controllers/client_state.dart";
 import "package:nexus/models/content/message.dart";
+import "package:nexus/models/content/sticker.dart";
+import "package:nexus/models/requests/get_event.dart";
 import "package:nexus/models/requests/register_pusher.dart";
 import "package:unifiedpush/unifiedpush.dart";
 import "package:unifiedpush_storage_shared_preferences/storage.dart";
+import "package:window_manager/window_manager.dart";
 
 class UnifiedPushController extends AsyncNotifier<bool> {
   @override
@@ -23,31 +27,38 @@ class UnifiedPushController extends AsyncNotifier<bool> {
         storage: UnifiedPushStorageSharedPreferences(),
         background: isInBackground,
       ),
-      onNewEndpoint: (endpoint, instance) async {
-        await client.registerPusher(
-          .new(
-            appDisplayName: "Nexus",
-            appId: "nexus.federated.nexus",
-            data: PusherData.webPush(
-              url: Uri.parse(endpoint.url),
-              auth: endpoint.pubKeySet!.auth,
-            ),
-            deviceDisplayName:
-                "Nexus on ${toBeginningOfSentenceCase(Platform.operatingSystem)}",
-            kind: .webPush,
-            lang: "en",
-            pushKey: endpoint.pubKeySet!.pubKey,
+      onNewEndpoint: (endpoint, instance) => client.registerPusher(
+        .new(
+          appDisplayName: "Nexus",
+          appId: "nexus.federated.nexus",
+          data: PusherData.webPush(
+            url: Uri.parse(endpoint.url),
+            auth: endpoint.pubKeySet!.auth,
           ),
-        );
-      },
+          deviceDisplayName:
+              "Nexus on ${toBeginningOfSentenceCase(Platform.operatingSystem)}",
+          kind: .webPush,
+          lang: "en",
+          pushKey: endpoint.pubKeySet!.pubKey,
+        ),
+      ),
       onMessage: (message, instance) async {
         if (message.decrypted == false) {
-          // TODO: Handle more gracefully, show option to re-register pusher
-          throw Exception("Failed to decrypt notification");
+          throw Exception(
+            "Failed to decrypt notification. Try toggling off and on UnifiedPush in settings.",
+          );
         }
         final event = await client.handlePush(
           json.decode(String.fromCharCodes(message.content)),
         );
+
+        if (event.unreadType?.shouldNotify != true ||
+            (!isInBackground &&
+                await windowManager.isFocused() &&
+                ref.watch(KeyController.provider(KeyController.roomKey)) ==
+                    event.roomId)) {
+          return;
+        }
 
         final room = ref.read(
           RoomsController.provider.select((rooms) => rooms[event.roomId]),
@@ -64,14 +75,19 @@ class UnifiedPushController extends AsyncNotifier<bool> {
             .read(NotificationsController.provider.notifier)
             .send(
               id: event.eventId.hashCode & 0x7fffffff,
-              title: room?.metadata?.name ?? "New Message",
+              title: room?.metadata?.name ?? "New Event",
               icon: icon,
+              payload: json.encode(
+                GetEventRequest(eventId: event.eventId, roomId: event.roomId),
+              ),
               body: switch (event.content) {
-                MessageContent(:final body) => body,
-                // TODO: Handle more types
+                MessageContent(:final body?) ||
+                StickerContent(:final body) => body,
                 _ => null,
               },
             );
+
+        if (isInBackground) exit(0);
       },
       onRegistrationFailed: (error, instance) => throw error,
       onUnregistered: (instance) => ref.invalidateSelf(),
