@@ -53,11 +53,19 @@ class UnifiedPushController extends AsyncNotifier<bool> {
           RoomsController.provider.select((rooms) => rooms[event.roomId]),
         );
 
+        final avatar = room?.metadata?.avatar;
+        final icon = avatar == null
+            ? null
+            : await ref
+                  .read(ClientController.provider.notifier)
+                  .downloadMedia(.new(mxc: avatar, isAvatar: true));
+
         await ref
             .read(NotificationsController.provider.notifier)
             .send(
               id: event.eventId.hashCode & 0x7fffffff,
               title: room?.metadata?.name ?? "New Message",
+              icon: icon,
               body: switch (event.content) {
                 MessageContent(:final body) => body,
                 // TODO: Handle more types
