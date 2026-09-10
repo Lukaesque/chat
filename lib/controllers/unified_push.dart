@@ -1,10 +1,12 @@
 import "dart:convert";
 import "dart:io";
 
+import "package:flutter/foundation.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:intl/intl.dart";
 import "package:nexus/controllers/key.dart";
 import "package:nexus/controllers/notifications.dart";
+import "package:nexus/controllers/push_key.dart";
 import "package:nexus/controllers/rooms.dart";
 import "package:nexus/main.dart";
 import "package:nexus/controllers/client.dart";
@@ -26,21 +28,26 @@ class UnifiedPushController extends AsyncNotifier<bool> {
         storage: UnifiedPushStorageSharedPreferences(),
         background: isInBackground,
       ),
-      onNewEndpoint: (endpoint, instance) => client.registerPusher(
-        .new(
-          appDisplayName: "Nexus",
-          appId: "nexus.federated.nexus",
-          data: PusherData.webPush(
-            url: Uri.parse(endpoint.url),
-            auth: endpoint.pubKeySet!.auth,
+      onNewEndpoint: (endpoint, instance) async {
+        final pushKey = endpoint.pubKeySet!.pubKey;
+        ref.watch(PushKeyController.provider(instance).notifier).set(pushKey);
+
+        await client.registerPusher(
+          .new(
+            appDisplayName: "Nexus",
+            appId: "nexus.federated.nexus",
+            data: PusherData.webPush(
+              url: Uri.parse(endpoint.url),
+              auth: endpoint.pubKeySet!.auth,
+            ),
+            deviceDisplayName:
+                "Nexus on ${toBeginningOfSentenceCase(Platform.operatingSystem)}",
+            kind: .webPush,
+            lang: "en",
+            pushKey: pushKey,
           ),
-          deviceDisplayName:
-              "Nexus on ${toBeginningOfSentenceCase(Platform.operatingSystem)}",
-          kind: .webPush,
-          lang: "en",
-          pushKey: endpoint.pubKeySet!.pubKey,
-        ),
-      ),
+        );
+      },
       onMessage: (message, instance) async {
         if (message.decrypted == false) {
           throw Exception(
@@ -88,7 +95,12 @@ class UnifiedPushController extends AsyncNotifier<bool> {
         if (isInBackground) exit(0);
       },
       onRegistrationFailed: (error, instance) => throw error,
-      onUnregistered: (instance) => ref.invalidateSelf(),
+      onUnregistered: (instance) async {
+        await ref
+            .watch(PushKeyController.provider(instance).notifier)
+            .set(null);
+        ref.invalidateSelf();
+      },
     );
 
     if (registered) {
@@ -128,17 +140,17 @@ class UnifiedPushController extends AsyncNotifier<bool> {
 
   Future<void> deregister() async {
     final clientState = ref.watch(ClientStateController.provider);
-    final key = await UnifiedPushStorageSharedPreferences().keys.get(
-      clientState!.deviceId!,
-    );
+    final key = ref.watch(PushKeyController.provider(clientState!.deviceId!));
 
-    if (key == null) return;
-
-    await ref
-        .watch(ClientController.provider.notifier)
-        .deregisterPusher(
-          .new(appId: "nexus.federated.nexus", pushKey: key.split("=").first),
-        );
+    if (key != null) {
+      await ref
+          .watch(ClientController.provider.notifier)
+          .deregisterPusher(.new(appId: "nexus.federated.nexus", pushKey: key));
+    } else {
+      debugPrint(
+        "No matching pushKey found. Skipping deregistration from homeserver.",
+      );
+    }
 
     await UnifiedPush.unregister(clientState.deviceId!);
     ref.invalidateSelf();

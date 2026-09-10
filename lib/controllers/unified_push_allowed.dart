@@ -11,7 +11,7 @@ class UnifiedPushAllowedController extends AsyncNotifier<String?> {
       return "No valid distributors found. Try installing ${Platform.isLinux
           ? "KUnifiedPush"
           : Platform.isAndroid
-          ? "FCM or NTFY"
+          ? "Google Play Services or NTFY"
           : "NTFY"}.";
     }
 
