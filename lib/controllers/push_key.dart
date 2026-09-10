@@ -18,7 +18,7 @@ class PushKeyController(final String instance) extends Notifier<String?> {
     state = value;
     notifier.set(
       json.encode(
-        prefs.add(instance, value).where((_, value) => value != null),
+        prefs.add(instance, value).where((_, value) => value != null).unlock,
       ),
     );
   }

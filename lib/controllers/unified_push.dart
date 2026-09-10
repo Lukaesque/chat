@@ -30,7 +30,9 @@ class UnifiedPushController extends AsyncNotifier<bool> {
       ),
       onNewEndpoint: (endpoint, instance) async {
         final pushKey = endpoint.pubKeySet!.pubKey;
-        ref.watch(PushKeyController.provider(instance).notifier).set(pushKey);
+        await ref
+            .watch(PushKeyController.provider(instance).notifier)
+            .set(pushKey);
 
         await client.registerPusher(
           .new(
