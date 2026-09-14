@@ -15,7 +15,6 @@ import "package:nexus/models/event.dart";
 import "package:nexus/models/relation_type.dart";
 import "package:nexus/widgets/composer/mention_overlay.dart";
 import "package:nexus/widgets/composer/relation_preview.dart";
-import "package:nexus/widgets/emoji_picker_button.dart";
 import "package:nexus/main.dart";
 
 class const Composer(
@@ -119,10 +118,11 @@ class const Composer(
                           ),
                         )
                         ? [
-                            EmojiPickerButton(
-                              context: context,
-                              onSelection: (_) => node?.requestFocus(),
-                              controller: controller.value,
+                            IconButton(
+                              onPressed: () {
+                                //TODO onSelection: (_) => node?.requestFocus(),
+                              },
+                              icon: Icon(Icons.emoji_emotions),
                             ),
                             PopupMenuButton(
                               tooltip: "Add media",

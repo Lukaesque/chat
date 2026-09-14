@@ -1,13 +1,29 @@
 import "dart:io";
 
 import "package:ffigen/ffigen.dart";
+import "package:http/http.dart";
 import "package:path/path.dart";
 import "package:nexus/helpers/extensions/get_xcode_sdk.dart";
 
 void main(List<String> args) async {
+  print("Downloading emoji list...");
+
+  final response = await get(
+    .https("github.com", "github/gemoji/raw/refs/heads/master/db/emoji.json"),
+  );
+
+  if (response.statusCode != 200) {
+    throw Exception("Failed to load emoji data");
+  }
+
+  await File.fromUri(Platform.script.resolve("../assets/bundled/emoji.json"))
+      .writeAsString(response.body);
+
+  print("Emoji list written!");
+
   final repoDir = Directory.fromUri(Platform.script.resolve("../gomuks"));
 
-  print("Generating FFI Bindings...");
+  print("Generating FFI bindings...");
 
   final libclangPath = Platform.environment["LIBCLANG_PATH"];
   FfiGenerator(
@@ -40,5 +56,5 @@ void main(List<String> args) async {
             ),
           ),
   );
-  print("Done!");
+  print("FFI bindings generated!");
 }

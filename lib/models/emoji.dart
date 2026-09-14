@@ -7,7 +7,6 @@ part "emoji.g.dart";
 @JsonSerializable()
 class Emoji({
   required final String emoji,
-  required final String category,
   required final IList<String> aliases,
   required final String description,
   required final IList<String> tags,

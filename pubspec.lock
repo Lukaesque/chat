@@ -297,15 +297,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.0.8"
-  emoji_text_field:
-    dependency: "direct main"
-    description:
-      path: "."
-      ref: HEAD
-      resolved-ref: "5f7baaf8a6f059ec3ab8ff0f5d02339b00bf6997"
-      url: "https://github.com/Henry-Hiles/emoji_text_field"
-    source: git
-    version: "1.0.0"
   encrypt:
     dependency: transitive
     description:
