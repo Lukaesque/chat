@@ -52,7 +52,7 @@ final class const EmojiPicker({
     }, [listController]);
 
     return Container(
-      padding: .symmetric(horizontal: 16),
+      padding: .all(16),
       constraints: .loose(.new(500, 700)),
       child: ref
           .watch(EmojiController.provider)

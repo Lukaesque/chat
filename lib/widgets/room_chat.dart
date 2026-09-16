@@ -241,7 +241,6 @@ final class const RoomChat({
                       // TODO: More adaptive
                       Navigator.of(context).pop();
                       showModalBottomSheet(
-                        showDragHandle: true,
                         isScrollControlled: true,
                         context: context,
                         builder: (context) => EmojiPicker(
