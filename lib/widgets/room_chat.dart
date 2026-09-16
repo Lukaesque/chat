@@ -238,7 +238,7 @@ final class const RoomChat({
                     icon: Icon(Icons.emoji_emotions),
 
                     onPressed: () {
-                      // TODO: More adaptive
+                      // TODO: More adaptive, e.g. dialog on desktop
                       Navigator.of(context).pop();
                       showModalBottomSheet(
                         isScrollControlled: true,
