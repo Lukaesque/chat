@@ -894,6 +894,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.13.0"
+  material_emoji_picker:
+    dependency: "direct main"
+    description:
+      name: material_emoji_picker
+      sha256: b67d9c8d08f64d145402aa3528082a71fb58132c6c6480025a19f4a5d705ab8e
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
   material_ui:
     dependency: "direct main"
     description:
