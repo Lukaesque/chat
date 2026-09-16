@@ -244,7 +244,11 @@ final class const RoomChat({
                         showDragHandle: true,
                         isScrollControlled: true,
                         context: context,
-                        builder: (context) => EmojiPicker(),
+                        builder: (context) => EmojiPicker(
+                          onSelection: (value) => notifier
+                              .sendReaction(value, event)
+                              .onError(showError),
+                        ),
                       );
                     },
                   ),
