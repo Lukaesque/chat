@@ -16,6 +16,7 @@ import "package:nexus/models/relation_type.dart";
 import "package:nexus/widgets/composer/mention_overlay.dart";
 import "package:nexus/widgets/composer/relation_preview.dart";
 import "package:nexus/main.dart";
+import "package:nexus/widgets/emoji_picker.dart";
 
 class const Composer(
   final String roomId, {
@@ -119,9 +120,16 @@ class const Composer(
                         )
                         ? [
                             IconButton(
-                              onPressed: () {
-                                //TODO onSelection: (_) => node?.requestFocus(),
-                              },
+                              onPressed: () => showModalBottomSheet(
+                                isScrollControlled: true,
+                                context: context,
+                                builder: (context) => EmojiPicker(
+                                  onSelection: (value) {
+                                    controller.value.text += value;
+                                    node?.requestFocus();
+                                  },
+                                ),
+                              ),
                               icon: Icon(Icons.emoji_emotions),
                             ),
                             PopupMenuButton(
