@@ -247,6 +247,7 @@ final class const RoomChat({
                           onSelection: (value) => notifier
                               .sendReaction(value, event)
                               .onError(showError),
+                          allowFreeText: true,
                         ),
                       );
                     },
