@@ -4,7 +4,6 @@ import "package:collection/collection.dart";
 import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter/services.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
-import "package:material_ui/material_ui.dart";
 import "package:nexus/models/emoji.dart";
 import "package:nexus/models/emoji_category.dart";
 
@@ -25,7 +24,7 @@ class EmojiController extends AsyncNotifier<IList<EmojiCategory>> {
     return .new(
       grouped.entries.map(
         (entry) => .new(
-          icon: Text(entry.value.first.emoji.emoji),
+          icon: entry.value.first.emoji.widget,
           name: entry.key,
           emojis: .new(entry.value.map((e) => e.emoji)),
         ),
