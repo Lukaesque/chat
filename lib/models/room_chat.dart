@@ -21,8 +21,8 @@ class const RoomChat({
 @Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const HistoricalData({
-  required final String end,
   required final String start,
+  required final String end,
 }) with _$HistoricalData {
   Map<String, Object?> toJson() => _$HistoricalDataToJson(this);
 

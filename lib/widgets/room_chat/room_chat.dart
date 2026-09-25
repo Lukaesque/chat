@@ -31,6 +31,7 @@ final class const RoomChat({
   Widget build(BuildContext context, WidgetRef ref) {
     final relatedEvent = useState<Event?>(null);
     final relationType = useState(RelationType.reply);
+    final contextualEvent = useState<String?>(initialHighlightedEvent);
     final highlightedEvent = useState<String?>(initialHighlightedEvent);
 
     final composerSize = useState<double>(64);
@@ -62,7 +63,7 @@ final class const RoomChat({
 
     final controllerProvider = RoomChatController.provider((
       roomId,
-      initialHighlightedEvent,
+      contextualEvent.value,
     ));
     final notifier = ref.watch(controllerProvider.notifier);
 

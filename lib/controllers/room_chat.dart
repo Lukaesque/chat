@@ -17,7 +17,7 @@ import "package:nexus/models/requests/send_message.dart";
 import "package:nexus/models/room.dart";
 import "package:nexus/models/room_chat.dart";
 
-class RoomChatController(final (String roomId, String? withEventId) info)
+class RoomChatController(final (String roomId, String? contextualEvent) info)
     extends AsyncNotifier<RoomChat?> {
   @override
   Future<RoomChat?> build() async {
@@ -34,31 +34,47 @@ class RoomChatController(final (String roomId, String? withEventId) info)
       await ref.read(RoomsController.provider.notifier).addState(roomId, state);
     }
 
-    return .new(
-      events: room.timeline
-          .toEntryIList(compare: (a, b) => (a?.key ?? 0).compareTo(b?.key ?? 0))
-          .map((element) => element.value)
-          .toIList()
-          .addAll(room.clientSticky)
-          .map((entry) {
-            final foundEvent = entry == null ? null : room.events[entry];
+    if (info.$2 == null ||
+        room.events.values.map((e) => e.eventId).contains(info.$2)) {
+      return .new(
+        events: room.timeline
+            .toEntryIList(
+              compare: (a, b) => (a?.key ?? 0).compareTo(b?.key ?? 0),
+            )
+            .map((element) => element.value)
+            .toIList()
+            .addAll(room.clientSticky)
+            .map((entry) {
+              final foundEvent = entry == null ? null : room.events[entry];
 
-            final editedEvent =
-                foundEvent == null || foundEvent.lastEditRowId == 0
-                ? null
-                : room.events[foundEvent.lastEditRowId];
+              final editedEvent =
+                  foundEvent == null || foundEvent.lastEditRowId == 0
+                  ? null
+                  : room.events[foundEvent.lastEditRowId];
 
-            return editedEvent == null
-                ? foundEvent
-                : foundEvent?.copyWith(
-                    content: editedEvent.content,
-                    localContent: editedEvent.localContent,
-                  );
-          })
-          .nonNulls
-          .toIList(),
-      hasMore: room.hasMore,
-    );
+              return editedEvent == null
+                  ? foundEvent
+                  : foundEvent?.copyWith(
+                      content: editedEvent.content,
+                      localContent: editedEvent.localContent,
+                    );
+            })
+            .nonNulls
+            .toIList(),
+        hasMore: room.hasMore,
+      );
+    }
+    {
+      final context = await client.getEventContext(
+        .new(roomId: roomId, eventId: info.$2!, limit: 20),
+      );
+
+      return .new(
+        events: context.events,
+        hasMore: true,
+        historicalData: .new(start: context.start, end: context.end),
+      );
+    }
   }
 
   Future<void> deleteMessage(Event event, {String? reason}) => ref

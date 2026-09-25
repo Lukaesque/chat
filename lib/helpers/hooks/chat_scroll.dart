@@ -92,18 +92,13 @@ final class ChatScroll({
         (item) => item.eventId == itemId,
       );
 
+      double? offset;
       if (historyIndex != -1) {
         // TODO: Replace SuperSliverView because of the bug that requires this: #94
         // ignore: invalid_use_of_visible_for_testing_member
-        final offset = historyListController.value.getOffsetToReveal(
+        offset = historyListController.value.getOffsetToReveal(
           historyIndex,
           0.5,
-        );
-
-        await scrollController.animateTo(
-          offset,
-          duration: const Duration(milliseconds: 700),
-          curve: Curves.easeInOut,
         );
       } else {
         final liveIndex = split.live.indexWhere(
@@ -112,17 +107,20 @@ final class ChatScroll({
 
         if (liveIndex != -1) {
           // ignore: invalid_use_of_visible_for_testing_member
-          final offset = liveListController.value.getOffsetToReveal(
-            liveIndex,
-            0.5,
-          );
-
-          await scrollController.animateTo(
-            offset,
-            duration: const Duration(milliseconds: 700),
-            curve: Curves.easeInOut,
-          );
+          offset = liveListController.value.getOffsetToReveal(liveIndex, 0.5);
         }
+      }
+
+      if (offset == null) {
+        // not in current timeline
+      }
+
+      if (offset != null) {
+        await scrollController.animateTo(
+          offset,
+          duration: const Duration(milliseconds: 700),
+          curve: Curves.easeInOut,
+        );
       }
     }
 
