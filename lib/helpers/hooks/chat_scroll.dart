@@ -32,8 +32,8 @@ final class ChatScroll({
     useEffect(() {
       if (anchorId.value == null) {
         if (controllerData case AsyncData(:final value?)
-            when value.events.isNotEmpty) {
-          anchorId.value = value.events.last.eventId;
+            when value.timeline.isNotEmpty) {
+          anchorId.value = value.timeline.last.eventId;
         }
       }
 
@@ -41,7 +41,7 @@ final class ChatScroll({
     }, [controllerData]);
 
     final ({IList<Event> history, IList<Event> live}) split = useMemoized(() {
-      final items = controllerData.value?.events;
+      final items = controllerData.value?.timeline;
       final anchor = anchorIdValue;
 
       if (items == null || anchor == null) {

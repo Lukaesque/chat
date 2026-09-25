@@ -8,7 +8,7 @@ part "event_context.g.dart";
 @Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const EventContext({
-  required final IList<Event> events,
+  required final Event event,
   required final IList<Event> before,
   required final IList<Event> after,
   required final String start,

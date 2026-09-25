@@ -8,7 +8,7 @@ part "room_chat.g.dart";
 @Freezed(toJson: false, fromJson: false)
 @JsonSerializable()
 class const RoomChat({
-  required final IList<Event> events,
+  required final IList<Event> timeline,
   required final bool hasMore,
   final HistoricalData? historicalData,
 }) with _$RoomChat {

@@ -23,7 +23,7 @@ class RoomChatController(final (String roomId, String? contextualEvent) info)
   Future<RoomChat?> build() async {
     final (roomId, eventId) = info;
     final client = ref.read(ClientController.provider.notifier);
-    final room = ref.watch(
+    final room = ref.read(
       RoomsController.provider.select((rooms) => rooms[roomId]),
     );
 
@@ -34,43 +34,39 @@ class RoomChatController(final (String roomId, String? contextualEvent) info)
       await ref.read(RoomsController.provider.notifier).addState(roomId, state);
     }
 
-    if (info.$2 == null ||
-        room.events.values.map((e) => e.eventId).contains(info.$2)) {
-      return .new(
-        events: room.timeline
-            .toEntryIList(
-              compare: (a, b) => (a?.key ?? 0).compareTo(b?.key ?? 0),
-            )
-            .map((element) => element.value)
-            .toIList()
-            .addAll(room.clientSticky)
-            .map((entry) {
-              final foundEvent = entry == null ? null : room.events[entry];
+    final timeline = room.timeline
+        .toEntryIList(compare: (a, b) => (a?.key ?? 0).compareTo(b?.key ?? 0))
+        .map((element) => element.value)
+        .toIList()
+        .addAll(room.clientSticky)
+        .map((entry) {
+          final foundEvent = entry == null ? null : room.events[entry];
 
-              final editedEvent =
-                  foundEvent == null || foundEvent.lastEditRowId == 0
-                  ? null
-                  : room.events[foundEvent.lastEditRowId];
+          final editedEvent =
+              foundEvent == null || foundEvent.lastEditRowId == 0
+              ? null
+              : room.events[foundEvent.lastEditRowId];
 
-              return editedEvent == null
-                  ? foundEvent
-                  : foundEvent?.copyWith(
-                      content: editedEvent.content,
-                      localContent: editedEvent.localContent,
-                    );
-            })
-            .nonNulls
-            .toIList(),
-        hasMore: room.hasMore,
-      );
-    }
-    {
+          return editedEvent == null
+              ? foundEvent
+              : foundEvent?.copyWith(
+                  content: editedEvent.content,
+                  localContent: editedEvent.localContent,
+                );
+        })
+        .nonNulls
+        .toIList();
+
+    if (info.$2 == null || timeline.map((e) => e.eventId).contains(info.$2)) {
+      ref.watch(RoomsController.provider.select((rooms) => rooms[roomId]));
+
+      return .new(timeline: timeline, hasMore: room.hasMore);
+    } else {
       final context = await client.getEventContext(
         .new(roomId: roomId, eventId: info.$2!, limit: 20),
       );
-
       return .new(
-        events: context.events,
+        timeline: context.before.add(context.event).addAll(context.after),
         hasMore: true,
         historicalData: .new(start: context.start, end: context.end),
       );
