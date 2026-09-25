@@ -15,7 +15,7 @@ final class ChatScroll({
   required final ScrollController scrollController,
   required final Future<void> Function(String id) jumpToId,
 }) {
-  static ChatScroll use({
+  factory use({
     required AsyncValue<RoomChat?> controllerData,
     required Future<void> Function() loadOlder,
     required Future<void> Function() markRead,
