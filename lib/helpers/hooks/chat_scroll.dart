@@ -2,22 +2,23 @@ import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:material_ui/material_ui.dart";
+import "package:nexus/models/event.dart";
+import "package:nexus/models/room_chat.dart";
 import "package:super_sliver_list/super_sliver_list.dart";
 
-final class ChatScroll<T>({
-  required final IList<T> historyItems,
-  required final IList<T> liveItems,
+final class ChatScroll({
+  required final IList<Event> historyItems,
+  required final IList<Event> liveItems,
   required final GlobalKey centerKey,
   required final ListController historyListController,
   required final ListController liveListController,
   required final ScrollController scrollController,
   required final Future<void> Function(String id) jumpToId,
 }) {
-  static ChatScroll<T> use<T>({
-    required AsyncValue<IList<T>?> controllerData,
-    required String Function(T item) id,
+  static ChatScroll use({
+    required AsyncValue<RoomChat?> controllerData,
     required Future<void> Function() loadOlder,
-    required Future<void> Function() onReachedBottom,
+    required Future<void> Function() markRead,
   }) {
     final historyListController = useRef(ListController());
     final liveListController = useRef(ListController());
@@ -31,23 +32,23 @@ final class ChatScroll<T>({
     useEffect(() {
       if (anchorId.value == null) {
         if (controllerData case AsyncData(:final value?)
-            when value.isNotEmpty) {
-          anchorId.value = id(value.last);
+            when value.events.isNotEmpty) {
+          anchorId.value = value.events.last.eventId;
         }
       }
 
       return null;
     }, [controllerData]);
 
-    final ({IList<T> history, IList<T> live}) split = useMemoized(() {
-      final items = controllerData.value;
+    final ({IList<Event> history, IList<Event> live}) split = useMemoized(() {
+      final items = controllerData.value?.events;
       final anchor = anchorIdValue;
 
       if (items == null || anchor == null) {
         return (history: const .empty(), live: const .empty());
       }
 
-      final anchorIndex = items.indexWhere((item) => id(item) == anchor);
+      final anchorIndex = items.indexWhere((item) => item.eventId == anchor);
 
       if (anchorIndex == -1) {
         return (history: const .empty(), live: items);
@@ -71,7 +72,7 @@ final class ChatScroll<T>({
         if (position.extentAfter <= topThreshold) {
           await loadOlder();
         } else if (position.extentBefore <= bottomThreshold) {
-          await onReachedBottom();
+          await markRead();
         }
       }
 
@@ -82,13 +83,13 @@ final class ChatScroll<T>({
       return () {
         scrollController.removeListener(checkPosition);
       };
-    }, [scrollController, controllerData, loadOlder, onReachedBottom]);
+    }, [scrollController, controllerData, loadOlder, markRead]);
 
     Future<void> jumpToId(String itemId) async {
       if (!scrollController.hasClients) return;
 
       final historyIndex = split.history.indexWhere(
-        (item) => id(item) == itemId,
+        (item) => item.eventId == itemId,
       );
 
       if (historyIndex != -1) {
@@ -105,7 +106,9 @@ final class ChatScroll<T>({
           curve: Curves.easeInOut,
         );
       } else {
-        final liveIndex = split.live.indexWhere((item) => id(item) == itemId);
+        final liveIndex = split.live.indexWhere(
+          (item) => item.eventId == itemId,
+        );
 
         if (liveIndex != -1) {
           // ignore: invalid_use_of_visible_for_testing_member

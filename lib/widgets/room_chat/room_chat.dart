@@ -68,9 +68,8 @@ final class const RoomChat({
 
     final scroll = ChatScroll.use(
       controllerData: controllerData,
-      id: (event) => event.eventId,
       loadOlder: notifier.loadOlder,
-      onReachedBottom: () async {
+      markRead: () async {
         final room = ref.read(
           RoomsController.provider.select((rooms) => rooms[roomId]),
         );

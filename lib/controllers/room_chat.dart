@@ -15,11 +15,11 @@ import "package:nexus/models/requests/redact_event.dart";
 import "package:nexus/models/relation_type.dart";
 import "package:nexus/models/requests/send_message.dart";
 import "package:nexus/models/room.dart";
+import "package:nexus/models/room_chat.dart";
 
-class RoomChatController(final String roomId)
-    extends AsyncNotifier<IList<Event>?> {
+class RoomChatController(final String roomId) extends AsyncNotifier<RoomChat?> {
   @override
-  Future<IList<Event>?> build() async {
+  Future<RoomChat?> build() async {
     final client = ref.read(ClientController.provider.notifier);
     final room = ref.watch(
       RoomsController.provider.select((rooms) => rooms[roomId]),
@@ -32,28 +32,31 @@ class RoomChatController(final String roomId)
       await ref.read(RoomsController.provider.notifier).addState(roomId, state);
     }
 
-    return room.timeline
-        .toEntryIList(compare: (a, b) => (a?.key ?? 0).compareTo(b?.key ?? 0))
-        .map((element) => element.value)
-        .toIList()
-        .addAll(room.clientSticky)
-        .map((entry) {
-          final foundEvent = entry == null ? null : room.events[entry];
+    return .new(
+      events: room.timeline
+          .toEntryIList(compare: (a, b) => (a?.key ?? 0).compareTo(b?.key ?? 0))
+          .map((element) => element.value)
+          .toIList()
+          .addAll(room.clientSticky)
+          .map((entry) {
+            final foundEvent = entry == null ? null : room.events[entry];
 
-          final editedEvent =
-              foundEvent == null || foundEvent.lastEditRowId == 0
-              ? null
-              : room.events[foundEvent.lastEditRowId];
+            final editedEvent =
+                foundEvent == null || foundEvent.lastEditRowId == 0
+                ? null
+                : room.events[foundEvent.lastEditRowId];
 
-          return editedEvent == null
-              ? foundEvent
-              : foundEvent?.copyWith(
-                  content: editedEvent.content,
-                  localContent: editedEvent.localContent,
-                );
-        })
-        .nonNulls
-        .toIList();
+            return editedEvent == null
+                ? foundEvent
+                : foundEvent?.copyWith(
+                    content: editedEvent.content,
+                    localContent: editedEvent.localContent,
+                  );
+          })
+          .nonNulls
+          .toIList(),
+      hasMore: room.hasMore,
+    );
   }
 
   Future<void> deleteMessage(Event event, {String? reason}) => ref
@@ -67,7 +70,7 @@ class RoomChatController(final String roomId)
       );
 
   Future<void> loadOlder() async {
-    if (state.isLoading) return;
+    if (state.isLoading || state.value?.hasMore == false) return;
 
     state = .loading();
 
@@ -224,7 +227,7 @@ class RoomChatController(final String roomId)
   }
 
   static final provider = AsyncNotifierProvider.family
-      .autoDispose<RoomChatController, IList<Event>?, String>(
+      .autoDispose<RoomChatController, RoomChat?, String>(
         RoomChatController.new,
       );
 }
