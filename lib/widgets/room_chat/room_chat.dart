@@ -24,13 +24,14 @@ final class const RoomChat({
   required final String? roomId,
   required final bool isDesktop,
   required final bool showMembersByDefault,
+  final String? initialHighlightedEvent,
   super.key,
 }) extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final relatedEvent = useState<Event?>(null);
     final relationType = useState(RelationType.reply);
-    final highlightedEvent = useState<String?>(null);
+    final highlightedEvent = useState<String?>(initialHighlightedEvent);
 
     final composerSize = useState<double>(64);
 
@@ -59,7 +60,10 @@ final class const RoomChat({
 
     final roomId = this.roomId!;
 
-    final controllerProvider = RoomChatController.provider(roomId);
+    final controllerProvider = RoomChatController.provider((
+      roomId,
+      initialHighlightedEvent,
+    ));
     final notifier = ref.watch(controllerProvider.notifier);
 
     final client = ref.read(ClientController.provider.notifier);
