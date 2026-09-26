@@ -9,7 +9,8 @@ part "room_chat.g.dart";
 @JsonSerializable()
 class const RoomChat({
   required final IList<Event> timeline,
-  required final bool hasMore,
+  required final bool hasMoreForward,
+  required final bool hasMoreBackward,
   final HistoricalData? historicalData,
 }) with _$RoomChat {
   Map<String, Object?> toJson() => _$RoomChatToJson(this);

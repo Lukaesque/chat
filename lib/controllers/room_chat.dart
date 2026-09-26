@@ -10,6 +10,7 @@ import "package:nexus/controllers/client.dart";
 import "package:nexus/controllers/rooms.dart";
 import "package:nexus/models/content/content.dart";
 import "package:nexus/models/content/reaction.dart";
+import "package:nexus/models/direction.dart";
 import "package:nexus/models/event.dart";
 import "package:nexus/models/requests/redact_event.dart";
 import "package:nexus/models/relation_type.dart";
@@ -60,14 +61,19 @@ class RoomChatController(final (String roomId, String? contextualEvent) info)
     if (info.$2 == null || timeline.map((e) => e.eventId).contains(info.$2)) {
       ref.watch(RoomsController.provider.select((rooms) => rooms[roomId]));
 
-      return .new(timeline: timeline, hasMore: room.hasMore);
+      return .new(
+        timeline: timeline,
+        hasMoreBackward: room.hasMore,
+        hasMoreForward: false,
+      );
     } else {
       final context = await client.getEventContext(
-        .new(roomId: roomId, eventId: info.$2!, limit: 20),
+        .new(roomId: roomId, eventId: info.$2!),
       );
       return .new(
         timeline: context.before.add(context.event).addAll(context.after),
-        hasMore: true,
+        hasMoreBackward: true,
+        hasMoreForward: true,
         historicalData: .new(start: context.start, end: context.end),
       );
     }
@@ -83,50 +89,88 @@ class RoomChatController(final (String roomId, String? contextualEvent) info)
         ),
       );
 
-  Future<void> loadOlder() async {
-    if (state.isLoading || state.value?.hasMore == false) return;
-
+  Future<void> paginate(Direction direction) async {
+    if (state.isLoading || state.value?.hasMoreBackward == false) return;
+    final chat = await future;
     state = .loading();
 
-    final timelineKeys = ref
-        .read(RoomsController.provider.select((value) => value[info.$1]))
-        ?.timeline
-        .keys;
-    final response = await ref
-        .read(ClientController.provider.notifier)
-        .paginate(
-          .new(
-            roomId: info.$1,
-            maxTimelineId: timelineKeys?.isNotEmpty == true
-                ? timelineKeys?.reduce(min)
-                : null,
+    final client = ref.read(ClientController.provider.notifier);
+
+    if (chat?.historicalData == null) {
+      final timelineKeys = ref
+          .read(RoomsController.provider.select((value) => value[info.$1]))
+          ?.timeline
+          .keys;
+      final response = await client.paginate(
+        .new(
+          roomId: info.$1,
+          maxTimelineId: timelineKeys?.isNotEmpty == true
+              ? timelineKeys?.reduce(min)
+              : null,
+        ),
+      );
+
+      if (response.events.isEmpty) {
+        state = .data(state.value);
+      }
+
+      ref
+          .read(RoomsController.provider.notifier)
+          .update(
+            IMap({
+              info.$1: Room(
+                events: IMap.fromIterable(
+                  response.events.addAll(response.relatedEvents),
+                  keyMapper: (event) => event.rowId,
+                  valueMapper: (event) => event,
+                ),
+                hasMore: response.hasMore,
+                timeline: IMap.fromIterable(
+                  response.events,
+                  keyMapper: (event) => event.timelineRowId,
+                  valueMapper: (event) => event.rowId,
+                ),
+              ),
+            }),
+            .new(),
+          );
+    } else {
+      final paginationResponse = await client.paginateManual(
+        .new(
+          roomId: info.$1,
+          direction: direction,
+          since: direction == .forward
+              ? chat!.historicalData!.end
+              : chat!.historicalData!.start,
+        ),
+      );
+
+      state = .data(
+        .new(
+          timeline: direction == .forward
+              ? chat.timeline.addAll(paginationResponse.events)
+              : paginationResponse.events.addAll(chat.timeline),
+          hasMoreForward:
+              direction == .forward && paginationResponse.nextBatch == null
+              ? false
+              : chat.hasMoreForward,
+          hasMoreBackward:
+              direction == .backward && paginationResponse.nextBatch == null
+              ? false
+              : chat.hasMoreBackward,
+          historicalData: chat.historicalData?.copyWith(
+            start:
+                (direction == .backward
+                    ? paginationResponse.nextBatch
+                    : null) ??
+                chat.historicalData!.start,
+            end:
+                (direction == .forward ? paginationResponse.nextBatch : null) ??
+                chat.historicalData!.end,
           ),
-        );
-
-    if (response.events.isEmpty) {
-      state = .data(state.value);
+        ),
+      );
     }
-
-    ref
-        .read(RoomsController.provider.notifier)
-        .update(
-          IMap({
-            info.$1: Room(
-              events: IMap.fromIterable(
-                response.events.addAll(response.relatedEvents),
-                keyMapper: (event) => event.rowId,
-                valueMapper: (event) => event,
-              ),
-              hasMore: response.hasMore,
-              timeline: IMap.fromIterable(
-                response.events,
-                keyMapper: (event) => event.timelineRowId,
-                valueMapper: (event) => event.rowId,
-              ),
-            ),
-          }),
-          .new(),
-        );
   }
 
   Future<void> send(

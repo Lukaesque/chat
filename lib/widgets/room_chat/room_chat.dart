@@ -73,7 +73,7 @@ final class const RoomChat({
 
     final scroll = ChatScroll.use(
       controllerData: controllerData,
-      loadOlder: notifier.loadOlder,
+      paginate: notifier.paginate,
       contextualEvent: contextualEvent.value,
       setContextualEvent: (id) => contextualEvent.value = id,
       markRead: () async {

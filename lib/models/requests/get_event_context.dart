@@ -8,7 +8,7 @@ part "get_event_context.g.dart";
 class const GetEventContextRequest({
   required final String roomId,
   required final String eventId,
-  required final int limit,
+  final int limit = 20,
 }) with _$GetEventContextRequest {
   Map<String, Object?> toJson() => _$GetEventContextRequestToJson(this);
 

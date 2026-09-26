@@ -4,6 +4,7 @@ import "package:fast_immutable_collections/fast_immutable_collections.dart";
 import "package:flutter_hooks/flutter_hooks.dart";
 import "package:hooks_riverpod/hooks_riverpod.dart";
 import "package:material_ui/material_ui.dart";
+import "package:nexus/models/direction.dart";
 import "package:nexus/models/event.dart";
 import "package:nexus/models/room_chat.dart";
 import "package:super_sliver_list/super_sliver_list.dart";
@@ -20,7 +21,7 @@ final class ChatScroll({
 }) {
   factory use({
     required AsyncValue<RoomChat?> controllerData,
-    required Future<void> Function() loadOlder,
+    required Future<void> Function(Direction direction) paginate,
     required Future<void> Function() markRead,
     required String? contextualEvent,
     required void Function(String id) setContextualEvent,
@@ -118,32 +119,31 @@ final class ChatScroll({
       );
     }, [controllerData, anchorId.value]);
 
-    useEffect(
-      () {
-        const topThreshold = 500.0;
-        const bottomThreshold = 50.0;
+    useEffect(() {
+      const loadThreshold = 500.0;
+      const readThreshold = 50.0;
 
-        Future<void> checkPosition() async {
-          if (!scrollController.hasClients) return;
-          if (contextualEvent != null) return;
+      Future<void> checkPosition() async {
+        if (!scrollController.hasClients) return;
 
-          final position = scrollController.position;
+        final position = scrollController.position;
 
-          if (position.extentAfter <= topThreshold) {
-            await loadOlder();
-          } else if (position.extentBefore <= bottomThreshold) {
-            await markRead();
-          }
+        if (position.extentAfter <= loadThreshold) {
+          await paginate(Direction.backward);
+        } else if (contextualEvent != null &&
+            position.extentBefore <= loadThreshold) {
+          await paginate(Direction.forward);
+        } else if (position.extentBefore <= readThreshold) {
+          await markRead();
         }
+      }
 
-        scrollController.addListener(checkPosition);
+      scrollController.addListener(checkPosition);
 
-        WidgetsBinding.instance.addPostFrameCallback((_) => checkPosition());
+      WidgetsBinding.instance.addPostFrameCallback((_) => checkPosition());
 
-        return () => scrollController.removeListener(checkPosition);
-      },
-      [scrollController, controllerData, loadOlder, markRead, contextualEvent],
-    );
+      return () => scrollController.removeListener(checkPosition);
+    }, [scrollController, controllerData, paginate, markRead, contextualEvent]);
 
     double? resolveOffset(String itemId) {
       final historyIndex = split.history.indexWhere(
