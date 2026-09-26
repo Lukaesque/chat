@@ -74,8 +74,7 @@ final class const RoomChat({
     final scroll = ChatScroll.use(
       controllerData: controllerData,
       paginate: notifier.paginate,
-      contextualEvent: contextualEvent.value,
-      setContextualEvent: (id) => contextualEvent.value = id,
+      contextualEvent: contextualEvent,
       markRead: () async {
         final room = ref.read(
           RoomsController.provider.select((rooms) => rooms[roomId]),
@@ -156,6 +155,21 @@ final class const RoomChat({
                           getEventOptions: getEventOptions,
                           highlightedEvent: highlightedEvent.value,
                           composerHeight: composerSize.value,
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: 16,
+                      bottom: composerSize.value,
+                      child: IgnorePointer(
+                        ignoring: scroll.atBottom,
+                        child: AnimatedOpacity(
+                          opacity: scroll.atBottom ? 0 : 1,
+                          duration: const Duration(milliseconds: 200),
+                          child: FloatingActionButton.small(
+                            onPressed: scroll.jumpToBottom,
+                            child: const Icon(Icons.keyboard_arrow_down),
+                          ),
                         ),
                       ),
                     ),
