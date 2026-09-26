@@ -30,12 +30,8 @@ final class ChatScroll({
 
     final anchorItemKey = useMemoized(GlobalKey.new, [anchorId.value]);
 
-    final historyListController = useMemoized(ListController.new, [
-      anchorId.value,
-    ]);
-    final liveListController = useMemoized(ListController.new, [
-      anchorId.value,
-    ]);
+    final historyListController = useMemoized(ListController.new);
+    final liveListController = useMemoized(ListController.new);
     final scrollController = useScrollController();
     final centerKey = useMemoized(GlobalKey.new);
 

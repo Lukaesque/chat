@@ -90,8 +90,16 @@ class RoomChatController(final (String roomId, String? contextualEvent) info)
       );
 
   Future<void> paginate(Direction direction) async {
-    if (state.isLoading || state.value?.hasMoreBackward == false) return;
+    if (state.isLoading) return;
+
     final chat = await future;
+
+    if (direction == .forward
+        ? chat?.hasMoreForward == false
+        : chat?.hasMoreBackward == false) {
+      return;
+    }
+
     state = .loading();
 
     final client = ref.read(ClientController.provider.notifier);
