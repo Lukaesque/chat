@@ -34,7 +34,7 @@ port = 8448
 client = "$homeserver"
 EOF
 
-users=(alice bob carol)
+users=(alice bob carol dave)
 create_users=()
 for user in "${users[@]}"; do
     create_users+=(--execute "users create-user $user ${user}pass")
