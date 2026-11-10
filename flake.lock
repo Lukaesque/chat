@@ -27,17 +27,18 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1794250216,
-        "narHash": "sha256-IQcTJbLuxL9BxtTp9tjhC5NM8YvSfODbEP4wKXzc9gM=",
-        "ref": "refs/heads/quad/nexus",
-        "rev": "62b78e20b0f28a7a3c847cc4baa6223eeeed53f1",
-        "revCount": 8090,
+        "lastModified": 1794353021,
+        "narHash": "sha256-9eu1PH9znI34Sn5c0YCUMFUyU+D4BL+6+VqwgaU4YAI=",
+        "ref": "v26.11.0-alpha.1",
+        "rev": "38fb7897bb53805414f09e5262e297d1e800f01c",
+        "revCount": 8131,
         "type": "git",
-        "url": "file:///home/quadradical/Documents/Code/continuwuity"
+        "url": "https://forgejo.ellis.link/Continuwuation/Continuwuity"
       },
       "original": {
+        "ref": "v26.11.0-alpha.1",
         "type": "git",
-        "url": "file:///home/quadradical/Documents/Code/continuwuity"
+        "url": "https://forgejo.ellis.link/Continuwuation/Continuwuity"
       }
     },
     "crane": {
