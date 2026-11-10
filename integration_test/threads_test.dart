@@ -3,9 +3,9 @@ import "package:integration_test/integration_test.dart";
 import "package:material_ui/material_ui.dart";
 import "package:nexus/widgets/composer/composer.dart";
 import "package:nexus/widgets/room_chat/room_chat.dart";
-import "package:nexus/widgets/thread_drawer.dart";
-import "package:nexus/widgets/thread_summary.dart";
-import "package:nexus/widgets/threads_drawer.dart";
+import "package:nexus/widgets/threads/thread_drawer.dart";
+import "package:nexus/widgets/threads/thread_summary.dart";
+import "package:nexus/widgets/threads/threads_drawer.dart";
 
 import "helpers/matrix_user.dart";
 import "helpers/test_app.dart";

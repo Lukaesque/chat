@@ -1,8 +1,8 @@
 import "package:flutter_test/flutter_test.dart";
 import "package:integration_test/integration_test.dart";
 import "package:nexus/widgets/room_chat/room_chat.dart";
-import "package:nexus/widgets/room_summary_sheet.dart";
-import "package:nexus/widgets/user_bottom_sheet.dart";
+import "package:nexus/widgets/rooms/room_summary_sheet.dart";
+import "package:nexus/widgets/users/user_bottom_sheet.dart";
 
 import "helpers/matrix_user.dart";
 import "helpers/test_app.dart";
